@@ -1,0 +1,17 @@
+export type Locale = "en" | "fr" | "es" | "ja";
+
+export interface LocaleConfig {
+  readonly code: Locale;
+  readonly bcp47: string;
+  readonly nativeLabel: string;
+  readonly shortLabel: string;
+  readonly englishName: string;
+  readonly whisperIso: string;
+  readonly whisperName: string;
+  readonly pathPrefix: string;
+  readonly legalPath: string;
+  readonly privacyPath: string;
+  readonly minDeflectionChars: number;
+}
+
+export type MessageDict = Record<string, string>;

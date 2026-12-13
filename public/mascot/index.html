@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Neko : mascotte</title>
+    <script type="module" src="./mascot.js"></script>
+    <style>
+      body {
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        font-family: system-ui, sans-serif;
+      }
+      section {
+        flex: 1 1 320px;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+      }
+      mascot-view {
+        width: 280px;
+        height: 280px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- three flat backgrounds: the mascot is drawn on a transparent canvas -->
+    <section style="background: #f7eee2">
+      <mascot-view form="A" skin="A-COL-013" clip="idle"></mascot-view>
+    </section>
+    <section style="background: #1a1c24">
+      <mascot-view form="A" skin="A-COL-013" clip="idle"></mascot-view>
+    </section>
+    <section style="background: #3d6b5a">
+      <mascot-view form="A" skin="A-COL-013" clip="idle"></mascot-view>
+    </section>
+  </body>
+</html>

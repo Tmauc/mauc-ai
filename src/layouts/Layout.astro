@@ -1,0 +1,146 @@
+---
+import { buildAlternateLinks, LOCALE_CONFIGS, localizedPath } from "../i18n/registry";
+import { t } from "../i18n/translator";
+import type { Locale, MessageDict } from "../i18n/types";
+import { HeaderControls } from "../components/ui/HeaderControls";
+import "../styles/global.css";
+
+interface Props {
+  locale: Locale;
+  messages: MessageDict;
+  title: string;
+  description: string;
+  siteUrl: string;
+  subPath: "" | "legal" | "privacy";
+  showLabActions?: boolean;
+  noindex?: boolean;
+  jsonLd?: string;
+}
+
+const {
+  locale,
+  messages,
+  title,
+  description,
+  siteUrl,
+  subPath,
+  showLabActions = false,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const origin = siteUrl.replace(/\/$/, "");
+const canonicalUrl = `${origin}${localizedPath(locale, subPath)}`;
+const alternates = buildAlternateLinks(origin, subPath);
+const ogImage = `${origin}/og/${locale}.png`;
+const bcp47 = LOCALE_CONFIGS[locale].bcp47;
+---
+
+<!doctype html>
+<html lang={bcp47}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f8f8f6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, nofollow, noarchive" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonicalUrl} />
+          {alternates.map((alt) => (
+            <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+          ))}
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="mauc.ai" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonicalUrl} />
+          <meta property="og:locale" content={bcp47.replace("-", "_")} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={ogImage} />
+        </>
+      )
+    }
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+  </head>
+  <body class="lab-grid-surface flex min-h-dvh flex-col">
+    <a href="#main-content" class="lab-skip-link">{t(messages, "a11y.skipToMain")}</a>
+
+    <header
+      class="sticky top-0 z-20 border-b border-[var(--lab-line)] bg-[var(--lab-bg)]/90 backdrop-blur-md"
+    >
+      <div
+        class="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8"
+      >
+        <a
+          href={localizedPath(locale, "")}
+          class="inline-flex min-h-10 items-center gap-2 font-mono text-sm font-semibold tracking-tight text-[var(--lab-ink)]"
+        >
+          <span aria-hidden="true" class="inline-block h-2.5 w-2.5 rounded-sm bg-[var(--lab-ink)]"
+          ></span>
+          <span>mauc.ai</span>
+          <span class="hidden text-xs font-normal text-[var(--lab-muted)] sm:inline">/ lab</span>
+        </a>
+
+        <HeaderControls
+          client:load
+          locale={locale}
+          messages={messages}
+          showLabActions={showLabActions}
+          subPath={subPath}
+        />
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-[var(--lab-line)] bg-[var(--lab-bg)]/90 py-5">
+      <div
+        class="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 font-mono text-xs text-[var(--lab-muted)] sm:px-6 lg:px-8"
+      >
+        <p>© {new Date().getFullYear()} Thomas Mauconduit · mauc.ai</p>
+        <nav aria-label={t(messages, "a11y.footerNav")} class="flex flex-wrap items-center gap-4">
+          <a
+            href={localizedPath(locale, "legal")}
+            class="hover:text-[var(--lab-ink)] hover:underline"
+          >
+            {t(messages, "nav.legal")}
+          </a>
+          <a
+            href={localizedPath(locale, "privacy")}
+            class="hover:text-[var(--lab-ink)] hover:underline"
+          >
+            {t(messages, "nav.privacy")}
+          </a>
+          <a
+            href="https://github.com/Tmauc"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[var(--lab-ink)] hover:underline"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/tmauc"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[var(--lab-ink)] hover:underline"
+          >
+            LinkedIn
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

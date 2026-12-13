@@ -1,0 +1,55 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { LabCanvas } from "./canvas/LabCanvas";
+import { MascotAgent } from "./mascot/MascotAgent";
+import { t } from "../i18n/translator";
+import type { PublicPageData } from "../lib/server/pageData";
+import { buildPortfolioJsonLd } from "../lib/seo/jsonLd";
+
+interface Props {
+  data: PublicPageData;
+}
+
+const { data } = Astro.props;
+const title = t(data.messages, "meta.title");
+const description = t(data.messages, "meta.description");
+const jsonLd = buildPortfolioJsonLd({
+  siteUrl: data.siteUrl,
+  locale: data.locale,
+  title,
+  description,
+  projects: data.projects,
+});
+---
+
+<Layout
+  locale={data.locale}
+  messages={data.messages}
+  title={title}
+  description={description}
+  siteUrl={data.siteUrl}
+  subPath=""
+  showLabActions={true}
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto w-full max-w-[1360px] px-4 pt-8 pb-6 sm:px-6 lg:px-8 lg:pt-10">
+    <p class="font-mono text-xs tracking-wider text-[var(--lab-muted)] uppercase">
+      {t(data.messages, "hero.role")}
+    </p>
+    <h1
+      class="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-[var(--lab-ink)] sm:text-4xl lg:text-[42px] lg:leading-[1.12]"
+    >
+      {t(data.messages, "hero.tagline")}
+    </h1>
+    <p class="mt-3 hidden text-sm text-[var(--lab-muted)] lg:block">
+      {t(data.messages, "hero.hint")}
+    </p>
+    <p class="mt-3 text-sm text-[var(--lab-muted)] lg:hidden">
+      {t(data.messages, "hero.mobileHint")}
+    </p>
+  </section>
+
+  <LabCanvas client:load locale={data.locale} messages={data.messages} projects={data.projects} />
+
+  <MascotAgent client:idle locale={data.locale} messages={data.messages} projects={data.projects} />
+</Layout>

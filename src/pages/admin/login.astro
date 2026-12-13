@@ -1,0 +1,23 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { AdminLoginForm } from "../../components/admin/AdminLoginForm";
+import { getStaticMessages } from "../../i18n/translator";
+import { readServerEnv } from "../../lib/server/env";
+
+const messages = getStaticMessages("en");
+const siteUrl = readServerEnv(Astro.locals).SITE_URL ?? "https://mauc.ai";
+---
+
+<Layout
+  locale="en"
+  messages={messages}
+  title="Admin Sign In — mauc.ai"
+  description="Restricted administration portal"
+  siteUrl={siteUrl}
+  subPath=""
+  noindex={true}
+>
+  <section class="flex min-h-[70dvh] items-center justify-center px-4 py-12">
+    <AdminLoginForm client:load />
+  </section>
+</Layout>

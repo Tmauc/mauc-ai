@@ -1,0 +1,9 @@
+dist/
+.astro/
+.wrangler/
+.data/
+public/mascot/
+pnpm-lock.yaml
+coverage/
+playwright-report/
+test-results/

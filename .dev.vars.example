@@ -1,0 +1,10 @@
+# Cloudflare Wrangler local development secrets (never commit .dev.vars)
+# Copy to .dev.vars and fill values for `astro dev` / `wrangler dev`.
+GEMINI_API_KEY=
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=gemma3:4b
+ADMIN_PASSWORD_HASH=
+ADMIN_SESSION_SECRET=dev-session-secret-change-me-32bytes
+ADMIN_SESSION_VERSION=1
+RATE_LIMIT_SECRET=dev-rate-limit-pepper-change-me
+DAILY_LLM_CALL_CAP=1000

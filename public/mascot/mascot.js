@@ -1,0 +1,7201 @@
+// ../webgl/src/color.ts
+function e(e) {
+	let t = Number.parseInt(e.slice(1), 16);
+	return [
+		(t >> 16 & 255) / 255,
+		(t >> 8 & 255) / 255,
+		(t & 255) / 255
+	];
+}
+var t = [
+	.299,
+	.587,
+	.114
+], n = [
+	.1,
+	.5,
+	.9
+], r = 128;
+function i(e) {
+	let i = /* @__PURE__ */ new Uint32Array(256), a = 0;
+	for (let n = 0; n < e.length; n += 4) {
+		if ((e[n + 3] ?? 0) < r) continue;
+		let o = (e[n] ?? 0) * t[0] + (e[n + 1] ?? 0) * t[1] + (e[n + 2] ?? 0) * t[2], s = Math.min(255, Math.round(o));
+		i[s] = (i[s] ?? 0) + 1, a++;
+	}
+	if (a === 0) return [
+		0,
+		.5,
+		1
+	];
+	let o = (e) => {
+		let t = e * a, n = 0;
+		for (let e = 0; e < 256; e++) if (n += i[e] ?? 0, n >= t) return e / 255;
+		return 1;
+	};
+	return [
+		o(n[0]),
+		o(n[1]),
+		o(n[2])
+	];
+}
+// ../webgl/src/shaders/chunk.ts
+function a(e, t, n = []) {
+	return {
+		name: e,
+		source: t.trim(),
+		requires: n
+	};
+}
+var o = "#version 300 es\nprecision highp float;\nprecision highp int;";
+function s(e) {
+	let t = [], n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), i = (e, a) => {
+		if (!n.has(e)) {
+			if (r.has(e)) throw Error(`Shader chunk cycle: ${[...a, e.name].join(" → ")}`);
+			r.add(e);
+			for (let t of e.requires) i(t, [...a, e.name]);
+			r.delete(e), n.add(e), t.push(e);
+		}
+	};
+	for (let t of e) i(t, []);
+	return t;
+}
+function c(e, t) {
+	return typeof t == "boolean" ? t ? `#define ${e} 1` : "" : `#define ${e} ${Number.isInteger(t) ? `${t}.0` : String(t)}`;
+}
+function l(e, t = {}, n = "") {
+	return [
+		o,
+		...Object.keys(t).sort().map((e) => c(e, t[e] ?? !1)).filter((e) => e !== ""),
+		n,
+		...s(e).map((e) => e.source)
+	].filter((e) => e !== "").join("\n\n").concat("\n");
+}
+function u(e) {
+	return Object.keys(e).sort().filter((t) => e[t] !== !1).map((t) => `${t}=${String(e[t])}`).join(",");
+}
+// ../format/src/constants.ts
+var d = {
+	root: "root",
+	head: "head",
+	earLeft: "earL",
+	earRight: "earR",
+	armLeft: "armL",
+	armRight: "armR"
+}, f = "^spine\\d{2}$", p = [
+	"spine",
+	"ears",
+	"arms"
+], m = [
+	"eyeL",
+	"eyeR",
+	"mouth",
+	"earTipL",
+	"earTipR",
+	"tailTip",
+	"paw",
+	"headCenter"
+], h = [
+	"x",
+	"y",
+	"rotation",
+	"scaleX",
+	"scaleY"
+], ee = {
+	x: 0,
+	y: 0,
+	rotation: 0,
+	scaleX: 1,
+	scaleY: 1
+}, te = [
+	"linear",
+	"step",
+	"sineIn",
+	"sineOut",
+	"sineInOut",
+	"quadIn",
+	"quadOut",
+	"quadInOut",
+	"cubicIn",
+	"cubicOut",
+	"cubicInOut",
+	"backIn",
+	"backOut"
+], ne = ["luminance"], re = [
+	"rosettes",
+	"tabby",
+	"colorpoint",
+	"marble"
+], ie = {
+	position: ["float32x2"],
+	boneIndex: ["uint8x4"],
+	boneWeight: ["unorm8x4", "float32x4"],
+	body: ["float32x2"]
+}, ae = {
+	float32x2: {
+		components: 2,
+		bytes: 4
+	},
+	float32x4: {
+		components: 4,
+		bytes: 4
+	},
+	uint8x4: {
+		components: 4,
+		bytes: 1
+	},
+	unorm8x4: {
+		components: 4,
+		bytes: 1
+	}
+}, oe = { uint16: { bytes: 2 } }, se = 4096, ce = .25, le = {
+	min: -32,
+	max: 96
+};
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
+function ue(e) {
+	let t = Object.values(e).filter((e) => typeof e == "number");
+	return Object.entries(e).filter(([e, n]) => t.indexOf(+e) === -1).map(([e, t]) => t);
+}
+function de(e, t = "|") {
+	return e.map((e) => je(e)).join(t);
+}
+function fe(e, t) {
+	return typeof t == "bigint" ? t.toString() : t;
+}
+var pe = class {
+	constructor(e) {
+		this._getter = e, this._value = void 0;
+	}
+	get value() {
+		let e = this._getter;
+		return e !== void 0 && (this._value = e(), this._getter = void 0), this._value;
+	}
+};
+function me(e) {
+	return new pe(e);
+}
+function he(e) {
+	return e == null;
+}
+function ge(e) {
+	let t = +!!e.startsWith("^"), n = e.endsWith("$") ? e.length - 1 : e.length;
+	return e.slice(t, n);
+}
+function _e(e, t) {
+	let n = e / t, r = Math.round(n), i = 4 * 2 ** -52 * Math.max(Math.abs(n), 1);
+	return Math.abs(n - r) < i ? 0 : n - r;
+}
+function g(e, t, n) {
+	Object.defineProperty(e, t, {
+		value: n,
+		writable: !0,
+		enumerable: !0,
+		configurable: !0
+	});
+}
+function ve(e) {
+	let t = Object.getOwnPropertyDescriptor(e, "shape");
+	return t?.get ? t.get.raw : t?.value;
+}
+function _(e) {
+	return ve(e._zod.def) ?? e._zod.def.shape;
+}
+function ye(e, t, n) {
+	Object.defineProperty(e, t, {
+		get() {
+			let e = n();
+			return g(this, t, e), e;
+		},
+		enumerable: !0,
+		configurable: !0
+	});
+}
+function be(e, t, n) {
+	t in e ? g(e, t, n) : e[t] = n;
+}
+function v(e, t, n, r) {
+	let i = _(t);
+	for (let a of n) {
+		let n = Object.getOwnPropertyDescriptor(i, a);
+		n.enumerable && (n.get ? ye(e, a, () => {
+			let e = t._zod.def.shape[a];
+			return r ? r(e, a) : e;
+		}) : be(e, a, r ? r(n.value, a) : n.value));
+	}
+}
+function xe(e, t) {
+	for (let n of Reflect.ownKeys(t)) {
+		let r = Object.getOwnPropertyDescriptor(t, n);
+		r.enumerable && (r.get ? ye(e, n, () => t[n]) : be(e, n, r.value));
+	}
+}
+function y(...e) {
+	let t = {};
+	for (let n of e) {
+		let e = Object.getOwnPropertyDescriptors(n);
+		Object.assign(t, e);
+	}
+	return Object.defineProperties({}, t);
+}
+function Se(e) {
+	return JSON.stringify(e);
+}
+function Ce(e) {
+	return e.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
+}
+var we = "captureStackTrace" in Error ? Error.captureStackTrace : (...e) => {};
+function Te(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+var Ee = /* @__PURE__*/ me(() => {
+	if (O.jitless || typeof navigator < "u" && navigator?.userAgent?.includes("Cloudflare")) return !1;
+	try {
+		return Function(""), !0;
+	} catch {
+		return !1;
+	}
+});
+function De(e) {
+	if (Te(e) === !1) return !1;
+	let t = e.constructor;
+	if (t === void 0 || typeof t != "function") return !0;
+	let n = t.prototype;
+	return Te(n) !== !1 && Object.prototype.hasOwnProperty.call(n, "isPrototypeOf") !== !1;
+}
+function Oe(e) {
+	return De(e) ? { ...e } : Array.isArray(e) ? [...e] : e instanceof Map ? new Map(e) : e instanceof Set ? new Set(e) : e;
+}
+var ke = /* @__PURE__*/ new Set([
+	"string",
+	"number",
+	"symbol"
+]);
+function Ae(e) {
+	return e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function b(e, t, n) {
+	let r = new e._zod.constr(t ?? e._zod.def);
+	return (!t || n?.parent) && (r._zod.parent = e), r;
+}
+function x(e) {
+	let t = e;
+	if (!t) return {};
+	if (typeof t == "string") return { error: () => t };
+	if (t?.message !== void 0) {
+		if (t?.error !== void 0) throw Error("Cannot specify both `message` and `error` params");
+		t.error = t.message;
+	}
+	return delete t.message, typeof t.error == "string" ? {
+		...t,
+		error: () => t.error
+	} : t;
+}
+function je(e) {
+	return typeof e == "bigint" ? e.toString() + "n" : typeof e == "string" ? `"${e}"` : `${e}`;
+}
+function Me(e) {
+	return Object.keys(e).filter((t) => e[t]._zod.optin !== void 0 && e[t]._zod.optout === "optional");
+}
+var Ne = {
+	safeint: [-(2 ** 53 - 1), 2 ** 53 - 1],
+	int32: [-0x80000000, 0x7fffffff],
+	uint32: [0, 0xffffffff],
+	float32: [-34028234663852886e22, 34028234663852886e22],
+	float64: [-Number.MAX_VALUE, Number.MAX_VALUE]
+}, Pe = {
+	int64: [/* @__PURE__*/ BigInt("-9223372036854775808"), /* @__PURE__*/ BigInt("9223372036854775807")],
+	uint64: [/* @__PURE__*/ BigInt(0), /* @__PURE__*/ BigInt("18446744073709551615")]
+};
+function Fe(e, t) {
+	let n = e._zod.def, r = n.checks;
+	if (r && r.length > 0) throw Error(".pick() cannot be used on object schemas containing refinements");
+	let i = {};
+	return v(i, e, Ie(e, t)), b(e, y(n, {
+		shape: i,
+		checks: []
+	}));
+}
+function Ie(e, t) {
+	let n = _(e), r = [];
+	for (let e of Reflect.ownKeys(t)) {
+		if (!Object.getOwnPropertyDescriptor(n, e)?.enumerable) throw Error(`Unrecognized key: "${String(e)}"`);
+		t[e] && r.push(e);
+	}
+	return r;
+}
+function Le(e, t) {
+	let n = e._zod.def, r = n.checks;
+	if (r && r.length > 0) throw Error(".omit() cannot be used on object schemas containing refinements");
+	let i = new Set(Ie(e, t)), a = {};
+	return v(a, e, Reflect.ownKeys(_(e)).filter((e) => !i.has(e))), b(e, y(n, {
+		shape: a,
+		checks: []
+	}));
+}
+function Re(e, t) {
+	if (!De(t)) throw Error("Invalid input to extend: expected a plain object");
+	let n = e._zod.def.checks;
+	if (n && n.length > 0) {
+		let n = _(e);
+		for (let e of Reflect.ownKeys(t)) if (Object.getOwnPropertyDescriptor(n, e) !== void 0) throw Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
+	}
+	return b(e, y(e._zod.def, { shape: ze(e, t) }));
+}
+function ze(e, t) {
+	let n = {};
+	return v(n, e, Reflect.ownKeys(_(e))), xe(n, t), n;
+}
+function Be(e, t) {
+	if (!De(t)) throw Error("Invalid input to safeExtend: expected a plain object");
+	return b(e, y(e._zod.def, { shape: ze(e, t) }));
+}
+function Ve(e, t) {
+	if (!t?._zod?.def) throw Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
+	if (e._zod.def.checks?.length) throw Error(".merge() cannot be used on object schemas containing refinements. Use .safeExtend() instead.");
+	let n = {};
+	return v(n, e, Reflect.ownKeys(_(e))), v(n, t, Reflect.ownKeys(_(t))), b(e, y(e._zod.def, {
+		shape: n,
+		get catchall() {
+			return t._zod.def.catchall;
+		},
+		checks: t._zod.def.checks ?? []
+	}));
+}
+function He(e, t, n, r = "partial") {
+	let i = t._zod.def.checks;
+	if (i && i.length > 0) throw Error(`.${r}() cannot be used on object schemas containing refinements`);
+	let a = n ? new Set(Ie(t, n)) : void 0, o = {};
+	return v(o, t, Reflect.ownKeys(_(t)), e && ((t, n) => a && !a.has(n) ? t : new e({
+		type: "optional",
+		innerType: t
+	}))), b(t, y(t._zod.def, {
+		shape: o,
+		checks: []
+	}));
+}
+function Ue(e, t, n) {
+	let r = n ? new Set(Ie(t, n)) : void 0, i = {};
+	return v(i, t, Reflect.ownKeys(_(t)), (t, n) => r && !r.has(n) ? t : new e({
+		type: "nonoptional",
+		innerType: t
+	})), b(t, y(t._zod.def, { shape: i }));
+}
+function S(e, t = 0) {
+	if (e.aborted === !0) return !0;
+	for (let n = t; n < e.issues.length; n++) if (e.issues[n]?.continue !== !0) return !0;
+	return !1;
+}
+function We(e, t = 0) {
+	if (e.aborted === !0) return !0;
+	for (let n = t; n < e.issues.length; n++) if (e.issues[n]?.continue === !1) return !0;
+	return !1;
+}
+function C(e, t) {
+	return t.map((t) => {
+		var n;
+		return (n = t).path ?? (n.path = []), t.path.unshift(e), t;
+	});
+}
+function Ge(e) {
+	return typeof e == "string" ? e : e?.message;
+}
+function Ke(e) {
+	let t = [];
+	for (let n of e ?? []) {
+		let e = n._zod.def;
+		if (!/_(length|size)$|_equals$/.test(e.check)) break;
+		let r = e.maximum ?? e.length ?? e.size;
+		r >= 0 && t.push([r, n]);
+	}
+	return t;
+}
+function qe(e, t, n) {
+	var r;
+	for (let i = t; i < e.length; i++) (r = e[i]).schema ?? (r.schema = n);
+}
+function w(e, t, n) {
+	var r;
+	let i = e.inst?._zod?.traits;
+	i?.has("$ZodType") && (i.has("$ZodCheck") ? (r = e).schema ?? (r.schema = e.inst) : e.schema = e.inst);
+	let a = e.schema === e.inst ? void 0 : e.schema?._zod.def?.error, o = e.message ? e.message : Ge(e.inst?._zod.def?.error?.(e)) ?? Ge(a?.(e)) ?? Ge(t?.error?.(e)) ?? Ge(n.customError?.(e)) ?? Ge(n.localeError?.(e)) ?? "Invalid input", s = {};
+	for (let t of Object.keys(e)) t !== "inst" && t !== "schema" && t !== "continue" && t !== "input" && t !== "__proto__" && (s[t] = e[t]);
+	return s.path ??= [], s.message = o, t?.reportInput && (s.input = e.input), s;
+}
+var Je = /[\uD800-\uDBFF]/;
+function Ye(e) {
+	let t = e.length;
+	if (!Je.test(e)) return t;
+	let n = t;
+	for (let r = 0; r < t - 1; r++) (e.charCodeAt(r) & 64512) == 55296 && (e.charCodeAt(r + 1) & 64512) == 56320 && (n--, r++);
+	return n;
+}
+function Xe(e) {
+	return Array.isArray(e) ? "array" : typeof e == "string" ? "string" : "unknown";
+}
+function Ze(e) {
+	let t = typeof e;
+	switch (t) {
+		case "number": return Number.isNaN(e) ? "nan" : "number";
+		case "object": {
+			if (e === null) return "null";
+			if (Array.isArray(e)) return "array";
+			let t = e;
+			if (t && Object.getPrototypeOf(t) !== Object.prototype && "constructor" in t && t.constructor) return t.constructor.name;
+		}
+	}
+	return t;
+}
+function Qe(...e) {
+	let [t, n, r] = e;
+	return typeof t == "string" ? {
+		message: t,
+		code: "custom",
+		input: n,
+		inst: r
+	} : { ...t };
+}
+function $e(e, t) {
+	for (let n in t) {
+		let r = Object.getOwnPropertyDescriptor(t, n);
+		r.get ? Object.defineProperty(e, n, {
+			...r,
+			enumerable: !1
+		}) : nt(e, n, r.value);
+	}
+}
+function T(e, t, n, r = !0) {
+	return Object.defineProperty(e, t, {
+		configurable: !0,
+		writable: !0,
+		enumerable: r,
+		value: n
+	}), n;
+}
+function et(e, t, n) {
+	return T(e, t, n, !1);
+}
+/* @__NO_SIDE_EFFECTS__ */
+function tt(e, t) {
+	for (let n in e) {
+		let r = e[n];
+		Object.defineProperty(t, n, {
+			configurable: !0,
+			enumerable: !0,
+			get() {
+				return T(this, n, r(this));
+			},
+			set(e) {
+				T(this, n, e);
+			}
+		});
+	}
+	return t;
+}
+function nt(e, t, n) {
+	Object.defineProperty(e, t, {
+		configurable: !0,
+		get() {
+			return this == null ? n : T(this, t, n.bind(this));
+		},
+		set(e) {
+			T(this, t, e);
+		}
+	});
+}
+function rt(e, t) {
+	let n = Object.getPrototypeOf(e);
+	return t in n ? void 0 : n;
+}
+var it, at = !1, ot = {
+	configurable: !0,
+	get() {
+		at = !0;
+	}
+};
+function E(e, t, n) {
+	let r = Object.getPrototypeOf(e._zod);
+	t in r && it !== e._zod ? it = void 0 : (it = e._zod, Object.defineProperty(r, t, {
+		configurable: !0,
+		get() {
+			Object.defineProperty(this, t, ot);
+			let e = at;
+			at = !1;
+			try {
+				let r = n(this);
+				return at ? delete this[t] : Object.defineProperty(this, t, {
+					configurable: !0,
+					writable: !0,
+					value: r
+				}), at ||= e, r;
+			} catch (n) {
+				throw delete this[t], at ||= e, n;
+			}
+		},
+		set(e) {
+			Object.defineProperty(this, t, {
+				configurable: !0,
+				writable: !0,
+				value: e
+			});
+		}
+	}));
+}
+function st(e, t, n, r) {
+	let i = rt(e, t);
+	i && Object.defineProperty(i, t, {
+		configurable: !0,
+		get() {
+			let e = {
+				configurable: !0,
+				writable: !0,
+				enumerable: r,
+				value: void 0
+			};
+			return Object.defineProperty(this, t, e), e.value = n(this), Object.defineProperty(this, t, e), e.value;
+		},
+		set(e) {
+			Object.defineProperty(this, t, {
+				configurable: !0,
+				writable: !0,
+				enumerable: r,
+				value: e
+			});
+		}
+	});
+}
+var ct = "~constantCatch";
+function lt(e) {
+	let t = () => e;
+	return t[ct] = !0, t;
+}
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js
+var ut, dt = {
+	value: void 0,
+	enumerable: !1
+}, ft = "captureStackTrace" in Error ? Error : null;
+function pt(e) {
+	let t = ft;
+	if (t) {
+		let n = t.stackTraceLimit;
+		if (typeof n == "number") {
+			try {
+				t.stackTraceLimit = 0;
+			} catch {
+				return ft = null, new e();
+			}
+			try {
+				return new e();
+			} finally {
+				t.stackTraceLimit = n;
+			}
+		}
+	}
+	return new e();
+}
+/* @__NO_SIDE_EFFECTS__ */
+function D(e, t, n, r) {
+	let i = {};
+	function a(e) {
+		this.def = e, this.constr = d, this.traits = /* @__PURE__ */ new Set();
+	}
+	a.prototype = i;
+	let o = n, s = o && /* @__PURE__ */ new WeakSet();
+	function c(n, r) {
+		if (!n._zod) {
+			dt.value = new a(r);
+			try {
+				Object.defineProperty(n, "_zod", dt);
+			} finally {
+				dt.value = void 0;
+			}
+		} else if (n._zod.traits.has(e)) return;
+		if (n._zod.traits.add(e), t(n, r), s) {
+			let e = Object.getPrototypeOf(n), t = n._zod.constr.prototype, r = e;
+			for (; r && r !== t;) r = Object.getPrototypeOf(r);
+			let i = r ?? e;
+			s.has(i) || (s.add(i), $e(i, o));
+		}
+		let i = d.prototype;
+		for (let e in i) Object.prototype.hasOwnProperty.call(i, e) && (e in n || (n[e] = i[e].bind(n)));
+	}
+	let l = r?.Parent ?? Object;
+	class u extends l {}
+	Object.defineProperty(u, "name", { value: e });
+	function d(e) {
+		let t = r?.Parent ? pt(u) : this;
+		c(t, e);
+		let n = t._zod.deferred;
+		if (n) {
+			for (let e of n) e();
+			t._zod.deferred = void 0;
+		}
+		let i = globalThis.__zod_globalConfig?.postProcessor;
+		return i && i(t), t;
+	}
+	return Object.defineProperty(d, "init", { value: c }), Object.defineProperty(d, Symbol.hasInstance, { value: (t) => r?.Parent && t instanceof r.Parent ? !0 : t?._zod?.traits?.has(e) }), Object.defineProperty(d, "name", { value: e }), d;
+}
+var mt = class extends Error {
+	constructor() {
+		super("Encountered Promise during synchronous parse. Use .parseAsync() instead.");
+	}
+}, ht = class extends Error {
+	constructor(e) {
+		super(`Encountered unidirectional transform during encode: ${e}`), this.name = "ZodEncodeError";
+	}
+};
+(ut = globalThis).__zod_globalConfig ?? (ut.__zod_globalConfig = {});
+var O = globalThis.__zod_globalConfig;
+function k(e) {
+	return e && Object.assign(O, e), O;
+}
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js
+function gt() {
+	let e = this._zod;
+	return e.message ??= JSON.stringify(e.def, fe, 2), e.message;
+}
+function _t(e) {
+	this._zod.message = e;
+}
+var vt = {
+	get: gt,
+	set: _t,
+	enumerable: !0,
+	configurable: !0
+}, yt = {
+	value: void 0,
+	enumerable: !1
+}, bt = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]), xt = /* @__PURE__ */ D("$ZodError", (e, t) => {
+	e.name = "$ZodError", yt.value = t, Object.defineProperty(e, "issues", yt), yt.value = void 0, Object.defineProperty(e, "message", vt);
+	let n = Object.getPrototypeOf(e);
+	bt.has(n) || (bt.add(n), Object.defineProperty(n, "toString", {
+		configurable: !0,
+		enumerable: !1,
+		get() {
+			let e = () => this.message;
+			return Object.defineProperty(this, "toString", {
+				value: e,
+				configurable: !0,
+				writable: !0
+			}), e;
+		},
+		set(e) {
+			Object.defineProperty(this, "toString", {
+				value: e,
+				configurable: !0,
+				writable: !0
+			});
+		}
+	}));
+});
+function St(e, t, n) {
+	return Object.prototype.hasOwnProperty.call(e, t) || (t === "__proto__" ? Object.defineProperty(e, t, {
+		value: n(),
+		writable: !0,
+		enumerable: !0,
+		configurable: !0
+	}) : e[t] = n()), e[t];
+}
+function Ct(e, t = (e) => e.message) {
+	let n = {}, r = [];
+	for (let i of e.issues) i.path.length > 0 ? St(n, i.path[0], () => []).push(t(i)) : r.push(t(i));
+	return {
+		formErrors: r,
+		fieldErrors: n
+	};
+}
+function wt(e, t = (e) => e.message) {
+	let n = { _errors: [] }, r = (e, i = []) => {
+		for (let a of e.issues) if (a.code === "invalid_union" && a.errors.length) a.errors.map((e) => r({ issues: e }, [...i, ...a.path]));
+		else if (a.code === "invalid_key") r({ issues: a.issues }, [...i, ...a.path]);
+		else if (a.code === "invalid_element") r({ issues: a.issues }, [...i, ...a.path]);
+		else {
+			let e = [...i, ...a.path];
+			if (e.length === 0) n._errors.push(t(a));
+			else {
+				let r = n, i = 0;
+				for (; i < e.length;) {
+					let n = e[i], o = i === e.length - 1;
+					if (n === "_errors") {
+						o && r._errors.push(t(a)), i++;
+						continue;
+					}
+					Object.prototype.hasOwnProperty.call(r, n) || Object.defineProperty(r, n, {
+						value: { _errors: [] },
+						enumerable: !0,
+						writable: !0,
+						configurable: !0
+					});
+					let s = r[n];
+					o && s._errors.push(t(a)), r = s, i++;
+				}
+			}
+		}
+	};
+	return r(e), n;
+}
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js
+function Tt(e, t) {
+	return {
+		callee: t?.callee ?? e,
+		Err: t?.Err
+	};
+}
+var Et = (e) => {
+	let t = (n, r, i, a) => {
+		let o = i ? {
+			...i,
+			async: !1
+		} : { async: !1 }, s = n._zod.run({
+			value: r,
+			issues: []
+		}, o);
+		if (s instanceof Promise) throw new mt();
+		if (s.issues.length) {
+			let n = new ((a?.Err) ?? e)(s.issues.map((e) => w(e, o, k())));
+			throw we(n, a?.callee ?? t), n;
+		}
+		return s.value;
+	};
+	return t;
+}, Dt = (e) => {
+	let t = async (n, r, i, a) => {
+		let o = i ? {
+			...i,
+			async: !0
+		} : { async: !0 }, s = n._zod.run({
+			value: r,
+			issues: []
+		}, o);
+		if (s instanceof Promise && (s = await s), s.issues.length) {
+			let n = new ((a?.Err) ?? e)(s.issues.map((e) => w(e, o, k())));
+			throw we(n, a?.callee ?? t), n;
+		}
+		return s.value;
+	};
+	return t;
+}, Ot = (e) => (t, n, r) => {
+	let i = r ? {
+		...r,
+		async: !1
+	} : { async: !1 }, a = t._zod.run({
+		value: n,
+		issues: []
+	}, i);
+	if (a instanceof Promise) throw new mt();
+	return a.issues.length ? kt(e, a.issues, i) : {
+		success: !0,
+		data: a.value
+	};
+};
+function kt(e, t, n) {
+	let r;
+	return {
+		success: !1,
+		get error() {
+			return r || (r = new e(t.map((e) => w(e, n, k()))), t = void 0, n = void 0), r;
+		},
+		set error(e) {
+			r = e, t = void 0, n = void 0;
+		}
+	};
+}
+var At = (e) => async (t, n, r) => {
+	let i = r ? {
+		...r,
+		async: !0
+	} : { async: !0 }, a = t._zod.run({
+		value: n,
+		issues: []
+	}, i);
+	return a instanceof Promise && (a = await a), a.issues.length ? kt(e, a.issues, i) : {
+		success: !0,
+		data: a.value
+	};
+}, jt = /* @__PURE__ */ Symbol.for("zod.compile.invalid"), Mt = /* @__PURE__ */ Symbol.for("zod.compile.fallback"), Nt = ((e, t, n) => {
+	let r = e._zod.bag.validator;
+	if (r !== void 0) {
+		if (r(t) !== jt) return !0;
+		if (r.definite === !0 && n === void 0) return !1;
+	}
+	return Pt(e, t, n);
+});
+function Pt(e, t, n) {
+	let r = n ? {
+		...n,
+		async: !1,
+		abortEarly: !0
+	} : {
+		async: !1,
+		abortEarly: !0
+	}, i = e._zod.bag.fallbackRun, a;
+	if (i ? (r[Mt] = !0, a = i({
+		value: t,
+		issues: []
+	}, r)) : a = e._zod.run({
+		value: t,
+		issues: []
+	}, r), a instanceof Promise) throw new mt();
+	return a.issues.length === 0;
+}
+var Ft = async (e, t, n) => {
+	let r = n ? {
+		...n,
+		async: !0,
+		abortEarly: !0
+	} : {
+		async: !0,
+		abortEarly: !0
+	}, i = e._zod.run({
+		value: t,
+		issues: []
+	}, r);
+	return i instanceof Promise && (i = await i), i.issues.length === 0;
+}, It = (e) => {
+	let t = Et(e), n = (e, r, i, a) => {
+		let o = i ? {
+			...i,
+			direction: "backward"
+		} : { direction: "backward" };
+		return t(e, r, o, Tt(n, a));
+	};
+	return n;
+}, Lt = (e) => {
+	let t = Et(e), n = (e, r, i, a) => t(e, r, i, Tt(n, a));
+	return n;
+}, Rt = (e) => {
+	let t = Dt(e), n = async (e, r, i, a) => {
+		let o = i ? {
+			...i,
+			direction: "backward"
+		} : { direction: "backward" };
+		return await t(e, r, o, Tt(n, a));
+	};
+	return n;
+}, zt = (e) => {
+	let t = Dt(e), n = async (e, r, i, a) => await t(e, r, i, Tt(n, a));
+	return n;
+}, Bt = (e) => (t, n, r) => {
+	let i = r ? {
+		...r,
+		direction: "backward"
+	} : { direction: "backward" };
+	return Ot(e)(t, n, i);
+}, Vt = (e) => (t, n, r) => Ot(e)(t, n, r), Ht = (e) => async (t, n, r) => {
+	let i = r ? {
+		...r,
+		direction: "backward"
+	} : { direction: "backward" };
+	return At(e)(t, n, i);
+}, Ut = (e) => async (t, n, r) => At(e)(t, n, r), Wt = /^[cC][0-9a-z]{6,}$/, Gt = /^[0-9a-z]+$/, Kt = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/, qt = /^[0-9a-vA-V]{20}$/, Jt = /^[A-Za-z0-9]{27}$/, Yt = /^[a-zA-Z0-9_-]{21}$/;
+function Xt(e) {
+	return RegExp(`^[a-zA-Z0-9_-]{${e}}$`);
+}
+var Zt = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/, Qt = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/, $t = (e) => e ? RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${e}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`) : /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/, en = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/, tn = "^(?=[\\s\\S]*[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\u20E3])[\\p{Extended_Pictographic}\\p{Emoji_Component}]+$";
+function nn() {
+	return new RegExp(tn, "u");
+}
+var rn = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/, an = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/, on = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/, sn = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/, cn = /^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$/, ln = /^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/, un = /^https?$/, dn = /^\+[1-9]\d{6,14}$/, fn = "(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))";
+function pn(e) {
+	return RegExp(`^${e}$`);
+}
+var mn = /*@__PURE__*/ pn(fn);
+function hn(e) {
+	let t = "(?:[01]\\d|2[0-3]):[0-5]\\d";
+	return typeof e.precision == "number" ? e.precision === -1 ? `${t}` : e.precision === 0 ? `${t}:[0-5]\\d` : `${t}:[0-5]\\d\\.\\d{${e.precision}}` : e.seconds ? `${t}:[0-5]\\d(?:\\.\\d+)?` : `${t}(?::[0-5]\\d(?:\\.\\d+)?)?`;
+}
+function gn(e) {
+	return RegExp(`^${hn(e)}$`);
+}
+function _n(e) {
+	let t = ["Z"];
+	e.offset && t.push("([+-](?:[01]\\d|2[0-3]):[0-5]\\d)");
+	let n = `${hn({
+		precision: e.precision,
+		seconds: !0
+	})}(?:${t.join("|")})`, r = e.local ? `${n}|${hn({ precision: e.precision })}` : n;
+	return RegExp(`^${fn}T(?:${r})$`);
+}
+var vn = /^[\s\S]{0,}$/, yn = /^-?\d+$/, bn = /^-?\d+(?:\.\d+)?$/, xn = /^(?:true|false)$/i, Sn = /^[^A-Z]*$/, Cn = /^[^a-z]*$/, A = /*@__PURE__*/ D("$ZodCheck", (e, t) => {
+	var n;
+	e._zod ??= {}, e._zod.def = t, (n = e._zod).onattach ?? (n.onattach = []);
+}), wn = (e) => {
+	let t = e.value;
+	return !he(t) && t.length !== void 0;
+}, Tn = {
+	number: "number",
+	bigint: "bigint",
+	object: "date"
+}, En = /*@__PURE__*/ D("$ZodCheckLessThan", (e, t) => {
+	A.init(e, t);
+	let n = Tn[typeof t.value];
+	e._zod.check = (r) => {
+		(t.inclusive ? r.value <= t.value : r.value < t.value) || r.issues.push({
+			origin: Tn[typeof r.value] ?? n,
+			code: "too_big",
+			maximum: typeof t.value == "object" ? t.value.getTime() : t.value,
+			input: r.value,
+			inclusive: t.inclusive,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), Dn = /*@__PURE__*/ D("$ZodCheckGreaterThan", (e, t) => {
+	A.init(e, t);
+	let n = Tn[typeof t.value];
+	e._zod.check = (r) => {
+		(t.inclusive ? r.value >= t.value : r.value > t.value) || r.issues.push({
+			origin: Tn[typeof r.value] ?? n,
+			code: "too_small",
+			minimum: typeof t.value == "object" ? t.value.getTime() : t.value,
+			input: r.value,
+			inclusive: t.inclusive,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), On = /*@__PURE__*/ D("$ZodCheckMultipleOf", (e, t) => {
+	A.init(e, t), e._zod.check = (n) => {
+		if (typeof n.value != typeof t.value) throw Error("Cannot mix number and bigint in multiple_of check.");
+		(typeof n.value == "bigint" ? t.value !== BigInt(0) && n.value % t.value === BigInt(0) : _e(n.value, t.value) === 0) || n.issues.push({
+			origin: typeof n.value,
+			code: "not_multiple_of",
+			divisor: t.value,
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), kn = /*@__PURE__*/ D("$ZodCheckNumberFormat", (e, t) => {
+	A.init(e, t), t.format = t.format || "float64";
+	let n = t.format?.includes("int"), r = n ? "int" : "number", [i, a] = Ne[t.format];
+	e._zod.check = (o) => {
+		let s = o.value;
+		if (n) {
+			if (!Number.isInteger(s)) {
+				o.issues.push({
+					expected: r,
+					format: t.format,
+					code: "invalid_type",
+					continue: !1,
+					input: s,
+					inst: e
+				});
+				return;
+			}
+			if (!Number.isSafeInteger(s)) {
+				s > 0 ? o.issues.push({
+					input: s,
+					code: "too_big",
+					maximum: 2 ** 53 - 1,
+					note: "Integers must be within the safe integer range.",
+					inst: e,
+					origin: r,
+					inclusive: !0,
+					continue: !t.abort
+				}) : o.issues.push({
+					input: s,
+					code: "too_small",
+					minimum: -(2 ** 53 - 1),
+					note: "Integers must be within the safe integer range.",
+					inst: e,
+					origin: r,
+					inclusive: !0,
+					continue: !t.abort
+				});
+				return;
+			}
+		}
+		s < i && o.issues.push({
+			origin: "number",
+			input: s,
+			code: "too_small",
+			minimum: i,
+			inclusive: !0,
+			inst: e,
+			continue: !t.abort
+		}), s > a && o.issues.push({
+			origin: "number",
+			input: s,
+			code: "too_big",
+			maximum: a,
+			inclusive: !0,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), An = /*@__PURE__*/ D("$ZodCheckMaxLength", (e, t) => {
+	var n;
+	A.init(e, t), (n = e._zod.def).when ?? (n.when = wn), e._zod.check = (n) => {
+		let r = n.value, i = r.length;
+		if ((typeof r == "string" && i > t.maximum ? Ye(r) : i) <= t.maximum) return;
+		let a = Xe(r);
+		n.issues.push({
+			origin: a,
+			code: "too_big",
+			maximum: t.maximum,
+			inclusive: !0,
+			input: r,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), jn = /*@__PURE__*/ D("$ZodCheckMinLength", (e, t) => {
+	var n;
+	A.init(e, t), (n = e._zod.def).when ?? (n.when = wn), e._zod.check = (n) => {
+		let r = n.value, i = r.length;
+		if ((typeof r == "string" && i >= t.minimum && i < t.minimum * 2 ? Ye(r) : i) >= t.minimum) return;
+		let a = Xe(r);
+		n.issues.push({
+			origin: a,
+			code: "too_small",
+			minimum: t.minimum,
+			inclusive: !0,
+			input: r,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), Mn = /*@__PURE__*/ D("$ZodCheckLengthEquals", (e, t) => {
+	var n;
+	A.init(e, t), (n = e._zod.def).when ?? (n.when = wn), e._zod.check = (n) => {
+		let r = n.value, i = r.length, a = typeof r == "string" && i >= t.length && i <= t.length * 2 ? Ye(r) : i;
+		if (a === t.length) return;
+		let o = Xe(r), s = a > t.length;
+		n.issues.push({
+			origin: o,
+			...s ? {
+				code: "too_big",
+				maximum: t.length
+			} : {
+				code: "too_small",
+				minimum: t.length
+			},
+			inclusive: !0,
+			exact: !0,
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), Nn = /*@__PURE__*/ D("$ZodCheckStringFormat", (e, t) => {
+	var n, r;
+	A.init(e, t), t.pattern ? (n = e._zod).check ?? (n.check = (n) => {
+		t.pattern.lastIndex = 0, t.pattern.test(n.value) || n.issues.push({
+			origin: "string",
+			code: "invalid_format",
+			format: t.format,
+			input: n.value,
+			...t.pattern ? { pattern: t.pattern.toString() } : {},
+			inst: e,
+			continue: !t.abort
+		});
+	}) : (r = e._zod).check ?? (r.check = () => {});
+}), Pn = /*@__PURE__*/ D("$ZodCheckRegex", (e, t) => {
+	Nn.init(e, t), e._zod.check = (n) => {
+		t.pattern.lastIndex = 0, t.pattern.test(n.value) || n.issues.push({
+			origin: "string",
+			code: "invalid_format",
+			format: "regex",
+			input: n.value,
+			pattern: t.pattern.toString(),
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), Fn = /*@__PURE__*/ D("$ZodCheckLowerCase", (e, t) => {
+	t.pattern ??= Sn, Nn.init(e, t);
+}), In = /*@__PURE__*/ D("$ZodCheckUpperCase", (e, t) => {
+	t.pattern ??= Cn, Nn.init(e, t);
+}), Ln = /*@__PURE__*/ D("$ZodCheckIncludes", (e, t) => {
+	A.init(e, t);
+	let n = Ae(t.includes);
+	t.pattern = new RegExp(typeof t.position == "number" ? `^.{${t.position},}${n}` : n), e._zod.check = (n) => {
+		n.value.includes(t.includes, t.position) || n.issues.push({
+			origin: "string",
+			code: "invalid_format",
+			format: "includes",
+			includes: t.includes,
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), Rn = /*@__PURE__*/ D("$ZodCheckStartsWith", (e, t) => {
+	A.init(e, t);
+	let n = RegExp(`^${Ae(t.prefix)}.*`);
+	t.pattern ??= n, e._zod.check = (n) => {
+		n.value.startsWith(t.prefix) || n.issues.push({
+			origin: "string",
+			code: "invalid_format",
+			format: "starts_with",
+			prefix: t.prefix,
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), zn = /*@__PURE__*/ D("$ZodCheckEndsWith", (e, t) => {
+	A.init(e, t);
+	let n = RegExp(`.*${Ae(t.suffix)}$`);
+	t.pattern ??= n, e._zod.check = (n) => {
+		n.value.endsWith(t.suffix) || n.issues.push({
+			origin: "string",
+			code: "invalid_format",
+			format: "ends_with",
+			suffix: t.suffix,
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), Bn = /*@__PURE__*/ D("$ZodCheckOverwrite", (e, t) => {
+	A.init(e, t), e._zod.check = (e) => {
+		e.value = t.tx(e.value);
+	};
+}), Vn = class {
+	constructor(e = [], t = {}) {
+		this.content = [], this.indent = 0, this.args = e, this.closed = t;
+	}
+	indented(e) {
+		this.indent += 1;
+		try {
+			e(this);
+		} finally {
+			--this.indent;
+		}
+	}
+	write(e) {
+		if (typeof e == "function") {
+			e(this, { execution: "sync" }), e(this, { execution: "async" });
+			return;
+		}
+		let t = e.split("\n").filter((e) => e), n = Math.min(...t.map((e) => e.length - e.trimStart().length)), r = t.map((e) => e.slice(n)).map((e) => " ".repeat(this.indent * 2) + e);
+		for (let e of r) this.content.push(e);
+	}
+	compile() {
+		let e = Function, t = this?.content ?? [""];
+		return new e(...Object.keys(this.closed), `return function (${this.args.join(", ")}) {\n${t.join("\n")}\n};`)(...Object.values(this.closed));
+	}
+}, Hn = {
+	major: 4,
+	minor: 6,
+	patch: 7
+}, j = /*@__PURE__*/ D("$ZodType", (e, t) => {
+	var n;
+	e ??= {}, e._zod.def = t, e._zod.bag = e._zod.bag || {}, e._zod.version = Hn;
+	let r = e._zod.def.checks, i = e._zod.traits.has("$ZodCheck") ? [e, ...r ?? []] : r?.length ? [...r] : [];
+	for (let t of i) for (let n of t._zod.onattach) n(e);
+	if (i.length === 0) (n = e._zod).deferred ?? (n.deferred = []), e._zod.deferred?.push(() => {
+		e._zod.run = e._zod.parse;
+	});
+	else {
+		let t = (t, n, r) => {
+			if (t.memo) return t;
+			let i = S(t), a;
+			for (let o of n) {
+				if (o._zod.def.when) {
+					if (We(t) || !o._zod.def.when(t)) continue;
+				} else if (i) continue;
+				let n = t.issues.length, s = o._zod.check(t);
+				if (s instanceof Promise && r?.async === !1) throw new mt();
+				if (a || s instanceof Promise) a = (a ?? Promise.resolve()).then(async () => {
+					await s, t.issues.length !== n && (qe(t.issues, n, e), i ||= S(t, n));
+				});
+				else {
+					if (t.issues.length === n) continue;
+					qe(t.issues, n, e), i ||= S(t, n);
+				}
+			}
+			return a ? a.then(() => t) : t;
+		}, n = (n, r, a) => {
+			if (S(n)) return n.aborted = !0, n;
+			let o = t(r, i, a);
+			if (o instanceof Promise) {
+				if (a.async === !1) throw new mt();
+				return o.then((t) => e._zod.parse(t, a));
+			}
+			return e._zod.parse(o, a);
+		};
+		e._zod.run = (r, a) => {
+			if (a.skipChecks) return e._zod.parse(r, a);
+			if (a.direction === "backward") {
+				let t = e._zod.parse({
+					value: r.value,
+					issues: []
+				}, {
+					...a,
+					skipChecks: !0
+				});
+				return t instanceof Promise ? t.then((e) => n(e, r, a)) : n(t, r, a);
+			}
+			let o = e._zod.parse(r, a);
+			if (o instanceof Promise) {
+				if (a.async === !1) throw new mt();
+				return o.then((e) => t(e, i, a));
+			}
+			return t(o, i, a);
+		};
+	}
+}, {
+	get "~standard"() {
+		return et(this, "~standard", Gn(this));
+	},
+	set "~standard"(e) {
+		T(this, "~standard", e);
+	}
+}), Un = (e, t) => e.issues.length ? { issues: e.issues.map((e) => w(e, t, k())) } : { value: e.value };
+async function Wn(e, t) {
+	let n = { async: !0 };
+	return Un(await e._zod.run({
+		value: t,
+		issues: []
+	}, n), n);
+}
+function Gn(e) {
+	return {
+		validate: (t) => {
+			let n = { async: !1 };
+			try {
+				let r = e._zod.run({
+					value: t,
+					issues: []
+				}, n);
+				if (!(r instanceof Promise)) return Un(r, n);
+			} catch {}
+			return Wn(e, t);
+		},
+		vendor: "zod",
+		version: 1
+	};
+}
+var Kn = /*@__PURE__*/ D("$ZodString", (e, t) => {
+	j.init(e, t), e._zod.pattern = t.pattern ?? vn, e._zod.parse = (n, r) => {
+		if (t.coerce) try {
+			n.value = String(n.value);
+		} catch {}
+		return typeof n.value == "string" || n.issues.push({
+			expected: "string",
+			code: "invalid_type",
+			input: n.value,
+			inst: e
+		}), n;
+	};
+}), M = /*@__PURE__*/ D("$ZodStringFormat", (e, t) => {
+	Nn.init(e, t), Kn.init(e, t);
+}), qn = /*@__PURE__*/ D("$ZodGUID", (e, t) => {
+	t.pattern ??= Qt, M.init(e, t);
+}), Jn = /*@__PURE__*/ D("$ZodUUID", (e, t) => {
+	if (t.version) {
+		let e = {
+			v1: 1,
+			v2: 2,
+			v3: 3,
+			v4: 4,
+			v5: 5,
+			v6: 6,
+			v7: 7,
+			v8: 8
+		}[t.version];
+		if (e === void 0) throw Error(`Invalid UUID version: "${t.version}"`);
+		t.pattern ??= $t(e);
+	} else t.pattern ??= $t();
+	M.init(e, t);
+}), Yn = /*@__PURE__*/ D("$ZodEmail", (e, t) => {
+	t.pattern ??= en, M.init(e, t);
+});
+function Xn(e) {
+	try {
+		return typeof URL < "u" && typeof URL.canParse == "function" ? URL.canParse(e) : (new URL(e), !0);
+	} catch {
+		return !1;
+	}
+}
+function Zn(e, t) {
+	return !("normalize" in t) && !("hostname" in t) && !("protocol" in t) ? Xn(e) || 2 : Qn(e, t);
+}
+function Qn(e, t) {
+	if (!t.normalize && t.protocol?.source === un.source && !/^https?:\/\//i.test(e)) return 1;
+	try {
+		if (typeof URL < "u") {
+			let t = URL;
+			if (typeof t.parse == "function") return t.parse(e) ?? 2;
+		}
+		return new URL(e);
+	} catch {
+		return 2;
+	}
+}
+var $n = /[\t\n\r]/g;
+function er(e) {
+	return e.replace($n, "");
+}
+function tr(e, t) {
+	return t.lastIndex = 0, t.test(e.hostname);
+}
+function nr(e, t) {
+	return t.lastIndex = 0, t.test(e.protocol.endsWith(":") ? e.protocol.slice(0, -1) : e.protocol);
+}
+var rr = /*@__PURE__*/ D("$ZodURL", (e, t) => {
+	M.init(e, t), e._zod.check = (n) => {
+		try {
+			let r = n.value.trim(), i = Zn(r, t);
+			if (i === 1) {
+				n.issues.push({
+					code: "invalid_format",
+					format: "url",
+					note: "Invalid URL format",
+					input: n.value,
+					inst: e,
+					continue: !t.abort
+				});
+				return;
+			}
+			if (i === 2) {
+				n.issues.push({
+					code: "invalid_format",
+					format: "url",
+					input: n.value,
+					inst: e,
+					continue: !t.abort
+				});
+				return;
+			}
+			if (i === !0) {
+				n.value = er(r);
+				return;
+			}
+			t.hostname && !tr(i, t.hostname) && n.issues.push({
+				code: "invalid_format",
+				format: "url",
+				note: "Invalid hostname",
+				pattern: t.hostname.source,
+				input: n.value,
+				inst: e,
+				continue: !t.abort
+			}), t.protocol && !nr(i, t.protocol) && n.issues.push({
+				code: "invalid_format",
+				format: "url",
+				note: "Invalid protocol",
+				pattern: t.protocol.source,
+				input: n.value,
+				inst: e,
+				continue: !t.abort
+			}), n.value = t.normalize ? i.href : er(r);
+			return;
+		} catch {
+			n.issues.push({
+				code: "invalid_format",
+				format: "url",
+				input: n.value,
+				inst: e,
+				continue: !t.abort
+			});
+		}
+	};
+}), ir = /*@__PURE__*/ D("$ZodEmoji", (e, t) => {
+	t.pattern ??= nn(), M.init(e, t);
+}), ar = /*@__PURE__*/ D("$ZodNanoID", (e, t) => {
+	if (t.length !== void 0 && (!Number.isInteger(t.length) || t.length < 1)) throw Error(`Invalid nanoid length: ${t.length}`);
+	t.pattern ??= t.length === void 0 ? Yt : Xt(t.length), M.init(e, t);
+}), or = /*@__PURE__*/ D("$ZodCUID", (e, t) => {
+	t.pattern ??= Wt, M.init(e, t);
+}), sr = /*@__PURE__*/ D("$ZodCUID2", (e, t) => {
+	t.pattern ??= Gt, M.init(e, t);
+}), cr = /*@__PURE__*/ D("$ZodULID", (e, t) => {
+	t.pattern ??= Kt, M.init(e, t);
+}), lr = /*@__PURE__*/ D("$ZodXID", (e, t) => {
+	t.pattern ??= qt, M.init(e, t);
+}), ur = /*@__PURE__*/ D("$ZodKSUID", (e, t) => {
+	t.pattern ??= Jt, M.init(e, t);
+}), dr = /*@__PURE__*/ D("$ZodISODateTime", (e, t) => {
+	t.pattern ??= _n(t), M.init(e, t);
+}), fr = /*@__PURE__*/ D("$ZodISODate", (e, t) => {
+	t.pattern ??= mn, M.init(e, t);
+}), pr = /*@__PURE__*/ D("$ZodISOTime", (e, t) => {
+	t.pattern ??= gn(t), M.init(e, t);
+}), mr = /*@__PURE__*/ D("$ZodISODuration", (e, t) => {
+	t.pattern ??= Zt, M.init(e, t);
+}), hr = /*@__PURE__*/ D("$ZodIPv4", (e, t) => {
+	t.pattern ??= rn, M.init(e, t);
+}), gr = /^[0-9a-fA-F:.]+$/;
+function _r(e) {
+	return gr.test(e) ? Xn(`http://[${e}]`) : !1;
+}
+var vr = /*@__PURE__*/ D("$ZodIPv6", (e, t) => {
+	t.pattern ??= an, M.init(e, t), e._zod.check = (n) => {
+		_r(n.value) || n.issues.push({
+			code: "invalid_format",
+			format: "ipv6",
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), yr = /*@__PURE__*/ D("$ZodCIDRv4", (e, t) => {
+	t.pattern ??= on, M.init(e, t);
+});
+function br(e) {
+	let t = e.split("/");
+	if (t.length !== 2) return !1;
+	let [n, r] = t;
+	if (!r) return !1;
+	let i = Number(r);
+	return `${i}` !== r || i < 0 || i > 128 ? !1 : _r(n);
+}
+var xr = /*@__PURE__*/ D("$ZodCIDRv6", (e, t) => {
+	t.pattern ??= sn, M.init(e, t), e._zod.check = (n) => {
+		br(n.value) || n.issues.push({
+			code: "invalid_format",
+			format: "cidrv6",
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+});
+function Sr(e) {
+	if (e === "") return !0;
+	if (/\s/.test(e) || e.length % 4 != 0) return !1;
+	try {
+		return atob(e), !0;
+	} catch {
+		return !1;
+	}
+}
+var Cr = /^[0-9a-zA-Z+/]*={0,2}$/, wr = /*@__PURE__*/ D("$ZodBase64", (e, t) => {
+	t.pattern ??= Cr, M.init(e, t), e._zod.check = (n) => {
+		Sr(n.value) || n.issues.push({
+			code: "invalid_format",
+			format: "base64",
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), Tr = /^[A-Za-z0-9_-]*$/;
+function Er(e) {
+	if (!Tr.test(e)) return !1;
+	let t = e.replace(/[-_]/g, (e) => e === "-" ? "+" : "/");
+	return Sr(t.padEnd(Math.ceil(t.length / 4) * 4, "="));
+}
+var Dr = /*@__PURE__*/ D("$ZodBase64URL", (e, t) => {
+	t.pattern ??= Tr, M.init(e, t), e._zod.check = (n) => {
+		Er(n.value) || n.issues.push({
+			code: "invalid_format",
+			format: "base64url",
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), Or = /*@__PURE__*/ D("$ZodE164", (e, t) => {
+	t.pattern ??= dn, M.init(e, t);
+});
+function kr(e, t = null) {
+	try {
+		let n = e.split(".");
+		if (n.length !== 3) return !1;
+		let [r] = n;
+		if (!r) return !1;
+		let i = JSON.parse(atob(r));
+		return !("typ" in i && i?.typ !== "JWT" || !i.alg || t && (!("alg" in i) || i.alg !== t));
+	} catch {
+		return !1;
+	}
+}
+var Ar = /*@__PURE__*/ D("$ZodJWT", (e, t) => {
+	M.init(e, t), e._zod.check = (n) => {
+		kr(n.value, t.alg) || n.issues.push({
+			code: "invalid_format",
+			format: "jwt",
+			input: n.value,
+			inst: e,
+			continue: !t.abort
+		});
+	};
+}), jr = /*@__PURE__*/ D("$ZodNumber", (e, t) => {
+	j.init(e, t), e._zod.pattern = bn, e._zod.parse = (n, r) => {
+		if (t.coerce) try {
+			n.value = Number(n.value);
+		} catch {}
+		let i = n.value;
+		if (typeof i == "number" && !Number.isNaN(i) && Number.isFinite(i)) return n;
+		let a = typeof i == "number" ? Number.isNaN(i) ? "NaN" : Number.isFinite(i) ? void 0 : String(i) : void 0;
+		return n.issues.push({
+			expected: "number",
+			code: "invalid_type",
+			input: i,
+			inst: e,
+			...a ? { received: a } : {}
+		}), n;
+	};
+}), Mr = /*@__PURE__*/ D("$ZodNumberFormat", (e, t) => {
+	kn.init(e, t), jr.init(e, t);
+}), Nr = /*@__PURE__*/ D("$ZodBoolean", (e, t) => {
+	j.init(e, t), e._zod.pattern = xn, e._zod.parse = (n, r) => {
+		if (t.coerce) try {
+			n.value = !!n.value;
+		} catch {}
+		let i = n.value;
+		return typeof i == "boolean" || n.issues.push({
+			expected: "boolean",
+			code: "invalid_type",
+			input: i,
+			inst: e
+		}), n;
+	};
+}), Pr = /*@__PURE__*/ D("$ZodUnknown", (e, t) => {
+	j.init(e, t), e._zod.parse = (e) => e;
+}), Fr = /*@__PURE__*/ D("$ZodNever", (e, t) => {
+	j.init(e, t), e._zod.parse = (t, n) => (t.issues.push({
+		expected: "never",
+		code: "invalid_type",
+		input: t.value,
+		inst: e
+	}), t);
+});
+function Ir(e, t) {
+	let n = Ke(e._zod.def.checks);
+	if (!n.length) return;
+	let r = Math.min(...n.map((e) => e[0])), i = e._zod.parse;
+	e._zod.parse = (n, a) => {
+		let o = t(n.value);
+		if (o > r && !a?.skipChecks && a?.direction !== "backward") {
+			for (let [t, r] of Ke(e._zod.def.checks)) if (o > t && r._zod.def.when(n)) {
+				let t = n.issues.length;
+				return r._zod.check(n), n.issues[t].continue = !1, qe(n.issues, t, e), n;
+			}
+		}
+		return i(n, a);
+	};
+}
+var Lr = (e) => Array.isArray(e) ? e.length : -1;
+function Rr(e, t, n) {
+	e.issues.length && t.issues.push(...C(n, e.issues)), t.value[n] = e.value;
+}
+var zr = /*@__PURE__*/ D("$ZodArray", (e, t) => {
+	j.init(e, t);
+	let n = O.memoizer;
+	n?.attach(e), e._zod.parse = (r, i) => {
+		let a = r.value;
+		if (!Array.isArray(a)) return r.issues.push({
+			expected: "array",
+			code: "invalid_type",
+			input: a,
+			inst: e
+		}), r;
+		r.value = n ? n.alloc(e, r, Array(a.length), i) : Array(a.length);
+		let o = [], s = i?.abortEarly;
+		for (let e = 0; e < a.length; e++) {
+			let n = a[e], c = t.element._zod.run({
+				value: n,
+				issues: []
+			}, i);
+			if (c instanceof Promise) o.push(c.then((t) => Rr(t, r, e)));
+			else if (Rr(c, r, e), s && c.issues.length !== 0 && S(c)) break;
+		}
+		return o.length ? Promise.all(o).then(() => r) : r;
+	}, Ir(e, Lr);
+});
+function Br(e, t, n, r, i, a) {
+	let o = n in r, s = a === "optional";
+	if (o || !s || i !== "optional") {
+		if (e.issues.length) {
+			if (i !== void 0 && s && !o) return;
+			t.issues.push(...C(n, e.issues));
+		}
+		!o && i === void 0 ? e.issues.length || t.issues.push({
+			code: "invalid_type",
+			expected: "nonoptional",
+			input: void 0,
+			path: [n]
+		}) : e.value === void 0 ? (o || i === "defaulted" && !s) && (t.value[n] = void 0) : t.value[n] = e.value;
+	}
+}
+var Vr = [];
+function Hr(e) {
+	let t = Object.keys(e.shape), n = Object.getOwnPropertySymbols(e.shape), r = n.length ? n : Vr, i = r.length ? [...t, ...r] : t;
+	for (let t of i) if (!e.shape?.[t]?._zod?.traits?.has("$ZodType")) throw Error(`Invalid element at key "${String(t)}": expected a Zod schema`);
+	let a = Me(e.shape);
+	return {
+		...e,
+		allKeys: i,
+		symbolKeys: r,
+		keySet: new Set(t),
+		numKeys: t.length,
+		optionalKeys: new Set(a)
+	};
+}
+function Ur(e, t, n, r, i, a, o) {
+	let s = [], c = i.keySet, l = i.catchall._zod, u = l.def.type, d = l.optin, f = l.optout, p = 0;
+	for (let i in t) {
+		if (o && n.issues.length !== p) {
+			if (S(n, p)) break;
+			p = n.issues.length;
+		}
+		if (c.has(i)) continue;
+		if (i === "__proto__") {
+			u === "never" && s.push(i);
+			continue;
+		}
+		if (u === "never") {
+			s.push(i);
+			continue;
+		}
+		let a = l.run({
+			value: t[i],
+			issues: []
+		}, r);
+		a instanceof Promise ? e.push(a.then((e) => Br(e, n, i, t, d, f))) : Br(a, n, i, t, d, f);
+	}
+	return s.length && n.issues.push({
+		code: "unrecognized_keys",
+		keys: s,
+		input: t,
+		inst: a,
+		continue: !0
+	}), e.length ? Promise.all(e).then(() => n) : n;
+}
+var Wr = /*@__PURE__*/ D("$ZodObject", (e, t) => {
+	j.init(e, t);
+	let n = Object.getOwnPropertyDescriptor(t, "shape"), r = n?.get ? n.get.raw : t.shape ?? {};
+	if (r) {
+		let e = () => {
+			let n = { ...r };
+			return Object.defineProperty(t, "shape", { value: n }), e.raw = n, n;
+		};
+		e.raw = r, Object.defineProperty(t, "shape", { get: e });
+	}
+	let i = me(() => Hr(t));
+	E(e, "propValues", (e) => {
+		let t = e.def.shape, n = {};
+		for (let e in t) {
+			let r = t[e]._zod;
+			if (r.values) {
+				Object.prototype.hasOwnProperty.call(n, e) || g(n, e, /* @__PURE__ */ new Set());
+				for (let t of r.values) n[e].add(t);
+				r.optin !== void 0 && n[e].add(void 0);
+			}
+		}
+		return n;
+	});
+	let a = Te, o = t.catchall, s, c = O.memoizer;
+	c?.attach(e), e._zod.parse = (t, n) => {
+		s ??= i.value;
+		let r = t.value;
+		if (!a(r)) return t.issues.push({
+			expected: "object",
+			code: "invalid_type",
+			input: r,
+			inst: e
+		}), t;
+		t.value = c ? c.alloc(e, t, {}, n) : {};
+		let l = [], u = s.shape, d = n?.abortEarly, f = t.issues.length;
+		for (let e of s.allKeys) {
+			if (d && t.issues.length !== f) {
+				if (S(t, f)) break;
+				f = t.issues.length;
+			}
+			if (e === "__proto__") continue;
+			let i = u[e], a = i._zod.optin, o = i._zod.optout, s = i._zod.run({
+				value: r[e],
+				issues: []
+			}, n);
+			s instanceof Promise ? l.push(s.then((n) => Br(n, t, e, r, a, o))) : Br(s, t, e, r, a, o);
+		}
+		return o ? Ur(l, r, t, n, i.value, e, d === !0) : l.length ? Promise.all(l).then(() => t) : t;
+	};
+}), Gr = /*@__PURE__*/ D("$ZodObjectJIT", (e, t) => {
+	Wr.init(e, t);
+	let n = e._zod.parse, r = me(() => Hr(t)), i = O.memoizer, a = (t) => {
+		let n = r.value, a = n.symbolKeys, o = new Vn(["payload", "ctx"], {
+			shape: t,
+			inst: e,
+			memo: i,
+			syms: a
+		}), s = (e) => `shape[${e}]._zod.run({ value: input[${e}], issues: [] }, ctx)`, c = (e, t) => `
+          let ${e}_ab = false;
+          for (let i = 0; i < ${e}.issues.length; i++) {
+            const iss = ${e}.issues[i];
+            iss.path = iss.path ? [${t}, ...iss.path] : [${t}];
+            payload.issues.push(iss);
+            if (iss.continue !== true) ${e}_ab = true;
+          }
+          if (${e}_ab && ctx && ctx.abortEarly) {
+            payload.value = newResult;
+            return payload;
+          }`;
+		o.write("const input = payload.value;");
+		let l = Object.create(null), u = 0;
+		for (let e of n.allKeys) l[e] = `key_${u++}`;
+		o.write(i ? "const newResult = memo.alloc(inst, payload, {}, ctx);" : "const newResult = {};");
+		for (let e of n.allKeys) {
+			if (e === "__proto__") continue;
+			let n = l[e], r = typeof e == "symbol" ? `syms[${a.indexOf(e)}]` : Se(e), i = `${r} in input`, u = t[e], d = u?._zod?.optin, f = d !== void 0, p = u?._zod?.optout === "optional";
+			if (o.write(`const ${n} = ${s(r)};`), f && p) {
+				let e = d === "optional" ? `${n}_present` : `${n}.value !== undefined || ${n}_present`;
+				o.write(`
+        const ${n}_present = ${i};
+        if (!${n}.issues.length || ${n}_present) {
+          if (${n}.issues.length) {${c(n, r)}
+          }
+
+          if (${e}) {
+            newResult[${r}] = ${n}.value;
+          }
+        }
+
+      `);
+			} else f ? (o.write(`
+        if (${n}.issues.length) {${c(n, r)}
+        }
+      `), d === "defaulted" ? o.write(`newResult[${r}] = ${n}.value;`) : o.write(`
+        if (${n}.value !== undefined || ${i}) {
+          newResult[${r}] = ${n}.value;
+        }
+      `)) : o.write(`
+        const ${n}_present = ${i};
+        if (${n}.issues.length) {${c(n, r)}
+        }
+        if (!${n}_present && !${n}.issues.length) {
+          payload.issues.push({
+            code: "invalid_type",
+            expected: "nonoptional",
+            input: undefined,
+            path: [${r}]
+          });
+          if (ctx && ctx.abortEarly) {
+            payload.value = newResult;
+            return payload;
+          }
+        }
+
+        if (${n}_present) {
+          newResult[${r}] = ${n}.value;
+        }
+
+      `);
+		}
+		return o.write("payload.value = newResult;"), o.write("return payload;"), o.compile();
+	}, o, s = Te, c = !O.jitless, l = c && Ee.value, u = t.catchall, d;
+	e._zod.parse = (i, f) => {
+		d ??= r.value;
+		let p = i.value;
+		return s(p) ? c && l && f?.async === !1 && f.jitless !== !0 ? (o ||= a(t.shape), i = o(i, f), u ? Ur([], p, i, f, d, e, f?.abortEarly === !0) : i) : n(i, f) : (i.issues.push({
+			expected: "object",
+			code: "invalid_type",
+			input: p,
+			inst: e
+		}), i);
+	};
+});
+function Kr(e, t, n, r) {
+	for (let n of e) if (n.issues.length === 0) return t.value = n.value, t;
+	let i = e.filter((e) => !S(e));
+	return i.length === 1 ? (t.value = i[0].value, i[0]) : (t.issues.push({
+		code: "invalid_union",
+		input: t.value,
+		inst: n,
+		errors: e.map((e) => e.issues.map((e) => w(e, r, k())))
+	}), t);
+}
+var qr = /*@__PURE__*/ D("$ZodUnion", (e, t) => {
+	j.init(e, t), E(e, "optin", (e) => e.def.options.some((e) => e._zod.optin === "defaulted") ? "defaulted" : e.def.options.some((e) => e._zod.optin !== void 0) ? "optional" : void 0), E(e, "optout", (e) => e.def.options.some((e) => e._zod.optout === "optional") ? "optional" : void 0), E(e, "values", (e) => {
+		if (e.def.options.every((e) => e._zod.values)) return new Set(e.def.options.flatMap((e) => Array.from(e._zod.values)));
+	}), E(e, "pattern", (e) => {
+		if (e.def.options.every((e) => e._zod.pattern)) {
+			let t = e.def.options.map((e) => e._zod.pattern);
+			return RegExp(`^(${t.map((e) => ge(e.source)).join("|")})$`);
+		}
+	});
+	let n = t.options.length === 1 ? t.options[0]._zod.run : null;
+	e._zod.parse = (r, i) => {
+		if (n) return n(r, i);
+		let a = !1, o = [];
+		for (let e of t.options) {
+			let t = e._zod.run({
+				value: r.value,
+				issues: []
+			}, i);
+			if (t instanceof Promise) o.push(t), a = !0;
+			else {
+				if (t.issues.length === 0) return t;
+				o.push(t);
+			}
+		}
+		return a ? Promise.all(o).then((t) => Kr(t, r, e, i)) : Kr(o, r, e, i);
+	};
+});
+function Jr(e) {
+	let t = /* @__PURE__ */ new Map();
+	for (let n of e.options) {
+		let r = n._zod.propValues?.[e.discriminator];
+		if (!r || r.size === 0) throw Error(`Invalid discriminated union option at index "${e.options.indexOf(n)}"`);
+		for (let e of r) if (t.has(e)) {
+			if (e !== void 0) throw Error(`Duplicate discriminator value "${String(e)}"`);
+			t.set(e, null);
+		} else t.set(e, n);
+	}
+	return t;
+}
+var Yr = /*@__PURE__*/ D("$ZodDiscriminatedUnion", (e, t) => {
+	t.inclusive = !1, qr.init(e, t);
+	let n = e._zod.parse;
+	E(e, "propValues", (e) => {
+		let t = {}, n = 0;
+		for (let r of e.def.options) {
+			let i = r._zod.propValues;
+			if (!i || Object.keys(i).length === 0) throw Error(`Invalid discriminated union option at index "${e.def.options.indexOf(r)}"`);
+			i[e.def.discriminator]?.has(void 0) && n++;
+			for (let [e, n] of Object.entries(i)) {
+				Object.prototype.hasOwnProperty.call(t, e) || g(t, e, /* @__PURE__ */ new Set());
+				for (let r of n) t[e].add(r);
+			}
+		}
+		return !e.def.unionFallback && n > 1 && t[e.def.discriminator]?.delete(void 0), t;
+	}), t.options.forEach((e, n) => {
+		let r = ve(e._zod.def);
+		if (r && !Object.prototype.hasOwnProperty.call(r, t.discriminator)) throw Error(`Invalid discriminated union option at index "${n}"`);
+	});
+	let r = me(() => Jr(t));
+	e._zod.parse = (i, a) => {
+		let o = i.value;
+		if (!Te(o)) return i.issues.push({
+			code: "invalid_type",
+			expected: "object",
+			input: o,
+			inst: e
+		}), i;
+		let s = o?.[t.discriminator], c = r.value.get(s);
+		return c && (s !== void 0 || a.direction !== "backward") ? c._zod.run(i, a) : t.unionFallback || a.direction === "backward" ? n(i, a) : (i.issues.push({
+			code: "invalid_union",
+			errors: [],
+			note: "No matching discriminator",
+			discriminator: t.discriminator,
+			options: Array.from(r.value.keys()).filter((e) => r.value.get(e) !== null),
+			input: o,
+			path: [t.discriminator],
+			inst: e
+		}), i);
+	};
+}), Xr = /*@__PURE__*/ D("$ZodIntersection", (e, t) => {
+	j.init(e, t), e._zod.parse = (e, n) => {
+		let r = e.value, i = t.left._zod.run({
+			value: r,
+			issues: []
+		}, n), a = t.right._zod.run({
+			value: r,
+			issues: []
+		}, n);
+		return i instanceof Promise || a instanceof Promise ? Promise.all([i, a]).then(([t, n]) => Qr(e, t, n)) : Qr(e, i, a);
+	};
+});
+function Zr(e, t) {
+	if (e === t || e instanceof Date && t instanceof Date && +e == +t) return {
+		valid: !0,
+		data: e
+	};
+	if (De(e) && De(t)) {
+		let n = Object.keys(t), r = Object.keys(e).filter((e) => n.indexOf(e) !== -1), i = {
+			...e,
+			...t
+		};
+		Object.prototype.hasOwnProperty.call(i, "__proto__") && delete i.__proto__;
+		for (let n of r) {
+			if (n === "__proto__") continue;
+			let r = Zr(e[n], t[n]);
+			if (!r.valid) return {
+				valid: !1,
+				mergeErrorPath: [n, ...r.mergeErrorPath]
+			};
+			i[n] = r.data;
+		}
+		return {
+			valid: !0,
+			data: i
+		};
+	}
+	if (Array.isArray(e) && Array.isArray(t)) {
+		if (e.length !== t.length) return {
+			valid: !1,
+			mergeErrorPath: []
+		};
+		let n = [];
+		for (let r = 0; r < e.length; r++) {
+			let i = Zr(e[r], t[r]);
+			if (!i.valid) return {
+				valid: !1,
+				mergeErrorPath: [r, ...i.mergeErrorPath]
+			};
+			n.push(i.data);
+		}
+		return {
+			valid: !0,
+			data: n
+		};
+	}
+	return {
+		valid: !1,
+		mergeErrorPath: []
+	};
+}
+function Qr(e, t, n) {
+	let r = /* @__PURE__ */ new Map(), i, a = /* @__PURE__ */ new Map(), o = (e, t) => {
+		let n;
+		if (e.code === "unrecognized_keys" && !e.path?.length) i ??= e, n = e.keys;
+		else if (e.code === "invalid_key" && e.origin === "record" && e.path?.length === 1) {
+			let t = String(e.path[0]);
+			a.has(t) || a.set(t, e), n = [t];
+		} else return !1;
+		for (let e of n) r.has(e) || r.set(e, {}), r.get(e)[t] = !0;
+		return !0;
+	};
+	for (let n of t.issues) o(n, "l") || e.issues.push(n);
+	for (let t of n.issues) o(t, "r") || e.issues.push(t);
+	let s = [...r].filter(([, e]) => e.l && e.r).map(([e]) => e);
+	if (s.length) {
+		let t = i ? s.filter((e) => i.keys.includes(e)) : [];
+		t.length && e.issues.push({
+			...i,
+			keys: t
+		});
+		for (let n of s) !t.includes(n) && a.has(n) && e.issues.push(a.get(n));
+	}
+	let c = Zr(t.value, n.value);
+	if (!c.valid) {
+		if (S(e)) return e;
+		throw Error(`Unmergable intersection. Error path: ${JSON.stringify(c.mergeErrorPath)}`);
+	}
+	return e.value = c.data, e;
+}
+var $r = /*@__PURE__*/ D("$ZodTuple", (e, t) => {
+	j.init(e, t);
+	let n = t.items, r = O.memoizer;
+	r?.attach(e), e._zod.parse = (i, a) => {
+		let o = i.value;
+		if (!Array.isArray(o)) return i.issues.push({
+			input: o,
+			inst: e,
+			expected: "tuple",
+			code: "invalid_type"
+		}), i;
+		i.value = r ? r.alloc(e, i, [], a) : [];
+		let s = [], c = ei(n, "optin"), l = ei(n, "optout");
+		if (!t.rest) {
+			if (o.length < c) return i.issues.push({
+				code: "too_small",
+				minimum: c,
+				inclusive: !0,
+				input: o,
+				inst: e,
+				origin: "array"
+			}), i;
+			o.length > n.length && i.issues.push({
+				code: "too_big",
+				maximum: n.length,
+				inclusive: !0,
+				input: o,
+				inst: e,
+				origin: "array"
+			});
+		}
+		let u = Array(n.length), d = t.rest ? a?.abortEarly : void 0, f = !1;
+		for (let e = 0; e < n.length; e++) {
+			let t = n[e]._zod.run({
+				value: o[e],
+				issues: []
+			}, a);
+			t instanceof Promise ? s.push(t.then((t) => {
+				u[e] = t;
+			})) : (u[e] = t, d && !f && t.issues.length && (f = S(t)));
+		}
+		if (t.rest && !f) {
+			let e = n.length - 1, r = o.slice(n.length), c = i.issues.length;
+			for (let n of r) {
+				if (d && i.issues.length !== c) {
+					if (S(i, c)) break;
+					c = i.issues.length;
+				}
+				e++;
+				let r = t.rest._zod.run({
+					value: n,
+					issues: []
+				}, a);
+				r instanceof Promise ? s.push(r.then((t) => ti(t, i, e))) : ti(r, i, e);
+			}
+		}
+		return s.length ? Promise.all(s).then(() => ni(u, i, n, o, l)) : ni(u, i, n, o, l);
+	};
+});
+function ei(e, t) {
+	for (let n = e.length - 1; n >= 0; n--) if (!(t === "optin" ? e[n]._zod.optin !== void 0 : e[n]._zod.optout === "optional")) return n + 1;
+	return 0;
+}
+function ti(e, t, n) {
+	e.issues.length && t.issues.push(...C(n, e.issues)), t.value[n] = e.value;
+}
+function ni(e, t, n, r, i) {
+	for (let a = 0; a < n.length; a++) {
+		let o = e[a], s = a < r.length;
+		if (!s && a >= i && n[a]._zod.optin === "optional") {
+			t.value.length = a;
+			break;
+		}
+		if (o.issues.length) {
+			if (!s && a >= i) {
+				t.value.length = a;
+				break;
+			}
+			t.issues.push(...C(a, o.issues));
+		}
+		t.value[a] = o.value;
+	}
+	for (let e = t.value.length - 1; e >= r.length && n[e]._zod.optout === "optional" && t.value[e] === void 0; e--) t.value.length = e;
+	return t;
+}
+var ri = /*@__PURE__*/ D("$ZodRecord", (e, t) => {
+	j.init(e, t);
+	let n = O.memoizer;
+	n?.attach(e), e._zod.parse = (r, i) => {
+		let a = r.value;
+		if (!De(a)) return r.issues.push({
+			expected: "record",
+			code: "invalid_type",
+			input: a,
+			inst: e
+		}), r;
+		let o = [], s = t.keyType._zod.values;
+		if (s && !t.partial) {
+			r.value = n ? n.alloc(e, r, {}, i) : {};
+			let c = /* @__PURE__ */ new Set();
+			for (let n of s) if (typeof n == "string" || typeof n == "number" || typeof n == "symbol") {
+				if (c.add(typeof n == "number" ? n.toString() : n), n === "__proto__") continue;
+				let s = t.keyType._zod.run({
+					value: n,
+					issues: []
+				}, i);
+				if (s instanceof Promise) throw Error("Async schemas not supported in object keys currently");
+				if (s.issues.length) {
+					r.issues.push({
+						code: "invalid_key",
+						origin: "record",
+						issues: s.issues.map((e) => w(e, i, k())),
+						input: n,
+						path: [n],
+						inst: e
+					});
+					continue;
+				}
+				let l = s.value;
+				if (l === "__proto__") continue;
+				let u = t.valueType._zod.run({
+					value: a[n],
+					issues: []
+				}, i);
+				u instanceof Promise ? o.push(u.then((e) => {
+					e.issues.length && r.issues.push(...C(n, e.issues)), r.value[l] = e.value;
+				})) : (u.issues.length && r.issues.push(...C(n, u.issues)), r.value[l] = u.value);
+			}
+			let l;
+			for (let e in a) if (!c.has(e)) {
+				if (t.mode === "loose") {
+					if (e === "__proto__") continue;
+					r.value[e] = a[e];
+				} else l ??= [], l.push(e);
+			}
+			l && l.length > 0 && r.issues.push({
+				code: "unrecognized_keys",
+				input: a,
+				inst: e,
+				keys: l,
+				continue: !0
+			});
+		} else {
+			r.value = n ? n.alloc(e, r, {}, i) : {};
+			let c;
+			for (let n of Reflect.ownKeys(a)) {
+				if (n === "__proto__" || !Object.prototype.propertyIsEnumerable.call(a, n)) continue;
+				let l = t.keyType._zod.run({
+					value: n,
+					issues: []
+				}, i);
+				if (l instanceof Promise) throw Error("Async schemas not supported in object keys currently");
+				if (typeof n == "string" && bn.test(n) && l.issues.length) {
+					let e = t.keyType._zod.run({
+						value: Number(n),
+						issues: []
+					}, i);
+					if (e instanceof Promise) throw Error("Async schemas not supported in object keys currently");
+					e.issues.length === 0 && (l = e);
+				}
+				if (l.issues.length) {
+					t.mode === "loose" ? r.value[n] = a[n] : s ? (c ??= [], c.push(n)) : r.issues.push({
+						code: "invalid_key",
+						origin: "record",
+						issues: l.issues.map((e) => w(e, i, k())),
+						input: n,
+						path: [n],
+						inst: e
+					});
+					continue;
+				}
+				let u = l.value;
+				if (u === "__proto__") continue;
+				let d = t.valueType._zod.run({
+					value: a[n],
+					issues: []
+				}, i);
+				d instanceof Promise ? o.push(d.then((e) => {
+					e.issues.length && r.issues.push(...C(n, e.issues)), r.value[u] = e.value;
+				})) : (d.issues.length && r.issues.push(...C(n, d.issues)), r.value[u] = d.value);
+			}
+			c && c.length > 0 && r.issues.push({
+				code: "unrecognized_keys",
+				input: a,
+				inst: e,
+				keys: c,
+				continue: !0
+			});
+		}
+		return o.length ? Promise.all(o).then(() => r) : r;
+	};
+}), ii = /*@__PURE__*/ D("$ZodEnum", (e, t) => {
+	j.init(e, t);
+	let n = ue(t.entries), r = new Set(n);
+	e._zod.values = r, E(e, "pattern", (e) => {
+		let t = ue(e.def.entries).filter((e) => ke.has(typeof e));
+		return RegExp(t.length ? `^(${t.map((e) => Ae(e.toString())).join("|")})$` : "^[^\\s\\S]$");
+	}), e._zod.parse = (t, i) => {
+		let a = t.value;
+		return r.has(a) || t.issues.push({
+			code: "invalid_value",
+			values: n,
+			input: a,
+			inst: e
+		}), t;
+	};
+}), ai = /*@__PURE__*/ D("$ZodLiteral", (e, t) => {
+	j.init(e, t);
+	let n = new Set(t.values);
+	e._zod.values = n, E(e, "pattern", (e) => {
+		let t = e.def.values;
+		return RegExp(t.length ? `^(${t.map((e) => typeof e == "string" ? Ae(e) : e ? Ae(e.toString()) : String(e)).join("|")})$` : "^[^\\s\\S]$");
+	}), e._zod.parse = (r, i) => {
+		let a = r.value;
+		return n.has(a) || r.issues.push({
+			code: "invalid_value",
+			values: t.values,
+			input: a,
+			inst: e
+		}), r;
+	};
+}), oi = /*@__PURE__*/ D("$ZodTransform", (e, t) => {
+	j.init(e, t), e._zod.optin = "optional", O.memoizer?.guard(e), e._zod.parse = (n, r) => {
+		if (r.direction === "backward") throw new ht(e.constructor.name);
+		let i = t.transform(n.value, n);
+		if (r.async) return (i instanceof Promise ? i : Promise.resolve(i)).then((e) => (n.value = e, n));
+		if (i instanceof Promise) throw new mt();
+		return n.value = i, n;
+	};
+});
+function si(e, t) {
+	return e.value = t.issues.length ? void 0 : t.value, e;
+}
+var ci = /*@__PURE__*/ D("$ZodOptional", (e, t) => {
+	j.init(e, t), E(e, "optin", (e) => e.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional"), e._zod.optout = "optional", E(e, "values", (e) => {
+		let t = e.def.innerType._zod.values;
+		return t ? /* @__PURE__ */ new Set([...t, void 0]) : void 0;
+	}), E(e, "pattern", (e) => {
+		let t = e.def.innerType._zod.pattern;
+		return t ? RegExp(`^(${ge(t.source)})?$`) : void 0;
+	}), e._zod.parse = (e, n) => {
+		if (e.value === void 0) {
+			if (t.innerType._zod.optin !== "defaulted") return e;
+			let r = t.innerType._zod.run({
+				value: e.value,
+				issues: []
+			}, n);
+			return r instanceof Promise ? r.then((t) => si(e, t)) : si(e, r);
+		}
+		return t.innerType._zod.run(e, n);
+	};
+}), li = /*@__PURE__*/ D("$ZodExactOptional", (e, t) => {
+	ci.init(e, t), E(e, "values", (e) => e.def.innerType._zod.values), E(e, "pattern", (e) => e.def.innerType._zod.pattern), e._zod.parse = (e, n) => t.innerType._zod.run(e, n);
+}), ui = /*@__PURE__*/ D("$ZodNullable", (e, t) => {
+	j.init(e, t), E(e, "optin", (e) => e.def.innerType._zod.optin), E(e, "optout", (e) => e.def.innerType._zod.optout), E(e, "pattern", (e) => {
+		let t = e.def.innerType._zod.pattern;
+		return t ? RegExp(`^(${ge(t.source)}|null)$`) : void 0;
+	}), E(e, "values", (e) => e.def.innerType._zod.values ? /* @__PURE__ */ new Set([...e.def.innerType._zod.values, null]) : void 0), e._zod.parse = (e, n) => e.value === null ? e : t.innerType._zod.run(e, n);
+}), di = /*@__PURE__*/ D("$ZodDefault", (e, t) => {
+	j.init(e, t), e._zod.optin = "defaulted", E(e, "values", (e) => e.def.innerType._zod.values), e._zod.parse = (e, n) => {
+		if (n.direction === "backward") return t.innerType._zod.run(e, n);
+		if (e.value === void 0) return e.value = t.defaultValue, e;
+		let r = t.innerType._zod.run(e, n);
+		return r instanceof Promise ? r.then((e) => fi(e, t)) : fi(r, t);
+	};
+});
+function fi(e, t) {
+	return e.value === void 0 && (e.value = t.defaultValue), e;
+}
+var pi = /*@__PURE__*/ D("$ZodPrefault", (e, t) => {
+	j.init(e, t), e._zod.optin = "defaulted", E(e, "values", (e) => e.def.innerType._zod.values), e._zod.parse = (e, n) => (n.direction === "backward" || e.value === void 0 && (e.value = t.defaultValue), t.innerType._zod.run(e, n));
+}), mi = /*@__PURE__*/ D("$ZodNonOptional", (e, t) => {
+	j.init(e, t), E(e, "values", (e) => {
+		let t = e.def.innerType._zod.values;
+		return t ? new Set([...t].filter((e) => e !== void 0)) : void 0;
+	}), e._zod.parse = (n, r) => {
+		let i = t.innerType._zod.run(n, r);
+		return i instanceof Promise ? i.then((t) => hi(t, e)) : hi(i, e);
+	};
+});
+function hi(e, t) {
+	return !e.issues.length && e.value === void 0 && e.issues.push({
+		code: "invalid_type",
+		expected: "nonoptional",
+		input: e.value,
+		inst: t
+	}), e;
+}
+function gi(e, t, n, r) {
+	return t.issues.length ? (e.value = n.catchValue({
+		...t,
+		value: e.value,
+		error: { issues: t.issues.map((e) => w(e, r, k())) },
+		input: e.value
+	}), e) : (e.value = t.value, t.memo && (e.memo = !0), e);
+}
+var _i = /*@__PURE__*/ D("$ZodCatch", (e, t) => {
+	j.init(e, t), E(e, "optin", (e) => e.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional"), E(e, "optout", (e) => e.def.innerType._zod.optout), E(e, "values", (e) => e.def.innerType._zod.values), e._zod.parse = (e, n) => {
+		if (n.direction === "backward") return t.innerType._zod.run(e, n);
+		let r = t.innerType._zod.run({
+			value: e.value,
+			issues: []
+		}, n);
+		return r instanceof Promise ? r.then((r) => gi(e, r, t, n)) : gi(e, r, t, n);
+	};
+}), vi = /*@__PURE__*/ D("$ZodPipe", (e, t) => {
+	j.init(e, t), E(e, "values", (e) => e.def.in._zod.values), E(e, "optin", (e) => e.def.in._zod.optin), E(e, "optout", (e) => e.def.out._zod.optout), E(e, "propValues", (e) => e.def.in._zod.propValues), e._zod.parse = (e, n) => {
+		if (n.direction === "backward") {
+			let r = t.out._zod.run(e, n);
+			return r instanceof Promise ? r.then((e) => yi(e, t.in, n)) : yi(r, t.in, n);
+		}
+		let r = t.in._zod.run(e, n);
+		return r instanceof Promise ? r.then((e) => yi(e, t.out, n)) : yi(r, t.out, n);
+	};
+});
+function yi(e, t, n) {
+	return e.issues.some((e) => e.code !== "unrecognized_keys") ? (e.aborted = !0, e) : t._zod.run({
+		value: e.value,
+		issues: e.issues
+	}, n);
+}
+var bi = /*@__PURE__*/ D("$ZodReadonly", (e, t) => {
+	j.init(e, t), E(e, "propValues", (e) => e.def.innerType._zod.propValues), E(e, "values", (e) => e.def.innerType._zod.values), E(e, "optin", (e) => e.def.innerType?._zod?.optin), E(e, "optout", (e) => e.def.innerType?._zod?.optout), e._zod.parse = (e, n) => {
+		if (n.direction === "backward") return t.innerType._zod.run(e, n);
+		let r = t.innerType._zod.run(e, n);
+		return r instanceof Promise ? r.then(xi) : xi(r);
+	};
+});
+function xi(e) {
+	return e.memo || (e.value = Object.freeze(e.value)), e;
+}
+var Si = /*@__PURE__*/ D("$ZodCustom", (e, t) => {
+	A.init(e, t), j.init(e, t), e._zod.parse = (e, t) => e, e._zod.check = (n) => {
+		let r = n.value, i = t.fn(r);
+		if (i instanceof Promise) return i.then((t) => Ci(t, n, r, e));
+		Ci(i, n, r, e);
+	};
+});
+function Ci(e, t, n, r) {
+	if (!e) {
+		let e = {
+			code: "custom",
+			input: n,
+			inst: r,
+			path: [...r._zod.def.path ?? []],
+			continue: !r._zod.def.abort
+		};
+		r._zod.def.params && (e.params = r._zod.def.params), t.issues.push(Qe(e));
+	}
+}
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/memoizer.js
+var wi = class extends Error {
+	constructor() {
+		super("Cannot parse a reference cycle that closes through a transform"), this.name = "ZodCyclicError";
+	}
+}, Ti = "~memo", Ei = [];
+function Di(e) {
+	return typeof e == "object" && !!e;
+}
+function Oi(e) {
+	return e.map((e) => e.path ? {
+		...e,
+		path: e.path.slice()
+	} : { ...e });
+}
+var ki = /*@__PURE__*/ new WeakMap(), Ai = 0, ji = 1, Mi = 2;
+function Ni(e, t, n) {
+	let r = ki.get(e);
+	if (r !== void 0) return r ? Mi : Ai;
+	if (t.has(e)) return Mi;
+	t.add(e);
+	let i = Ai, a = (e) => {
+		if (i !== Mi && e?._zod) {
+			let r = Ni(e, t, n);
+			r > i && (i = r);
+		}
+	}, o = (e, r) => {
+		let i = Ai;
+		for (let a of Reflect.ownKeys(e)) {
+			let o = Object.getOwnPropertyDescriptor(e, a);
+			if (r && !o.enumerable) continue;
+			let s = o.get ? ji : o.value?._zod ? Ni(o.value, t, n) : Ai;
+			s > i && (i = s);
+		}
+		return i;
+	}, s = (e) => {
+		e > i && (i = e);
+	}, c = e._zod.def;
+	switch (c.type) {
+		case "object": {
+			let e = ve(c);
+			s(e ? o(e, !0) : ji), a(c.catchall);
+			break;
+		}
+		case "array":
+			a(c.element);
+			break;
+		case "tuple":
+			for (let e of c.items) a(e);
+			a(c.rest);
+			break;
+		case "record":
+		case "map":
+			a(c.keyType), a(c.valueType);
+			break;
+		case "set":
+			a(c.valueType);
+			break;
+		case "union":
+			for (let e of c.options) a(e);
+			break;
+		case "intersection":
+			a(c.left), a(c.right);
+			break;
+		case "optional":
+		case "nullable":
+		case "default":
+		case "prefault":
+		case "catch":
+		case "readonly":
+		case "nonoptional":
+		case "promise":
+		case "success":
+			a(c.innerType);
+			break;
+		case "pipe":
+			a(c.in), a(c.out);
+			break;
+		case "function":
+			a(c.input), a(c.output);
+			break;
+		case "lazy": {
+			let r = c._cachedInner ?? (n ? e._zod.innerType : void 0);
+			s(r ? Ni(r, t, !1) : ji);
+			break;
+		}
+		case "template_literal":
+		case "string":
+		case "number":
+		case "int":
+		case "boolean":
+		case "bigint":
+		case "symbol":
+		case "undefined":
+		case "null":
+		case "void":
+		case "never":
+		case "any":
+		case "unknown":
+		case "date":
+		case "nan":
+		case "enum":
+		case "literal":
+		case "file":
+		case "transform":
+		case "custom": break;
+		default: for (let e in c) {
+			let t = Object.getOwnPropertyDescriptor(c, e);
+			if (!t || t.get) continue;
+			let n = t.value;
+			if (n && typeof n == "object") {
+				if (n._zod) a(n);
+				else if (Array.isArray(n)) for (let e of n) a(e);
+			}
+		}
+	}
+	return t.delete(e), Pi(e, i);
+}
+function Pi(e, t) {
+	return t !== ji && ki.set(e, t === Mi), t;
+}
+function Fi(e, t) {
+	let n = e.buckets.get(t);
+	return n || (n = /* @__PURE__ */ new WeakMap(), e.buckets.set(t, n)), n;
+}
+var Ii, Li = [], Ri = {
+	alloc(e, t, n) {
+		let r = Ii;
+		if (!r) return n;
+		Ii = void 0;
+		let i = {
+			value: n,
+			issues: null
+		};
+		return r.set(t.value, i), Li.push(i), n;
+	},
+	guard(e) {
+		var t;
+		(t = e._zod).deferred ?? (t.deferred = []), e._zod.deferred.push(() => {
+			let t = e._zod.parse, n = (e, n) => {
+				if (n.direction !== "backward" && Bi(n, e.value)) throw new wi();
+				return t(e, n);
+			};
+			e._zod.parse = n, e._zod.run === t && (e._zod.run = n);
+		});
+	},
+	attach(e) {
+		var t;
+		let n, r = !1, i, a;
+		(t = e._zod).deferred ?? (t.deferred = []), e._zod.deferred.push(() => {
+			let t = e._zod.parse, o = (s, c) => {
+				if (n === void 0) {
+					let i = Ni(e, /* @__PURE__ */ new Set(), !1);
+					if (i === Ai) return e._zod.parse = t, e._zod.run === o && (e._zod.run = t), t(s, c);
+					i === Mi || r ? n = !0 : r = !0;
+				}
+				let l = s.value;
+				if (!Di(l)) return t(s, c);
+				let u = c[Ti];
+				u || (u = {
+					buckets: /* @__PURE__ */ new WeakMap(),
+					backEdges: void 0
+				}, c[Ti] = u);
+				let d;
+				i === c ? d = a : (d = Fi(u, e), i = c, a = d);
+				let f = d.get(l);
+				if (f) return s.value = f.value, f.issues ? f.issues.length && s.issues.push(...Oi(f.issues)) : (s.memo = !0, u.backEdges ?? (u.backEdges = /* @__PURE__ */ new WeakSet()), u.backEdges.add(f.value)), s;
+				Ii = d;
+				let p = Li.length, m = t(s, c);
+				Ii = void 0;
+				let h = Li.length > p ? Li.pop() : void 0;
+				return m instanceof Promise ? m.then((e) => (h && (h.issues = e.issues.length ? Oi(e.issues) : Ei), e)) : (h && (h.issues = m.issues.length ? Oi(m.issues) : Ei), m);
+			};
+			e._zod.parse = o, e._zod.run === t && (e._zod.run = o);
+		});
+	}
+};
+function zi() {
+	return Ri;
+}
+function Bi(e, t) {
+	let n = e[Ti]?.backEdges;
+	return n !== void 0 && Di(t) && n.has(t);
+}
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/en.js
+var Vi = () => {
+	let e = {
+		string: {
+			unit: "characters",
+			verb: "to have"
+		},
+		file: {
+			unit: "bytes",
+			verb: "to have"
+		},
+		array: {
+			unit: "items",
+			verb: "to have"
+		},
+		set: {
+			unit: "items",
+			verb: "to have"
+		},
+		map: {
+			unit: "entries",
+			verb: "to have"
+		}
+	};
+	function t(t) {
+		return e[t] ?? null;
+	}
+	let n = {
+		regex: "input",
+		email: "email address",
+		url: "URL",
+		emoji: "emoji",
+		uuid: "UUID",
+		uuidv4: "UUIDv4",
+		uuidv6: "UUIDv6",
+		nanoid: "nanoid",
+		guid: "GUID",
+		cuid: "cuid",
+		cuid2: "cuid2",
+		ulid: "ULID",
+		xid: "XID",
+		ksuid: "KSUID",
+		datetime: "ISO datetime",
+		date: "ISO date",
+		time: "ISO time",
+		duration: "ISO duration",
+		ipv4: "IPv4 address",
+		ipv6: "IPv6 address",
+		mac: "MAC address",
+		cidrv4: "IPv4 range",
+		cidrv6: "IPv6 range",
+		base64: "base64-encoded string",
+		base64url: "base64url-encoded string",
+		json_string: "JSON string",
+		e164: "E.164 number",
+		currency_code: "currency code",
+		credit_card: "credit card number",
+		iban: "IBAN",
+		jwt: "JWT",
+		template_literal: "input"
+	}, r = { nan: "NaN" };
+	function i(e, t) {
+		return e === "number" && typeof t == "number" && !Number.isFinite(t) ? String(t) : r[e] ?? e;
+	}
+	return (e) => {
+		switch (e.code) {
+			case "invalid_type": return `Invalid input: expected ${i(e.expected)}, received ${i(Ze(e.input), e.input)}`;
+			case "invalid_value": return e.values.length === 1 ? `Invalid input: expected ${je(e.values[0])}` : `Invalid option: expected one of ${de(e.values, "|")}`;
+			case "too_big": {
+				let n = e.exact ? "exactly " : e.inclusive ? "<=" : "<", r = t(e.origin);
+				return r ? `Too big: expected ${e.origin ?? "value"} to have ${n}${e.maximum.toString()} ${r.unit ?? "elements"}` : `Too big: expected ${e.origin ?? "value"} to be ${n}${e.maximum.toString()}`;
+			}
+			case "too_small": {
+				let n = e.exact ? "exactly " : e.inclusive ? ">=" : ">", r = t(e.origin);
+				return r ? `Too small: expected ${e.origin} to have ${n}${e.minimum.toString()} ${r.unit}` : `Too small: expected ${e.origin} to be ${n}${e.minimum.toString()}`;
+			}
+			case "invalid_format": {
+				let t = e;
+				return t.format === "starts_with" ? `Invalid string: must start with "${t.prefix}"` : t.format === "ends_with" ? `Invalid string: must end with "${t.suffix}"` : t.format === "includes" ? `Invalid string: must include "${t.includes}"` : t.format === "regex" ? `Invalid string: must match pattern ${t.pattern}` : `Invalid ${n[t.format] ?? e.format}`;
+			}
+			case "not_multiple_of": return `Invalid number: must be a multiple of ${e.divisor}`;
+			case "unrecognized_keys": return `Unrecognized key${e.keys.length > 1 ? "s" : ""}: ${de(e.keys, ", ")}`;
+			case "invalid_key": return `Invalid key in ${e.origin}`;
+			case "invalid_union": return e.options && Array.isArray(e.options) && e.options.length > 0 ? `Invalid discriminator value. Expected ${e.options.map((e) => `'${e}'`).join(" | ")}` : e.inclusive === !1 ? "Invalid input: more than one option matched" : "Invalid input";
+			case "invalid_element": return `Invalid value in ${e.origin}`;
+			default: return "Invalid input";
+		}
+	};
+};
+function Hi() {
+	return { localeError: Vi() };
+}
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/registries.js
+var Ui, Wi = class {
+	constructor() {
+		this._map = /* @__PURE__ */ new WeakMap(), this._idmap = /* @__PURE__ */ new Map();
+	}
+	add(e, ...t) {
+		let n = t[0];
+		return this._map.set(e, n), n && typeof n == "object" && "id" in n && this._idmap.set(n.id, e), this;
+	}
+	clear() {
+		return this._map = /* @__PURE__ */ new WeakMap(), this._idmap = /* @__PURE__ */ new Map(), this;
+	}
+	remove(e) {
+		let t = this._map.get(e);
+		return t && typeof t == "object" && "id" in t && this._idmap.delete(t.id), this._map.delete(e), this;
+	}
+	get(e) {
+		let t = e._zod.parent;
+		if (t) {
+			let n = { ...this.get(t) ?? {} };
+			delete n.id;
+			let r = {
+				...n,
+				...this._map.get(e)
+			};
+			return Object.keys(r).length ? r : void 0;
+		}
+		return this._map.get(e);
+	}
+	has(e) {
+		return this._map.has(e);
+	}
+};
+function Gi() {
+	return new Wi();
+}
+(Ui = globalThis).__zod_globalRegistry ?? (Ui.__zod_globalRegistry = Gi());
+var Ki = globalThis.__zod_globalRegistry;
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js
+function qi(e) {
+	return e.checks &&= [...e.checks], e;
+}
+// @__NO_SIDE_EFFECTS__
+function Ji(e, t) {
+	return new e(qi({
+		type: "string",
+		...x(t)
+	}));
+}
+// @__NO_SIDE_EFFECTS__
+function Yi(e, t) {
+	return new e({
+		type: "string",
+		format: "email",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Xi(e, t) {
+	return new e({
+		type: "string",
+		format: "guid",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Zi(e, t) {
+	return new e({
+		type: "string",
+		format: "uuid",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Qi(e, t) {
+	return new e({
+		type: "string",
+		format: "uuid",
+		check: "string_format",
+		abort: !1,
+		version: "v4",
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function $i(e, t) {
+	return new e({
+		type: "string",
+		format: "uuid",
+		check: "string_format",
+		abort: !1,
+		version: "v6",
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ea(e, t) {
+	return new e({
+		type: "string",
+		format: "uuid",
+		check: "string_format",
+		abort: !1,
+		version: "v7",
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ta(e, t) {
+	return new e({
+		type: "string",
+		format: "url",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function na(e, t) {
+	return new e({
+		type: "string",
+		format: "emoji",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ra(e, t) {
+	return new e({
+		type: "string",
+		format: "nanoid",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ia(e, t) {
+	return new e({
+		type: "string",
+		format: "cuid",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function aa(e, t) {
+	return new e({
+		type: "string",
+		format: "cuid2",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function oa(e, t) {
+	return new e({
+		type: "string",
+		format: "ulid",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function sa(e, t) {
+	return new e({
+		type: "string",
+		format: "xid",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ca(e, t) {
+	return new e({
+		type: "string",
+		format: "ksuid",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function la(e, t) {
+	return new e({
+		type: "string",
+		format: "ipv4",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ua(e, t) {
+	return new e({
+		type: "string",
+		format: "ipv6",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function da(e, t) {
+	return new e({
+		type: "string",
+		format: "cidrv4",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function fa(e, t) {
+	return new e({
+		type: "string",
+		format: "cidrv6",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function pa(e, t) {
+	return new e({
+		type: "string",
+		format: "base64",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ma(e, t) {
+	return new e({
+		type: "string",
+		format: "base64url",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ha(e, t) {
+	return new e({
+		type: "string",
+		format: "e164",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ga(e, t) {
+	return new e({
+		type: "string",
+		format: "jwt",
+		check: "string_format",
+		abort: !1,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function _a(e, t) {
+	return new e({
+		type: "string",
+		format: "datetime",
+		check: "string_format",
+		offset: !1,
+		local: !1,
+		precision: null,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function va(e, t) {
+	return new e({
+		type: "string",
+		format: "date",
+		check: "string_format",
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ya(e, t) {
+	return new e({
+		type: "string",
+		format: "time",
+		check: "string_format",
+		precision: null,
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ba(e, t) {
+	return new e({
+		type: "string",
+		format: "duration",
+		check: "string_format",
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function xa(e, t) {
+	return new e(qi({
+		type: "number",
+		checks: [],
+		...x(t)
+	}));
+}
+// @__NO_SIDE_EFFECTS__
+function Sa(e, t) {
+	return new e({
+		type: "number",
+		check: "number_format",
+		abort: !1,
+		format: "safeint",
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Ca(e, t) {
+	return new e({
+		type: "boolean",
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function wa(e) {
+	return new e({ type: "unknown" });
+}
+// @__NO_SIDE_EFFECTS__
+function Ta(e, t) {
+	return new e({
+		type: "never",
+		...x(t)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Ea(e, t) {
+	return new En({
+		check: "less_than",
+		...x(t),
+		value: e,
+		inclusive: !1
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Da(e, t) {
+	return new En({
+		check: "less_than",
+		...x(t),
+		value: e,
+		inclusive: !0
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Oa(e, t) {
+	return new Dn({
+		check: "greater_than",
+		...x(t),
+		value: e,
+		inclusive: !1
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ka(e, t) {
+	return new Dn({
+		check: "greater_than",
+		...x(t),
+		value: e,
+		inclusive: !0
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Aa(e, t) {
+	return new On({
+		check: "multiple_of",
+		...x(t),
+		value: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function ja(e, t) {
+	return new An({
+		check: "max_length",
+		...x(t),
+		maximum: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Ma(e, t) {
+	return new jn({
+		check: "min_length",
+		...x(t),
+		minimum: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Na(e, t) {
+	return new Mn({
+		check: "length_equals",
+		...x(t),
+		length: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Pa(e, t) {
+	return new Pn({
+		check: "string_format",
+		format: "regex",
+		...x(t),
+		pattern: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Fa(e) {
+	return new Fn({
+		check: "string_format",
+		format: "lowercase",
+		...x(e)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Ia(e) {
+	return new In({
+		check: "string_format",
+		format: "uppercase",
+		...x(e)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function La(e, t) {
+	return new Ln({
+		check: "string_format",
+		format: "includes",
+		...x(t),
+		includes: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Ra(e, t) {
+	return new Rn({
+		check: "string_format",
+		format: "starts_with",
+		...x(t),
+		prefix: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function za(e, t) {
+	return new zn({
+		check: "string_format",
+		format: "ends_with",
+		...x(t),
+		suffix: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Ba(e) {
+	return new Bn({
+		check: "overwrite",
+		tx: e
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Va(e) {
+	return /* @__PURE__ */ Ba((t) => t.normalize(e));
+}
+// @__NO_SIDE_EFFECTS__
+function Ha() {
+	return /* @__PURE__ */ Ba((e) => e.trim());
+}
+// @__NO_SIDE_EFFECTS__
+function Ua() {
+	return /* @__PURE__ */ Ba((e) => e.toLowerCase());
+}
+// @__NO_SIDE_EFFECTS__
+function Wa() {
+	return /* @__PURE__ */ Ba((e) => e.toUpperCase());
+}
+// @__NO_SIDE_EFFECTS__
+function Ga() {
+	return /* @__PURE__ */ Ba((e) => Ce(e));
+}
+// @__NO_SIDE_EFFECTS__
+function Ka(e, t, n) {
+	return new e({
+		type: "array",
+		element: t,
+		...x(n)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function qa(e, t, n) {
+	return new e({
+		type: "custom",
+		check: "custom",
+		fn: t,
+		...x(n)
+	});
+}
+// @__NO_SIDE_EFFECTS__
+function Ja(e, t) {
+	let n = /* @__PURE__ */ Ya((t) => (t.addIssue = (e) => {
+		if (typeof e == "string") t.issues.push(Qe(e, t.value, n._zod.def));
+		else {
+			let r = e;
+			r.fatal && (r.continue = !1), r.code ??= "custom", "input" in r || (r.input = t.value), r.inst ??= n, r.continue ??= !n._zod.def.abort, t.issues.push(Qe(r));
+		}
+	}, e(t.value, t)), t);
+	return n;
+}
+// @__NO_SIDE_EFFECTS__
+function Ya(e, t) {
+	let n = new A({
+		check: "custom",
+		...x(t)
+	});
+	return n._zod.check = e, n;
+}
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js
+function Xa(e, ...t) {
+	for (let n of t) for (let t of Reflect.ownKeys(n)) Object.prototype.propertyIsEnumerable.call(n, t) && g(e, t, n[t]);
+	return e;
+}
+function Za(e) {
+	let t = e?.target ?? "draft-2020-12";
+	return t === "draft-4" && (t = "draft-04"), t === "draft-7" && (t = "draft-07"), {
+		processors: e.processors ?? {},
+		metadataRegistry: e?.metadata ?? Ki,
+		target: t,
+		unrepresentable: e?.unrepresentable ?? "throw",
+		override: e?.override ?? (() => {}),
+		io: e?.io ?? "output",
+		counter: 0,
+		seen: /* @__PURE__ */ new Map(),
+		sharedDefsExtractedFor: void 0,
+		sharedEmitDoneFor: void 0,
+		cycles: e?.cycles ?? "ref",
+		reused: e?.reused ?? "inline",
+		intersections: [],
+		deferred: [],
+		external: e?.external ?? void 0
+	};
+}
+function N(e, t, n, r, i) {
+	let a = typeof t.unrepresentable == "function" ? t.unrepresentable({
+		zodSchema: e,
+		path: r.path,
+		message: i
+	}) : t.unrepresentable;
+	if (a === "any") return !1;
+	if (a === void 0 || a === "throw") throw Error(i);
+	return Object.assign(n, a), !0;
+}
+function P(e, t, n = {
+	path: [],
+	schemaPath: []
+}) {
+	var r;
+	let i = e._zod.def, a = t.seen.get(e);
+	if (a) return a.count++, n.schemaPath.includes(e) && (a.cycle = n.path), a.schema;
+	let o = {
+		schema: {},
+		count: 1,
+		cycle: void 0,
+		path: n.path
+	};
+	t.seen.set(e, o), t.sharedDefsExtractedFor = void 0, t.sharedEmitDoneFor = void 0;
+	let s = e._zod.toJSONSchema?.();
+	if (s) o.schema = s;
+	else {
+		let r = {
+			...n,
+			schemaPath: [...n.schemaPath, e],
+			path: n.path
+		};
+		if (e._zod.processJSONSchema) e._zod.processJSONSchema(t, o.schema, r);
+		else {
+			let n = o.schema, a = t.processors[i.type];
+			if (!a) throw Error(`[toJSONSchema]: Non-representable type encountered: ${i.type}`);
+			a(e, t, n, r);
+		}
+		let a = e._zod.parent;
+		a && (o.ref ||= a, P(a, t, r), t.seen.get(a).isParent = !0);
+	}
+	let c = t.metadataRegistry.get(e);
+	return c && Xa(o.schema, c), t.io === "input" && F(e) && (delete o.schema.examples, delete o.schema.default), t.io === "input" && "_prefault" in o.schema && ((r = o.schema).default ?? (r.default = o.schema._prefault)), delete o.schema._prefault, t.seen.get(e).schema;
+}
+function Qa(e) {
+	return e.replace(/~/g, "~0").replace(/\//g, "~1");
+}
+function $a(e, t) {
+	let n = e.seen.get(t);
+	if (!n) throw Error("Unprocessed schema. This is a bug in Zod.");
+	if (e.external && e.sharedDefsExtractedFor === e.external) return;
+	let r = /* @__PURE__ */ new Map();
+	for (let t of e.seen.entries()) {
+		let n = e.metadataRegistry.get(t[0])?.id;
+		if (n) {
+			let e = r.get(n);
+			if (e && e !== t[0]) throw Error(`Duplicate schema id "${n}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+			r.set(n, t[0]);
+		}
+	}
+	let i = (t) => {
+		let r = e.target === "draft-2020-12" ? "$defs" : "definitions";
+		if (e.external) {
+			let n = e.external.registry.get(t[0])?.id, i = e.external.uri ?? ((e) => e);
+			if (n) return { ref: i(n) };
+			let a = t[1].defId ?? t[1].schema.id ?? `schema${e.counter++}`;
+			return t[1].defId = a, {
+				defId: a,
+				ref: `${i("__shared")}#/${r}/${Qa(a)}`
+			};
+		}
+		let i = `#/${r}/`;
+		if (t[1] === n && !t[1].schema.id) return { ref: "#" };
+		let a = t[1].schema.id ?? `__schema${e.counter++}`;
+		return {
+			defId: a,
+			ref: i + Qa(a)
+		};
+	}, a = (e) => {
+		if (e[1].schema.$ref) return;
+		let t = e[1], { ref: n, defId: r } = i(e);
+		t.def = { ...t.schema }, r && (t.defId = r);
+		let a = t.schema;
+		for (let e in a) delete a[e];
+		a.$ref = n;
+	};
+	if (e.cycles === "throw") for (let t of e.seen.entries()) {
+		let e = t[1];
+		if (e.cycle) throw Error(`Cycle detected: #/${e.cycle?.join("/")}/<root>
+
+Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.`);
+	}
+	for (let n of e.seen.entries()) {
+		let r = n[1];
+		if (t === n[0]) a(n);
+		else {
+			if (e.external) {
+				let r = e.external.registry.get(n[0])?.id;
+				if (t !== n[0] && r) {
+					a(n);
+					continue;
+				}
+			}
+			(e.metadataRegistry.get(n[0])?.id || r.cycle || r.count > 1 && e.reused === "ref") && a(n);
+		}
+	}
+	e.external && (e.sharedDefsExtractedFor = e.external);
+}
+function eo(e) {
+	let t = e.anyOf;
+	if (!Array.isArray(t) || t.length === 0 || e.type !== void 0) return;
+	let n = [];
+	for (let e of t) {
+		if (!e || typeof e != "object") return;
+		eo(e);
+		let t = Object.keys(e);
+		if (t.length !== 1 || t[0] !== "type") return;
+		let r = e.type;
+		for (let e of Array.isArray(r) ? r : [r]) {
+			if (typeof e != "string") return;
+			n.includes(e) || n.push(e);
+		}
+	}
+	delete e.anyOf, e.type = n.length === 1 ? n[0] : n;
+}
+var to = /* @__PURE__ */ new Set([
+	"type",
+	"properties",
+	"required",
+	"additionalProperties"
+]), no = ["oneOf", "anyOf"];
+function ro(e) {
+	let t = e.additionalProperties;
+	return t === void 0 || t === !1 || typeof t != "object" || !t ? null : Object.keys(t).length ? t : null;
+}
+function io(e) {
+	let t = [];
+	for (let n of e) {
+		if (typeof n != "object" || n.type !== "object") return null;
+		for (let e in n) if (!to.has(e)) return null;
+		t.push(n);
+	}
+	let n = {}, r = /* @__PURE__ */ new Set();
+	for (let e of t) {
+		for (let r in e.properties) {
+			if (Object.prototype.hasOwnProperty.call(n, r)) continue;
+			let e = [];
+			for (let n of t) {
+				let t = n.properties?.[r] ?? ro(n);
+				t != null && (e.some((e) => JSON.stringify(e) === JSON.stringify(t)) || e.push(t));
+			}
+			g(n, r, e.length === 1 ? e[0] : io(e) ?? { allOf: e });
+		}
+		for (let t of e.required ?? []) r.add(t);
+	}
+	let i = {
+		type: "object",
+		properties: n
+	};
+	if (r.size && (i.required = [...r]), t.every((e) => e.additionalProperties === !1)) i.additionalProperties = !1;
+	else {
+		let e = [];
+		for (let n of t) {
+			let t = ro(n);
+			t && !e.some((e) => JSON.stringify(e) === JSON.stringify(t)) && e.push(t);
+		}
+		e.length === 1 ? i.additionalProperties = e[0] : e.length > 1 && (i.additionalProperties = { allOf: e });
+	}
+	return i;
+}
+function ao(e) {
+	let t = e.allOf;
+	if (!Array.isArray(t) || t.length < 2) return;
+	for (let t of to) if (t in e) return;
+	let n = t.filter((e) => no.some((t) => Array.isArray(e[t]))), r = null;
+	if (!n.length) r = io(t);
+	else {
+		let e = n[0], i = no.find((t) => Array.isArray(e[t]));
+		if (Object.keys(e).length !== 1) return;
+		let a = t.filter((t) => t !== e), o = e[i].map((e) => io([...a, e]));
+		if (o.some((e) => !e)) return;
+		r = { [i]: o };
+	}
+	r && (delete e.allOf, Xa(e, r));
+}
+function oo(e, t) {
+	let n = e.seen.get(t);
+	if (!n) throw Error("Unprocessed schema. This is a bug in Zod.");
+	let r = (t) => {
+		let n = e.seen.get(t);
+		if (n.ref === null) return;
+		let i = n.def ?? n.schema, a = { ...i }, o = n.ref;
+		if (n.ref = null, o) {
+			r(o);
+			let n = e.seen.get(o), s = n.schema;
+			if (s.$ref && (e.target === "draft-07" || e.target === "draft-04" || e.target === "openapi-3.0") ? (i.allOf = i.allOf ?? [], i.allOf.push(s)) : Xa(i, s), Xa(i, a), t._zod.parent === o) for (let e in i) e !== "$ref" && e !== "allOf" && (e in a || delete i[e]);
+			if (s.$ref && n.def) for (let e in i) e !== "$ref" && e !== "allOf" && e in n.def && JSON.stringify(i[e]) === JSON.stringify(n.def[e]) && delete i[e];
+		}
+		let s = t._zod.parent;
+		if (s && s !== o) {
+			r(s);
+			let t = e.seen.get(s);
+			if (t?.schema.$ref && (i.$ref = t.schema.$ref, t.def)) for (let e in i) e !== "$ref" && e !== "allOf" && e in t.def && JSON.stringify(i[e]) === JSON.stringify(t.def[e]) && delete i[e];
+		}
+		e.override({
+			zodSchema: t,
+			jsonSchema: i,
+			path: n.path ?? []
+		});
+	};
+	if (!e.external || e.sharedEmitDoneFor !== e.external) {
+		for (let t of [...e.seen.entries()].reverse()) r(t[0]);
+		if (e.target !== "openapi-3.0") for (let t of e.seen.entries()) eo(t[1].def ?? t[1].schema);
+		for (let t of e.deferred) t();
+		if (e.intersections.length) {
+			let t = /* @__PURE__ */ new Map();
+			for (let n of e.seen.values()) for (let e of [n.schema, n.def]) {
+				let n = e?.allOf;
+				if (!Array.isArray(n)) continue;
+				let r = t.get(n);
+				r ? r.push(e) : t.set(n, [e]);
+			}
+			for (let n of e.intersections) for (let e of t.get(n) ?? []) ao(e);
+		}
+	}
+	let i = {};
+	if (e.target === "draft-2020-12" ? i.$schema = "https://json-schema.org/draft/2020-12/schema" : e.target === "draft-07" ? i.$schema = "http://json-schema.org/draft-07/schema#" : e.target === "draft-04" ? i.$schema = "http://json-schema.org/draft-04/schema#" : e.target, e.external?.uri) {
+		let n = e.external.registry.get(t)?.id;
+		if (!n) throw Error("Schema is missing an `id` property");
+		i.$id = e.external.uri(n);
+	}
+	Xa(i, n.defId ? n.schema : n.def ?? n.schema);
+	let a = e.metadataRegistry.get(t)?.id;
+	a !== void 0 && i.id === a && delete i.id;
+	let o = e.external?.defs ?? {};
+	if (!e.external || e.sharedEmitDoneFor !== e.external) for (let t of e.seen.entries()) {
+		let e = t[1];
+		e.def && e.defId && (e.def.id === e.defId && delete e.def.id, g(o, e.defId, e.def));
+	}
+	e.external && (e.sharedEmitDoneFor = e.external), e.external || Object.keys(o).length > 0 && (e.target === "draft-2020-12" ? i.$defs = o : i.definitions = o);
+	try {
+		let n = JSON.parse(JSON.stringify(i));
+		return Object.defineProperty(n, "~standard", {
+			value: {
+				...t["~standard"],
+				jsonSchema: {
+					input: co(t, "input", e.processors),
+					output: co(t, "output", e.processors)
+				}
+			},
+			enumerable: !1,
+			writable: !1
+		}), n;
+	} catch {
+		throw Error("Error converting schema to JSON.");
+	}
+}
+function F(e, t) {
+	let n = t ?? { seen: /* @__PURE__ */ new Set() };
+	if (n.seen.has(e)) return !1;
+	n.seen.add(e);
+	let r = e._zod.def;
+	if (r.type === "transform") return !0;
+	if (r.type === "array") return F(r.element, n);
+	if (r.type === "set") return F(r.valueType, n);
+	if (r.type === "lazy") return F(r.getter(), n);
+	if (r.type === "promise" || r.type === "optional" || r.type === "nonoptional" || r.type === "nullable" || r.type === "readonly" || r.type === "default" || r.type === "prefault" || r.type === "catch") return F(r.innerType, n);
+	if (r.type === "intersection") return F(r.left, n) || F(r.right, n);
+	if (r.type === "record" || r.type === "map") return F(r.keyType, n) || F(r.valueType, n);
+	if (r.type === "pipe") return e._zod.traits.has("$ZodCodec") ? !0 : F(r.in, n) || F(r.out, n);
+	if (r.type === "object") {
+		for (let e in r.shape) if (F(r.shape[e], n)) return !0;
+		return !1;
+	}
+	if (r.type === "union") {
+		for (let e of r.options) if (F(e, n)) return !0;
+		return !1;
+	}
+	if (r.type === "tuple") {
+		for (let e of r.items) if (F(e, n)) return !0;
+		return !!(r.rest && F(r.rest, n));
+	}
+	return !1;
+}
+var so = (e, t = {}) => (n) => {
+	let r = Za({
+		...n,
+		processors: t
+	});
+	return P(e, r), $a(r, e), oo(r, e);
+}, co = (e, t, n = {}) => (r) => {
+	let { libraryOptions: i, target: a } = r ?? {}, o = Za({
+		...i ?? {},
+		target: a,
+		io: t,
+		processors: n
+	});
+	return P(e, o), $a(o, e), oo(o, e);
+}, lo = (e, t, n) => {
+	(e[t] === void 0 || n > e[t]) && (e[t] = n);
+}, uo = (e, t, n) => {
+	(e[t] === void 0 || n < e[t]) && (e[t] = n);
+}, fo = (e, t) => {
+	lo(e, "minimum", t), uo(e, "maximum", t);
+}, po = (e, t) => {
+	e.multipleOf ??= [], e.multipleOf.includes(t) || e.multipleOf.push(t);
+}, mo = (e, t) => {
+	e.patterns ??= /* @__PURE__ */ new Set(), e.patterns.add(t);
+}, ho = (e, t) => {
+	e.mime = e.mime ? e.mime.filter((e) => t.includes(e)) : [...t];
+}, go = (e, t) => {
+	e.format = t, t.includes("int") && (e.isInt = !0);
+}, _o = (e, t) => lo(e, "minimum", t.minimum), vo = (e, t) => uo(e, "maximum", t.maximum), yo = (e) => (t, n) => {
+	go(t, n.format);
+	let [r, i] = e[n.format];
+	lo(t, "minimum", r), uo(t, "maximum", i);
+}, bo = {
+	greater_than: (e, t) => lo(e, t.inclusive ? "minimum" : "exclusiveMinimum", t.value),
+	less_than: (e, t) => uo(e, t.inclusive ? "maximum" : "exclusiveMaximum", t.value),
+	multiple_of: (e, t) => po(e, t.value),
+	number_format: yo(Ne),
+	bigint_format: yo(Pe),
+	min_length: _o,
+	max_length: vo,
+	length_equals: (e, t) => fo(e, t.length),
+	min_size: _o,
+	max_size: vo,
+	size_equals: (e, t) => fo(e, t.size),
+	string_format: (e, t) => {
+		go(e, t.format), t.pattern && mo(e, t.pattern), (t.format === "base64" || t.format === "base64url") && (e.contentEncoding = t.format), (t.local || t.precision === -1) && (e.laxFormat = !0);
+	},
+	mime_type: (e, t) => ho(e, t.mime)
+};
+function I(e) {
+	let t = {}, n = e._zod.def, r = e._zod.traits.has("$ZodCheck") ? [e, ...n.checks ?? []] : n.checks ?? [];
+	for (let e of r) bo[e._zod.def.check]?.(t, e._zod.def);
+	let i = e._zod.bag;
+	i.minimum !== void 0 && lo(t, "minimum", i.minimum), i.exclusiveMinimum !== void 0 && lo(t, "exclusiveMinimum", i.exclusiveMinimum), i.maximum !== void 0 && uo(t, "maximum", i.maximum), i.exclusiveMaximum !== void 0 && uo(t, "exclusiveMaximum", i.exclusiveMaximum), i.multipleOf !== void 0 && po(t, i.multipleOf), i.format !== void 0 && (t.format ??= i.format, i.format.includes("int") && (t.isInt = !0)), i.mime && ho(t, i.mime);
+	for (let e of i.patterns ?? []) mo(t, e);
+	return t;
+}
+var xo = {
+	guid: "uuid",
+	url: "uri",
+	datetime: "date-time",
+	json_string: "json-string",
+	regex: ""
+}, So = /* @__PURE__ */ new Map([[Cr, cn], [Tr, ln]]), Co = (e) => So.get(e) ?? e, wo = (e, t, n, r) => {
+	let i = n;
+	i.type = "string";
+	let { minimum: a, maximum: o, format: s, patterns: c, contentEncoding: l, laxFormat: u } = I(e);
+	if (typeof a == "number" && (i.minLength = a), typeof o == "number" && (i.maxLength = o), s && (i.format = xo[s] ?? s, i.format === "" && delete i.format, (s === "time" || u) && delete i.format), l && (i.contentEncoding = l), c && c.size > 0) {
+		let e = [...c].map(Co);
+		e.length === 1 ? i.pattern = e[0].source : e.length > 1 && (i.allOf = [...e.map((e) => ({
+			...t.target === "draft-07" || t.target === "draft-04" || t.target === "openapi-3.0" ? { type: "string" } : {},
+			pattern: e.source
+		}))]);
+	}
+}, To = (e, t, n, r) => {
+	let i = n, { minimum: a, maximum: o, multipleOf: s, exclusiveMaximum: c, exclusiveMinimum: l, isInt: u } = I(e);
+	i.type = u ? "integer" : "number";
+	let d = typeof l == "number" && l >= (a ?? -1e400), f = typeof c == "number" && c <= (o ?? 1e400), p = t.target === "draft-04" || t.target === "openapi-3.0";
+	if (d ? p ? (i.minimum = l, i.exclusiveMinimum = !0) : i.exclusiveMinimum = l : typeof a == "number" && (i.minimum = a), f ? p ? (i.maximum = c, i.exclusiveMaximum = !0) : i.exclusiveMaximum = c : typeof o == "number" && (i.maximum = o), s) {
+		let n = /* @__PURE__ */ new Set();
+		for (let a of s) Number.isFinite(a) && a !== 0 ? n.add(Math.abs(a)) : N(e, t, i, r, `A multipleOf divisor of ${a} cannot be represented in JSON Schema`);
+		let [a, ...o] = n;
+		a !== void 0 && (i.multipleOf = a), o.length && (i.allOf = [...i.allOf ?? [], ...o.map((e) => ({ multipleOf: e }))]);
+	}
+}, Eo = (e, t, n, r) => {
+	n.type = "boolean";
+}, Do = (e, t, n, r) => {
+	n.not = {};
+}, Oo = (e, t, n, r) => {
+	let i = ue(e._zod.def.entries);
+	i.length === 0 ? n.not = {} : (i.every((e) => typeof e == "number") && (n.type = "number"), i.every((e) => typeof e == "string") && (n.type = "string"), n.enum = i);
+}, ko = (e, t, n, r) => {
+	let i = e._zod.def;
+	if (i.values.length === 0) {
+		n.not = {};
+		return;
+	}
+	let a = [];
+	for (let o of i.values) if (o === void 0) {
+		if (N(e, t, n, r, "Literal `undefined` cannot be represented in JSON Schema")) return;
+	} else if (typeof o == "bigint") {
+		if (N(e, t, n, r, "BigInt literals cannot be represented in JSON Schema")) return;
+		a.push(Number(o));
+	} else a.push(o);
+	if (a.length !== 0) {
+		if (a.length === 1) {
+			let e = a[0];
+			n.type = e === null ? "null" : typeof e, t.target === "draft-04" || t.target === "openapi-3.0" ? n.enum = [e] : n.const = e;
+		} else a.every((e) => typeof e == "number") && (n.type = "number"), a.every((e) => typeof e == "string") && (n.type = "string"), a.every((e) => typeof e == "boolean") && (n.type = "boolean"), a.every((e) => e === null) && (n.type = "null"), n.enum = a;
+	}
+}, Ao = (e, t, n, r) => {
+	N(e, t, n, r, "Custom types cannot be represented in JSON Schema");
+}, jo = (e, t, n, r) => {
+	N(e, t, n, r, "Transforms cannot be represented in JSON Schema");
+}, Mo = (e, t, n, r) => {
+	let i = n, a = e._zod.def, { minimum: o, maximum: s } = I(e);
+	typeof o == "number" && (i.minItems = o), typeof s == "number" && (i.maxItems = s), i.type = "array", i.items = P(a.element, t, {
+		...r,
+		path: [...r.path, "items"]
+	});
+};
+function No(e) {
+	let t = e._zod.def;
+	return t.type === "pipe" && t.in._zod.traits.has("$ZodTransform") ? No(t.out) : t.type === "catch" ? No(t.innerType) : e._zod.optin;
+}
+var Po = (e, t, n, r) => {
+	let i = n, a = e._zod.def, o = a.shape;
+	if (Object.getOwnPropertySymbols(o).length && N(e, t, i, r, "Symbol keys cannot be represented in JSON Schema")) return;
+	i.type = "object", i.properties = {};
+	for (let e in o) g(i.properties, e, P(o[e], t, {
+		...r,
+		path: [
+			...r.path,
+			"properties",
+			e
+		]
+	}));
+	let s = [];
+	for (let e of Object.keys(o)) {
+		let n = a.shape[e];
+		(t.io === "input" ? No(n) === void 0 : n._zod.optout === void 0) && s.push(e);
+	}
+	s.length > 0 && (i.required = s), a.catchall?._zod.def.type === "never" ? i.additionalProperties = !1 : a.catchall ? a.catchall && (i.additionalProperties = P(a.catchall, t, {
+		...r,
+		path: [...r.path, "additionalProperties"]
+	})) : t.io === "output" && (i.additionalProperties = !1);
+}, Fo = (e, t, n, r) => {
+	let i = e._zod.def, a = i.inclusive === !1, o = i.options.map((e, n) => P(e, t, {
+		...r,
+		path: [
+			...r.path,
+			a ? "oneOf" : "anyOf",
+			n
+		]
+	}));
+	a ? n.oneOf = o : n.anyOf = o;
+}, Io = (e, t, n, r) => {
+	let i = e._zod.def, a = P(i.left, t, {
+		...r,
+		path: [
+			...r.path,
+			"allOf",
+			0
+		]
+	}), o = P(i.right, t, {
+		...r,
+		path: [
+			...r.path,
+			"allOf",
+			1
+		]
+	}), s = (e) => "allOf" in e && Object.keys(e).length === 1, c = [...s(a) ? a.allOf : [a], ...s(o) ? o.allOf : [o]];
+	n.allOf = c, t.intersections.push(c);
+}, Lo = (e, t, n, r) => {
+	let i = n, a = e._zod.def;
+	i.type = "array";
+	let o = t.target === "draft-2020-12" ? "prefixItems" : "items", s = t.target === "draft-2020-12" || t.target === "openapi-3.0" ? "items" : "additionalItems", c = a.items.map((e, n) => P(e, t, {
+		...r,
+		path: [
+			...r.path,
+			o,
+			n
+		]
+	})), l = a.rest ? P(a.rest, t, {
+		...r,
+		path: [
+			...r.path,
+			s,
+			...t.target === "openapi-3.0" ? [a.items.length] : []
+		]
+	}) : null, u = a.items.length;
+	for (; u > 0;) {
+		let e = a.items[u - 1];
+		if (!(t.io === "input" ? No(e) !== void 0 : e._zod.optout === "optional")) break;
+		u--;
+	}
+	let d = a.items.length, f = !a.rest;
+	t.target === "draft-2020-12" ? (i.prefixItems = c, f ? i.items = !1 : l && (i.items = l), u > 0 && (i.minItems = u), f && (i.maxItems = d)) : t.target === "openapi-3.0" ? (i.items = { anyOf: c }, l && i.items.anyOf.push(l), u > 0 && (i.minItems = u), f && (i.maxItems = d)) : (i.items = c, f ? i.additionalItems = !1 : l && (i.additionalItems = l), u > 0 && (i.minItems = u), f && (i.maxItems = d));
+	let { minimum: p, maximum: m } = I(e);
+	typeof p == "number" && (i.minItems = p), typeof m == "number" && (i.maxItems = m);
+};
+function Ro(e, t, n) {
+	if (t.$ref) {
+		if (n.has(t)) return t;
+		n.add(t);
+		let r = e.get(t)?.def;
+		if (!r) return t;
+		let i = Ro(e, r, n);
+		return i === r ? t : i;
+	}
+	for (let r of ["anyOf", "oneOf"]) {
+		let i = t[r];
+		if (!Array.isArray(i)) continue;
+		let a = i.map((t) => Ro(e, t, n));
+		a.some((e, t) => e !== i[t]) && (t = {
+			...t,
+			[r]: a
+		});
+	}
+	let r = Array.isArray(t.type) ? t.type : [t.type], i = !r.includes("string") && r.some((e) => e === "number" || e === "integer"), a = t.enum ?? (t.const === void 0 ? void 0 : [t.const]);
+	if (!i && !a?.some((e) => typeof e == "number")) return t;
+	let { minimum: o, maximum: s, exclusiveMinimum: c, exclusiveMaximum: l, multipleOf: u, format: d, id: f, ...p } = t;
+	return p.enum ? p.enum = p.enum.map((e) => typeof e == "number" ? String(e) : e) : typeof p.const == "number" && (p.const = String(p.const)), i && (p.type = "string", a || (p.pattern = (r.includes("number") ? bn : yn).source)), p;
+}
+var zo = /* @__PURE__ */ new WeakMap();
+function Bo(e) {
+	let t = /* @__PURE__ */ new Map();
+	for (let n of e.seen.values()) n.def && !t.has(n.schema) && t.set(n.schema, n);
+	let n = /* @__PURE__ */ new Map();
+	for (let r of zo.get(e) ?? []) {
+		let i = e.seen.get(r), a = (i?.def ?? i?.schema)?.propertyNames;
+		if (!a || a === !0 || n.has(a)) continue;
+		let o = Ro(t, a, /* @__PURE__ */ new Set());
+		o !== a && n.set(a, o);
+	}
+	if (n.size) for (let t of e.seen.values()) for (let e of [t.schema, t.def]) {
+		let t = e && n.get(e.propertyNames);
+		t && (e.propertyNames = t);
+	}
+}
+var Vo = (e, t, n, r) => {
+	let i = n, a = e._zod.def;
+	i.type = "object";
+	let o = a.keyType, s = I(o).patterns;
+	if (a.mode === "loose" && s && s.size > 0) {
+		let e = P(a.valueType, t, {
+			...r,
+			path: [
+				...r.path,
+				"patternProperties",
+				"*"
+			]
+		});
+		i.patternProperties = {};
+		for (let t of s) g(i.patternProperties, Co(t).source, e);
+	} else {
+		if (t.target === "draft-07" || t.target === "draft-2020-12") {
+			i.propertyNames = P(a.keyType, t, {
+				...r,
+				path: [...r.path, "propertyNames"]
+			});
+			let n = zo.get(t);
+			n || (n = [], zo.set(t, n), t.deferred.push(() => Bo(t))), n.push(e);
+		}
+		i.additionalProperties = P(a.valueType, t, {
+			...r,
+			path: [...r.path, "additionalProperties"]
+		});
+	}
+	let c = o._zod.values, l = t.io === "input" && No(a.valueType) !== void 0;
+	if (c && !a.partial && !l) {
+		let e = [...c].filter((e) => typeof e == "string" || typeof e == "number");
+		e.length > 0 && (i.required = e.map(String));
+	}
+}, Ho = (e, t, n, r) => {
+	let i = e._zod.def, a = P(i.innerType, t, r), o = t.seen.get(e);
+	t.target === "openapi-3.0" ? (o.ref = i.innerType, n.nullable = !0) : n.anyOf = [a, { type: "null" }];
+}, Uo = (e, t, n, r) => {
+	let i = e._zod.def;
+	P(i.innerType, t, r);
+	let a = t.seen.get(e);
+	a.ref = i.innerType;
+}, Wo = Symbol();
+function Go(e, t, n, r, i) {
+	let a = !1, o = JSON.stringify(e, (e, t) => typeof t == "bigint" ? (a = !0, null) : t);
+	return a ? (N(t, n, r, i, "BigInt defaults cannot be represented in JSON Schema"), Wo) : JSON.parse(o);
+}
+var Ko = (e, t, n, r) => {
+	let i = e._zod.def;
+	P(i.innerType, t, r);
+	let a = t.seen.get(e);
+	a.ref = i.innerType;
+	let o = Go(i.defaultValue, e, t, n, r);
+	o !== Wo && (n.default = o);
+}, qo = (e, t, n, r) => {
+	let i = e._zod.def;
+	P(i.innerType, t, r);
+	let a = t.seen.get(e);
+	if (a.ref = i.innerType, t.io !== "input") return;
+	let o = Go(i.defaultValue, e, t, n, r);
+	o !== Wo && (n._prefault = o);
+}, Jo = (e, t, n, r) => {
+	let i = e._zod.def;
+	P(i.innerType, t, r);
+	let a = t.seen.get(e);
+	a.ref = i.innerType;
+	let o;
+	try {
+		o = i.catchValue(void 0);
+	} catch {
+		N(e, t, n, r, "Dynamic catch values are not supported in JSON Schema");
+		return;
+	}
+	n.default = o;
+}, Yo = (e, t, n, r) => {
+	let i = e._zod.def, a = i.in._zod.traits.has("$ZodTransform"), o = t.io === "input" ? a ? i.out : i.in : i.out;
+	P(o, t, r);
+	let s = t.seen.get(e);
+	s.ref = o;
+}, Xo = (e, t, n, r) => {
+	let i = e._zod.def;
+	P(i.innerType, t, r);
+	let a = t.seen.get(e);
+	a.ref = i.innerType, n.readOnly = !0;
+}, Zo = (e, t, n, r) => {
+	let i = e._zod.def;
+	P(i.innerType, t, r);
+	let a = t.seen.get(e);
+	a.ref = i.innerType;
+}, Qo = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
+function $o(e, t, n) {
+	Object.defineProperty(e, t, {
+		configurable: !0,
+		enumerable: !1,
+		get() {
+			let e = n(this);
+			return Object.defineProperty(this, t, {
+				value: e,
+				configurable: !0,
+				writable: !0
+			}), e;
+		},
+		set(e) {
+			Object.defineProperty(this, t, {
+				value: e,
+				configurable: !0,
+				writable: !0
+			});
+		}
+	});
+}
+var L = /*@__PURE__*/ D("ZodError", (e, t) => {
+	xt.init(e, t), e.name = "ZodError";
+	let n = Object.getPrototypeOf(e);
+	Qo.has(n) || (Qo.add(n), $o(n, "format", (e) => (t) => wt(e, t)), $o(n, "flatten", (e) => (t) => Ct(e, t)), $o(n, "addIssue", (e) => (t) => {
+		e.issues.push(t), e.message = JSON.stringify(e.issues, fe, 2);
+	}), $o(n, "addIssues", (e) => (t) => {
+		e.issues.push(...t), e.message = JSON.stringify(e.issues, fe, 2);
+	}), Object.defineProperty(n, "isEmpty", {
+		configurable: !0,
+		enumerable: !1,
+		get() {
+			return this.issues.length === 0;
+		}
+	}));
+}, void 0, { Parent: Error }), es = /* @__PURE__ */ Et(L), ts = /* @__PURE__ */ Dt(L), ns = /* @__PURE__ */ Ot(L), rs = /* @__PURE__ */ At(L), is = /* @__PURE__ */ It(L), as = /* @__PURE__ */ Lt(L), os = /* @__PURE__ */ Rt(L), ss = /* @__PURE__ */ zt(L), cs = /* @__PURE__ */ Bt(L), ls = /* @__PURE__ */ Vt(L), us = /* @__PURE__ */ Ht(L), ds = /* @__PURE__ */ Ut(L);
+// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js
+function fs() {
+	O.localeError || k(Hi());
+}
+function ps() {
+	O.memoizer || k({ memoizer: zi() });
+}
+var R = /*@__PURE__*/ D("ZodType", (e, t) => (fs(), j.init(e, t), e.def = t, e.type = t.type, e), {
+	check(...e) {
+		let t = this.def;
+		return this.clone(y(t, { checks: [...t.checks ?? [], ...e.map((e) => typeof e == "function" ? { _zod: {
+			check: e,
+			def: { check: "custom" },
+			onattach: []
+		} } : e)] }), { parent: !0 });
+	},
+	with(...e) {
+		return this.check(...e);
+	},
+	clone(e, t) {
+		return b(this, e, t);
+	},
+	brand() {
+		return this;
+	},
+	register(e, t) {
+		return e.add(this, t), this;
+	},
+	refine(e, t) {
+		return this.check(kc(e, t));
+	},
+	superRefine(e, t) {
+		return this.check(Ac(e, t));
+	},
+	overwrite(e) {
+		return this.check(/* @__PURE__ */ Ba(e));
+	},
+	optional() {
+		return dc(this);
+	},
+	exactOptional() {
+		return pc(this);
+	},
+	nullable() {
+		return hc(this);
+	},
+	nullish() {
+		return dc(hc(this));
+	},
+	nonoptional(e) {
+		return xc(this, e);
+	},
+	array() {
+		return H(this);
+	},
+	or(e) {
+		return Zs([this, e]);
+	},
+	and(e) {
+		return tc(this, e);
+	},
+	transform(e) {
+		return Tc(this, lc(e));
+	},
+	default(e) {
+		return _c(this, e);
+	},
+	prefault(e) {
+		return yc(this, e);
+	},
+	catch(e) {
+		return Cc(this, e);
+	},
+	pipe(e) {
+		return Tc(this, e);
+	},
+	readonly() {
+		return Dc(this);
+	},
+	describe(e) {
+		let t = this.clone();
+		return Ki.add(t, { description: e }), t;
+	},
+	meta(...e) {
+		if (e.length === 0) return Ki.get(this);
+		let t = this.clone();
+		return Ki.add(t, e[0]), t;
+	},
+	isOptional() {
+		return this.safeParse(void 0).success;
+	},
+	isNullable() {
+		return this.safeParse(null).success;
+	},
+	apply(e, ...t) {
+		return t.length === 0 ? e(this) : e(this, ...t);
+	},
+	get "~standard"() {
+		return et(this, "~standard", {
+			...Gn(this),
+			jsonSchema: {
+				input: co(this, "input"),
+				output: co(this, "output")
+			}
+		});
+	},
+	set "~standard"(e) {
+		T(this, "~standard", e);
+	},
+	parse: function e(t, n) {
+		return es(this, t, n, { callee: e });
+	},
+	parseAsync: async function e(t, n) {
+		return await ts(this, t, n, { callee: e });
+	},
+	safeParse(e, t) {
+		return ns(this, e, t);
+	},
+	async safeParseAsync(e, t) {
+		return rs(this, e, t);
+	},
+	get spa() {
+		return this?.safeParseAsync;
+	},
+	set spa(e) {
+		T(this, "spa", e);
+	},
+	validate(e, t) {
+		return Nt(this, e, t);
+	},
+	validateAsync(e, t) {
+		return Ft(this, e, t);
+	},
+	encode: function e(t, n) {
+		return is(this, t, n, { callee: e });
+	},
+	decode: function e(t, n) {
+		return as(this, t, n, { callee: e });
+	},
+	encodeAsync: async function e(t, n) {
+		return await os(this, t, n, { callee: e });
+	},
+	decodeAsync: async function e(t, n) {
+		return await ss(this, t, n, { callee: e });
+	},
+	safeEncode(e, t) {
+		return cs(this, e, t);
+	},
+	safeDecode(e, t) {
+		return ls(this, e, t);
+	},
+	async safeEncodeAsync(e, t) {
+		return us(this, e, t);
+	},
+	async safeDecodeAsync(e, t) {
+		return ds(this, e, t);
+	},
+	toJSONSchema(e) {
+		return so(this, {})(e);
+	},
+	get description() {
+		return Ki.get(this)?.description;
+	},
+	get _def() {
+		return this._zod.def;
+	}
+}), ms = /*@__PURE__*/ D("_ZodString", (e, t) => {
+	Kn.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => wo(e, t, n, r);
+}, /*@__PURE__*/ tt({
+	format: (e) => I(e).format ?? null,
+	minLength: (e) => I(e).minimum ?? null,
+	maxLength: (e) => I(e).maximum ?? null
+}, {
+	regex(...e) {
+		return this.check(/* @__PURE__ */ Pa(...e));
+	},
+	includes(...e) {
+		return this.check(/* @__PURE__ */ La(...e));
+	},
+	startsWith(...e) {
+		return this.check(/* @__PURE__ */ Ra(...e));
+	},
+	endsWith(...e) {
+		return this.check(/* @__PURE__ */ za(...e));
+	},
+	min(...e) {
+		return this.check(/* @__PURE__ */ Ma(...e));
+	},
+	max(...e) {
+		return this.check(/* @__PURE__ */ ja(...e));
+	},
+	length(...e) {
+		return this.check(/* @__PURE__ */ Na(...e));
+	},
+	nonempty(...e) {
+		return this.check(/* @__PURE__ */ Ma(1, ...e));
+	},
+	lowercase(e) {
+		return this.check(/* @__PURE__ */ Fa(e));
+	},
+	uppercase(e) {
+		return this.check(/* @__PURE__ */ Ia(e));
+	},
+	trim() {
+		return this.check(/* @__PURE__ */ Ha());
+	},
+	normalize(...e) {
+		return this.check(/* @__PURE__ */ Va(...e));
+	},
+	toLowerCase() {
+		return this.check(/* @__PURE__ */ Ua());
+	},
+	toUpperCase() {
+		return this.check(/* @__PURE__ */ Wa());
+	},
+	slugify() {
+		return this.check(/* @__PURE__ */ Ga());
+	}
+})), hs = /*@__PURE__*/ D("ZodString", (e, t) => {
+	Kn.init(e, t), ms.init(e, t);
+}, {
+	email(e) {
+		return this.check(/* @__PURE__ */ Yi(bs, e));
+	},
+	url(e) {
+		return this.check(/* @__PURE__ */ ta(Cs, e));
+	},
+	jwt(e) {
+		return this.check(/* @__PURE__ */ ga(Rs, e));
+	},
+	emoji(e) {
+		return this.check(/* @__PURE__ */ na(ws, e));
+	},
+	guid(e) {
+		return this.check(/* @__PURE__ */ Xi(xs, e));
+	},
+	uuid(e) {
+		return this.check(/* @__PURE__ */ Zi(Ss, e));
+	},
+	uuidv4(e) {
+		return this.check(/* @__PURE__ */ Qi(Ss, e));
+	},
+	uuidv6(e) {
+		return this.check(/* @__PURE__ */ $i(Ss, e));
+	},
+	uuidv7(e) {
+		return this.check(/* @__PURE__ */ ea(Ss, e));
+	},
+	nanoid(e) {
+		return this.check(/* @__PURE__ */ ra(Ts, e));
+	},
+	cuid(e) {
+		return this.check(/* @__PURE__ */ ia(Es, e));
+	},
+	cuid2(e) {
+		return this.check(/* @__PURE__ */ aa(Ds, e));
+	},
+	ulid(e) {
+		return this.check(/* @__PURE__ */ oa(Os, e));
+	},
+	base64(e) {
+		return this.check(/* @__PURE__ */ pa(Fs, e));
+	},
+	base64url(e) {
+		return this.check(/* @__PURE__ */ ma(Is, e));
+	},
+	xid(e) {
+		return this.check(/* @__PURE__ */ sa(ks, e));
+	},
+	ksuid(e) {
+		return this.check(/* @__PURE__ */ ca(As, e));
+	},
+	ipv4(e) {
+		return this.check(/* @__PURE__ */ la(js, e));
+	},
+	ipv6(e) {
+		return this.check(/* @__PURE__ */ ua(Ms, e));
+	},
+	cidrv4(e) {
+		return this.check(/* @__PURE__ */ da(Ns, e));
+	},
+	cidrv6(e) {
+		return this.check(/* @__PURE__ */ fa(Ps, e));
+	},
+	e164(e) {
+		return this.check(/* @__PURE__ */ ha(Ls, e));
+	},
+	datetime(e) {
+		return this.check(/* @__PURE__ */ _a(gs, e));
+	},
+	date(e) {
+		return this.check(/* @__PURE__ */ va(_s, e));
+	},
+	time(e) {
+		return this.check(/* @__PURE__ */ ya(vs, e));
+	},
+	duration(e) {
+		return this.check(/* @__PURE__ */ ba(ys, e));
+	}
+});
+function z(e) {
+	return /* @__PURE__ */ Ji(hs, e);
+}
+var B = /*@__PURE__*/ D("ZodStringFormat", (e, t) => {
+	M.init(e, t), ms.init(e, t);
+}), gs = /*@__PURE__*/ D("ZodISODateTime", (e, t) => {
+	dr.init(e, t), B.init(e, t);
+}), _s = /*@__PURE__*/ D("ZodISODate", (e, t) => {
+	fr.init(e, t), B.init(e, t);
+}), vs = /*@__PURE__*/ D("ZodISOTime", (e, t) => {
+	pr.init(e, t), B.init(e, t);
+}), ys = /*@__PURE__*/ D("ZodISODuration", (e, t) => {
+	mr.init(e, t), B.init(e, t);
+}), bs = /*@__PURE__*/ D("ZodEmail", (e, t) => {
+	Yn.init(e, t), B.init(e, t);
+}), xs = /*@__PURE__*/ D("ZodGUID", (e, t) => {
+	qn.init(e, t), B.init(e, t);
+}), Ss = /*@__PURE__*/ D("ZodUUID", (e, t) => {
+	Jn.init(e, t), B.init(e, t);
+}), Cs = /*@__PURE__*/ D("ZodURL", (e, t) => {
+	rr.init(e, t), B.init(e, t);
+}), ws = /*@__PURE__*/ D("ZodEmoji", (e, t) => {
+	ir.init(e, t), B.init(e, t);
+}), Ts = /*@__PURE__*/ D("ZodNanoID", (e, t) => {
+	ar.init(e, t), B.init(e, t);
+}), Es = /*@__PURE__*/ D("ZodCUID", (e, t) => {
+	or.init(e, t), B.init(e, t);
+}), Ds = /*@__PURE__*/ D("ZodCUID2", (e, t) => {
+	sr.init(e, t), B.init(e, t);
+}), Os = /*@__PURE__*/ D("ZodULID", (e, t) => {
+	cr.init(e, t), B.init(e, t);
+}), ks = /*@__PURE__*/ D("ZodXID", (e, t) => {
+	lr.init(e, t), B.init(e, t);
+}), As = /*@__PURE__*/ D("ZodKSUID", (e, t) => {
+	ur.init(e, t), B.init(e, t);
+}), js = /*@__PURE__*/ D("ZodIPv4", (e, t) => {
+	hr.init(e, t), B.init(e, t);
+}), Ms = /*@__PURE__*/ D("ZodIPv6", (e, t) => {
+	vr.init(e, t), B.init(e, t);
+}), Ns = /*@__PURE__*/ D("ZodCIDRv4", (e, t) => {
+	yr.init(e, t), B.init(e, t);
+}), Ps = /*@__PURE__*/ D("ZodCIDRv6", (e, t) => {
+	xr.init(e, t), B.init(e, t);
+}), Fs = /*@__PURE__*/ D("ZodBase64", (e, t) => {
+	wr.init(e, t), B.init(e, t);
+}), Is = /*@__PURE__*/ D("ZodBase64URL", (e, t) => {
+	Dr.init(e, t), B.init(e, t);
+}), Ls = /*@__PURE__*/ D("ZodE164", (e, t) => {
+	Or.init(e, t), B.init(e, t);
+}), Rs = /*@__PURE__*/ D("ZodJWT", (e, t) => {
+	Ar.init(e, t), B.init(e, t);
+}), zs = /*@__PURE__*/ D("ZodNumber", (e, t) => {
+	jr.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => To(e, t, n, r), e.isFinite = !0;
+}, /*@__PURE__*/ tt({
+	minValue: (e) => {
+		let { minimum: t, exclusiveMinimum: n } = I(e);
+		return Math.max(t ?? -1e400, n ?? -1e400);
+	},
+	maxValue: (e) => {
+		let { maximum: t, exclusiveMaximum: n } = I(e);
+		return Math.min(t ?? 1e400, n ?? 1e400);
+	},
+	isInt: (e) => {
+		let { isInt: t, multipleOf: n } = I(e);
+		return !!t || !!n?.some(Number.isSafeInteger);
+	},
+	format: (e) => I(e).format ?? null
+}, {
+	gt(e, t) {
+		return this.check(/* @__PURE__ */ Oa(e, t));
+	},
+	gte(e, t) {
+		return this.check(/* @__PURE__ */ ka(e, t));
+	},
+	min(e, t) {
+		return this.check(/* @__PURE__ */ ka(e, t));
+	},
+	lt(e, t) {
+		return this.check(/* @__PURE__ */ Ea(e, t));
+	},
+	lte(e, t) {
+		return this.check(/* @__PURE__ */ Da(e, t));
+	},
+	max(e, t) {
+		return this.check(/* @__PURE__ */ Da(e, t));
+	},
+	int(e) {
+		return this.check(Vs(e));
+	},
+	safe(e) {
+		return this.check(Vs(e));
+	},
+	positive(e) {
+		return this.check(/* @__PURE__ */ Oa(0, e));
+	},
+	nonnegative(e) {
+		return this.check(/* @__PURE__ */ ka(0, e));
+	},
+	negative(e) {
+		return this.check(/* @__PURE__ */ Ea(0, e));
+	},
+	nonpositive(e) {
+		return this.check(/* @__PURE__ */ Da(0, e));
+	},
+	multipleOf(e, t) {
+		return this.check(/* @__PURE__ */ Aa(e, t));
+	},
+	step(e, t) {
+		return this.check(/* @__PURE__ */ Aa(e, t));
+	},
+	finite() {
+		return this;
+	}
+}));
+function V(e) {
+	return /* @__PURE__ */ xa(zs, e);
+}
+var Bs = /*@__PURE__*/ D("ZodNumberFormat", (e, t) => {
+	Mr.init(e, t), zs.init(e, t);
+});
+function Vs(e) {
+	return /* @__PURE__ */ Sa(Bs, e);
+}
+var Hs = /*@__PURE__*/ D("ZodBoolean", (e, t) => {
+	Nr.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Eo(e, t, n, r);
+});
+function Us(e) {
+	return /* @__PURE__ */ Ca(Hs, e);
+}
+var Ws = /*@__PURE__*/ D("ZodUnknown", (e, t) => {
+	Pr.init(e, t), R.init(e, t), e._zod.processJSONSchema = (e, t, n) => void 0;
+});
+function Gs() {
+	return /* @__PURE__ */ wa(Ws);
+}
+var Ks = /*@__PURE__*/ D("ZodNever", (e, t) => {
+	Fr.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Do(e, t, n, r);
+});
+function qs(e) {
+	return /* @__PURE__ */ Ta(Ks, e);
+}
+var Js = /*@__PURE__*/ D("ZodArray", (e, t) => {
+	ps(), zr.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Mo(e, t, n, r), e.element = t.element;
+}, {
+	min(e, t) {
+		return this.check(/* @__PURE__ */ Ma(e, t));
+	},
+	nonempty(e) {
+		return this.check(/* @__PURE__ */ Ma(1, e));
+	},
+	max(e, t) {
+		return this.check(/* @__PURE__ */ ja(e, t));
+	},
+	length(e, t) {
+		return this.check(/* @__PURE__ */ Na(e, t));
+	},
+	unwrap() {
+		return this.element;
+	}
+});
+function H(e, t) {
+	return /* @__PURE__ */ Ka(Js, e, t);
+}
+var Ys = /*@__PURE__*/ D("ZodObject", (e, t) => {
+	ps(), Gr.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Po(e, t, n, r), st(e, "shape", (e) => e._zod.def.shape, !1);
+}, {
+	keyof() {
+		return W(Object.keys(this._zod.def.shape));
+	},
+	catchall(e) {
+		return this.clone(y(this._zod.def, { catchall: e }));
+	},
+	passthrough() {
+		return this.clone(y(this._zod.def, { catchall: Gs() }));
+	},
+	loose() {
+		return this.clone(y(this._zod.def, { catchall: Gs() }));
+	},
+	strict() {
+		return this.clone(y(this._zod.def, { catchall: qs() }));
+	},
+	strip() {
+		return this.clone(y(this._zod.def, { catchall: void 0 }));
+	},
+	extend(e) {
+		return Re(this, e);
+	},
+	safeExtend(e) {
+		return Be(this, e);
+	},
+	merge(e) {
+		return Ve(this, e);
+	},
+	pick(e) {
+		return Fe(this, e);
+	},
+	omit(e) {
+		return Le(this, e);
+	},
+	partial(...e) {
+		return He(uc, this, e[0]);
+	},
+	exactPartial(...e) {
+		return He(fc, this, e[0], "exactPartial");
+	},
+	required(...e) {
+		return Ue(bc, this, e[0]);
+	}
+});
+function U(e, t) {
+	return new Ys({
+		type: "object",
+		shape: e,
+		catchall: qs(),
+		...x(t)
+	});
+}
+var Xs = /*@__PURE__*/ D("ZodUnion", (e, t) => {
+	qr.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Fo(e, t, n, r), e.options = t.options;
+});
+function Zs(e, t) {
+	return new Xs({
+		type: "union",
+		options: e,
+		...x(t)
+	});
+}
+var Qs = /*@__PURE__*/ D("ZodDiscriminatedUnion", (e, t) => {
+	Xs.init(e, t), Yr.init(e, t);
+});
+function $s(e, t, n) {
+	return new Qs({
+		type: "union",
+		options: t,
+		discriminator: e,
+		...x(n)
+	});
+}
+var ec = /*@__PURE__*/ D("ZodIntersection", (e, t) => {
+	Xr.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Io(e, t, n, r);
+});
+function tc(e, t) {
+	return new ec({
+		type: "intersection",
+		left: e,
+		right: t
+	});
+}
+var nc = /*@__PURE__*/ D("ZodTuple", (e, t) => {
+	ps(), $r.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Lo(e, t, n, r);
+}, {
+	rest(e) {
+		return this.clone({
+			...this._zod.def,
+			rest: e
+		});
+	},
+	partial() {
+		let e = this._zod.def;
+		if (e.checks?.length) throw Error(".partial() cannot be used on tuple schemas containing refinements");
+		return this.clone({
+			...e,
+			items: e.items.map((e) => new uc({
+				type: "optional",
+				innerType: e
+			}))
+		});
+	}
+});
+function rc(e, t, n) {
+	let r = t instanceof j;
+	return new nc({
+		type: "tuple",
+		items: e,
+		rest: r ? t : null,
+		...x(r ? n : t)
+	});
+}
+var ic = /*@__PURE__*/ D("ZodRecord", (e, t) => {
+	ps(), ri.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Vo(e, t, n, r), e.keyType = t.keyType, e.valueType = t.valueType;
+});
+function ac(e, t, n) {
+	return !t || !t._zod ? new ic({
+		type: "record",
+		keyType: z(),
+		valueType: e,
+		...x(t)
+	}) : new ic({
+		type: "record",
+		keyType: e,
+		valueType: t,
+		...x(n)
+	});
+}
+var oc = /*@__PURE__*/ D("ZodEnum", (e, t) => {
+	ii.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Oo(e, t, n, r), e.enum = t.entries, e.options = [...e._zod.values];
+	let n = new Set(Object.keys(t.entries));
+	e.extract = (e, r) => {
+		let i = {};
+		for (let r of e) if (n.has(r)) i[r] = t.entries[r];
+		else throw Error(`Key ${r} not found in enum`);
+		return new oc({
+			...t,
+			checks: [],
+			...x(r),
+			entries: i
+		});
+	}, e.exclude = (e, r) => {
+		let i = { ...t.entries };
+		for (let t of e) if (n.has(t)) delete i[t];
+		else throw Error(`Key ${t} not found in enum`);
+		return new oc({
+			...t,
+			checks: [],
+			...x(r),
+			entries: i
+		});
+	};
+});
+function W(e, t) {
+	return new oc({
+		type: "enum",
+		entries: Array.isArray(e) ? Object.fromEntries(e.map((e) => [e, e])) : e,
+		...x(t)
+	});
+}
+var sc = /*@__PURE__*/ D("ZodLiteral", (e, t) => {
+	ai.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => ko(e, t, n, r), e.values = new Set(t.values), Object.defineProperty(e, "value", { get() {
+		if (t.values.length > 1) throw Error("This schema contains multiple valid literal values. Use `.values` instead.");
+		return t.values[0];
+	} });
+});
+function G(e, t) {
+	return new sc({
+		type: "literal",
+		values: Array.isArray(e) ? e : [e],
+		...x(t)
+	});
+}
+var cc = /*@__PURE__*/ D("ZodTransform", (e, t) => {
+	ps(), oi.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => jo(e, t, n, r), e._zod.parse = (n, r) => {
+		if (r.direction === "backward") throw new ht(e.constructor.name);
+		n.addIssue = (r) => {
+			if (typeof r == "string") n.issues.push(Qe(r, n.value, t));
+			else {
+				let t = r;
+				t.fatal && (t.continue = !1), t.code ??= "custom", "input" in t || (t.input = n.value), t.inst ??= e, n.issues.push(Qe(t));
+			}
+		};
+		let i = t.transform(n.value, n);
+		return i instanceof Promise ? i.then((e) => (n.value = e, n)) : (n.value = i, n);
+	};
+});
+function lc(e) {
+	return new cc({
+		type: "transform",
+		transform: e
+	});
+}
+var uc = /*@__PURE__*/ D("ZodOptional", (e, t) => {
+	ci.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Zo(e, t, n, r), e.unwrap = () => e._zod.def.innerType;
+});
+function dc(e) {
+	return new uc({
+		type: "optional",
+		innerType: e
+	});
+}
+var fc = /*@__PURE__*/ D("ZodExactOptional", (e, t) => {
+	li.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Zo(e, t, n, r), e.unwrap = () => e._zod.def.innerType;
+});
+function pc(e) {
+	return new fc({
+		type: "optional",
+		innerType: e
+	});
+}
+var mc = /*@__PURE__*/ D("ZodNullable", (e, t) => {
+	ui.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Ho(e, t, n, r), e.unwrap = () => e._zod.def.innerType;
+});
+function hc(e) {
+	return new mc({
+		type: "nullable",
+		innerType: e
+	});
+}
+var gc = /*@__PURE__*/ D("ZodDefault", (e, t) => {
+	di.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Ko(e, t, n, r), e.unwrap = () => e._zod.def.innerType, e.removeDefault = e.unwrap;
+});
+function _c(e, t) {
+	return new gc({
+		type: "default",
+		innerType: e,
+		get defaultValue() {
+			return typeof t == "function" ? t() : Oe(t);
+		}
+	});
+}
+var vc = /*@__PURE__*/ D("ZodPrefault", (e, t) => {
+	pi.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => qo(e, t, n, r), e.unwrap = () => e._zod.def.innerType;
+});
+function yc(e, t) {
+	return new vc({
+		type: "prefault",
+		innerType: e,
+		get defaultValue() {
+			return typeof t == "function" ? t() : Oe(t);
+		}
+	});
+}
+var bc = /*@__PURE__*/ D("ZodNonOptional", (e, t) => {
+	mi.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Uo(e, t, n, r), e.unwrap = () => e._zod.def.innerType;
+});
+function xc(e, t) {
+	return new bc({
+		type: "nonoptional",
+		innerType: e,
+		...x(t)
+	});
+}
+var Sc = /*@__PURE__*/ D("ZodCatch", (e, t) => {
+	_i.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Jo(e, t, n, r), e.unwrap = () => e._zod.def.innerType, e.removeCatch = e.unwrap;
+});
+function Cc(e, t) {
+	return new Sc({
+		type: "catch",
+		innerType: e,
+		catchValue: typeof t == "function" ? t : lt(t)
+	});
+}
+var wc = /*@__PURE__*/ D("ZodPipe", (e, t) => {
+	vi.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Yo(e, t, n, r), e.in = t.in, e.out = t.out;
+});
+function Tc(e, t) {
+	return new wc({
+		type: "pipe",
+		in: e,
+		out: t
+	});
+}
+var Ec = /*@__PURE__*/ D("ZodReadonly", (e, t) => {
+	bi.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Xo(e, t, n, r), e.unwrap = () => e._zod.def.innerType;
+});
+function Dc(e) {
+	return new Ec({
+		type: "readonly",
+		innerType: e
+	});
+}
+var Oc = /*@__PURE__*/ D("ZodCustom", (e, t) => {
+	Si.init(e, t), R.init(e, t), e._zod.processJSONSchema = (t, n, r) => Ao(e, t, n, r);
+});
+function kc(e, t = {}) {
+	return /* @__PURE__ */ qa(Oc, e, t);
+}
+function Ac(e, t) {
+	return /* @__PURE__ */ Ja(e, t);
+}
+// ../format/src/schema/common.ts
+var K = z().regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/, "expected an identifier"), q = z().regex(/^(?!\/)(?!.*(^|\/)\.\.(\/|$))[^\\]+$/, "expected a relative path inside the bundle"), J = V(), Y = V().positive(), X = V().nonnegative(), jc = V().min(0).max(1), Mc = V().int().nonnegative(), Z = z().regex(/^#[0-9a-fA-F]{6}$/, "expected a #rrggbb colour"), Nc = U({
+	x: J,
+	y: J
+}), Pc = U({
+	x: X,
+	y: X,
+	width: Y,
+	height: Y
+}), Fc = U({
+	x: J,
+	y: J,
+	width: Y,
+	height: Y
+}), Ic = G(1);
+function Lc(e, t, n, r) {
+	let i = /* @__PURE__ */ new Set();
+	e.forEach((e, a) => {
+		i.has(e) && t.addIssue({
+			code: "custom",
+			path: n(a),
+			message: `duplicate ${r} "${e}"`
+		}), i.add(e);
+	});
+}
+// ../format/src/schema/clip.ts
+var Rc = Zs([K, z().regex(RegExp(`^@(${p.join("|")})$`), "unknown bone group")]), zc = W(h), Bc = U({
+	target: Rc,
+	channel: zc,
+	keys: H(rc([
+		X,
+		J,
+		W(te).optional()
+	])).min(1)
+}).superRefine((e, t) => {
+	e.keys.forEach((n, r) => {
+		let i = e.keys[r - 1];
+		i !== void 0 && n[0] <= i[0] && t.addIssue({
+			code: "custom",
+			path: [
+				"keys",
+				r,
+				0
+			],
+			message: "key times must strictly increase"
+		});
+	});
+}), Vc = {
+	targets: H(Rc).min(1),
+	channel: zc,
+	amplitude: J,
+	period: Y,
+	phase: J.default(0)
+}, Hc = $s("type", [
+	U({
+		type: G("sine"),
+		...Vc
+	}),
+	U({
+		type: G("wave"),
+		...Vc,
+		falloff: X.default(0),
+		lag: J.default(0)
+	}),
+	U({
+		type: G("noise"),
+		...Vc,
+		falloff: X.default(0),
+		seed: V().int().nonnegative().default(0)
+	})
+]), Uc = U({
+	t: X,
+	name: K
+});
+function Wc(e, t, n, r) {
+	e.forEach((i, a) => {
+		i.t > t && n.addIssue({
+			code: "custom",
+			path: [
+				r,
+				a,
+				"t"
+			],
+			message: "time beyond the clip duration"
+		});
+		let o = e[a - 1];
+		o !== void 0 && i.t < o.t && n.addIssue({
+			code: "custom",
+			path: [
+				r,
+				a,
+				"t"
+			],
+			message: "times must not decrease"
+		});
+	});
+}
+var Gc = U({
+	name: K,
+	duration: Y,
+	loop: Us(),
+	tracks: H(Bc).default([]),
+	layers: H(Hc).default([]),
+	events: H(Uc).default([])
+}).superRefine((e, t) => {
+	e.tracks.forEach((n, r) => {
+		let i = n.keys.at(-1);
+		i !== void 0 && i[0] > e.duration && t.addIssue({
+			code: "custom",
+			path: [
+				"tracks",
+				r,
+				"keys"
+			],
+			message: "key time beyond the clip duration"
+		});
+	}), Lc(e.tracks.map((e) => `${e.target}.${e.channel}`), t, (e) => ["tracks", e], "track"), Wc(e.events, e.duration, t, "events");
+}), Kc = U({
+	formatVersion: Ic,
+	mascot: K,
+	canvas: U({
+		width: Y,
+		height: Y
+	}),
+	forms: ac(K, q),
+	clips: H(q).min(1),
+	stateMachine: q,
+	skins: q,
+	textures: q
+}), qc = U({
+	name: K,
+	parent: K.nullable(),
+	rest: U({
+		x: J,
+		y: J,
+		rotation: J
+	})
+}), Jc = U({
+	format: W(Object.keys(ae)),
+	offset: Mc,
+	stride: V().int().positive()
+}), Yc = Object.fromEntries(Object.keys(ie).map((e) => [e, Jc])), Xc = U({
+	first: Mc,
+	count: V().int().positive()
+}), Zc = U({
+	body: Xc,
+	arms: Xc.optional()
+}), Qc = U({
+	file: q,
+	vertexCount: V().int().positive(),
+	attributes: U(Yc),
+	indices: U({
+		format: W(Object.keys(oe)),
+		offset: Mc,
+		count: V().int().positive()
+	}),
+	parts: Zc
+}).superRefine((e, t) => {
+	for (let [n, r] of Object.entries(e.attributes)) {
+		let e = ie[n];
+		e.includes(r.format) || t.addIssue({
+			code: "custom",
+			path: [
+				"attributes",
+				n,
+				"format"
+			],
+			message: `${n} must use one of ${e.join(", ")}`
+		});
+	}
+	e.indices.count % 3 != 0 && t.addIssue({
+		code: "custom",
+		path: ["indices", "count"],
+		message: "index count must be a multiple of 3"
+	});
+	for (let [n, r] of Object.entries(e.parts)) r !== void 0 && (r.first % 3 != 0 || r.count % 3 != 0 || r.first + r.count > e.indices.count) && t.addIssue({
+		code: "custom",
+		path: ["parts", n],
+		message: "a part is a run of whole triangles inside the index buffer"
+	});
+}), $c = U({
+	...Object.fromEntries(m.map((e) => [e, Nc])),
+	headRadius: Y
+}), el = U({
+	formatVersion: Ic,
+	form: K,
+	bones: H(qc).min(1),
+	mesh: Qc,
+	landmarks: $c,
+	bounds: Fc,
+	sdf: K
+}).superRefine((e, t) => {
+	let n = e.bones.map((e) => e.name);
+	Lc(n, t, (e) => [
+		"bones",
+		e,
+		"name"
+	], "bone"), (e.bones[0]?.name !== d.root || e.bones[0].parent !== null) && t.addIssue({
+		code: "custom",
+		path: ["bones", 0],
+		message: `the first bone must be "${d.root}" without parent`
+	}), e.bones.forEach((e, r) => {
+		if (r === 0) return;
+		let i = e.parent === null ? -1 : n.indexOf(e.parent);
+		(i < 0 || i >= r) && t.addIssue({
+			code: "custom",
+			path: [
+				"bones",
+				r,
+				"parent"
+			],
+			message: "every bone but the root needs a parent listed before it"
+		});
+	});
+}), tl = K.optional(), nl = U({
+	frames: H(K).min(1),
+	loopFrom: V().int().nonnegative().optional()
+}), rl = ac(K, nl), il = U({
+	kind: G("board"),
+	texture: K,
+	bare: K,
+	arms: tl,
+	turn: nl.optional(),
+	sprites: rl.optional(),
+	spritesLeft: rl.optional(),
+	restLeft: K.optional()
+}), al = Zs([U({ texture: K }), U({ procedural: U({
+	type: W(re),
+	scale: Y,
+	seed: V().int().nonnegative()
+}) })]), ol = $s("kind", [il, U({
+	kind: G("composed"),
+	material: U({
+		texture: K,
+		bare: K,
+		arms: tl,
+		response: W(ne)
+	}),
+	color: U({
+		ramp: rc([
+			Z,
+			Z,
+			Z
+		]),
+		amount: jc
+	}),
+	pattern: U({
+		source: al,
+		color: Z,
+		amount: jc
+	}),
+	ink: U({
+		texture: K.optional(),
+		color: Z,
+		enabled: Us()
+	})
+})]), sl = $s("type", [
+	U({
+		type: G("glow"),
+		color: Z,
+		intensity: jc,
+		pulse: jc.default(0)
+	}),
+	U({
+		type: G("outline"),
+		color: Z,
+		width: Y
+	}),
+	U({
+		type: G("particles"),
+		color: Z,
+		count: V().int().positive().max(256)
+	}),
+	U({
+		type: G("shadow"),
+		color: Z,
+		opacity: jc
+	})
+]), cl = U({
+	formatVersion: Ic,
+	id: K,
+	label: z().min(1),
+	tags: H(K).default([]),
+	background: Z,
+	qa: ac(z(), Zs([
+		V(),
+		z(),
+		Us()
+	])).default({}),
+	forms: ac(K, ol),
+	effects: H(sl).default([])
+}), ll = U({
+	formatVersion: Ic,
+	skins: H(U({
+		id: K,
+		file: q
+	}))
+}), ul = X.default(ce), dl = U({
+	to: K,
+	after: Y.optional(),
+	fade: ul
+}), fl = U({
+	clips: H(K).min(1),
+	gap: rc([X, Y])
+}).refine((e) => e.gap[0] <= e.gap[1], {
+	path: ["gap"],
+	error: "gap must be [min, max]"
+}), pl = U({
+	clip: K,
+	exit: dl.optional(),
+	variations: fl.optional()
+}), ml = U({
+	from: H(Zs([K, G("*")])).min(1),
+	trigger: K,
+	to: K,
+	fade: ul
+}), hl = U({
+	formatVersion: Ic,
+	initial: K,
+	states: ac(K, pl),
+	transitions: H(ml).default([])
+}).superRefine((e, t) => {
+	let n = (t) => Object.hasOwn(e.states, t), r = (e, r) => {
+		n(e) || t.addIssue({
+			code: "custom",
+			path: r,
+			message: `unknown state "${e}"`
+		});
+	};
+	r(e.initial, ["initial"]);
+	for (let [t, n] of Object.entries(e.states)) n.exit && r(n.exit.to, [
+		"states",
+		t,
+		"exit",
+		"to"
+	]);
+	e.transitions.forEach((e, t) => {
+		r(e.to, [
+			"transitions",
+			t,
+			"to"
+		]), e.from.forEach((e, n) => {
+			e !== "*" && r(e, [
+				"transitions",
+				t,
+				"from",
+				n
+			]);
+		});
+	});
+}), gl = V().int().positive().max(se), _l = {
+	manifest: Kc,
+	rig: el,
+	clip: Gc,
+	"state-machine": hl,
+	skin: cl,
+	"skin-index": ll,
+	"texture-index": U({
+		formatVersion: Ic,
+		pages: H(U({
+			file: q,
+			width: gl,
+			height: gl
+		})).min(1),
+		textures: ac(K, U({
+			page: Mc,
+			rect: Pc
+		}))
+	}).superRefine((e, t) => {
+		for (let [n, r] of Object.entries(e.textures)) {
+			let i = e.pages[r.page];
+			i === void 0 ? t.addIssue({
+				code: "custom",
+				path: [
+					"textures",
+					n,
+					"page"
+				],
+				message: "unknown page"
+			}) : (r.rect.x + r.rect.width > i.width || r.rect.y + r.rect.height > i.height) && t.addIssue({
+				code: "custom",
+				path: [
+					"textures",
+					n,
+					"rect"
+				],
+				message: "rect outside its page"
+			});
+		}
+	})
+}, Q = class extends Error {
+	source;
+	issues;
+	constructor(e, t) {
+		super(`${e}: ${t.join("; ")}`), this.name = "FormatError", this.source = e, this.issues = t;
+	}
+};
+function vl(e) {
+	let t = e.path.map(String).join(".");
+	return t === "" ? e.message : `${t}: ${e.message}`;
+}
+function yl(e, t, n) {
+	let r = e.safeParse(t);
+	if (!r.success) throw new Q(n, r.error.issues.map(vl));
+	return r.data;
+}
+function bl(e, t, n = e) {
+	return yl(_l[e], t, n);
+}
+function xl(e, t = "clips") {
+	let n = /* @__PURE__ */ new Map(), r = e.filter((e) => n.has(e.name) || !n.set(e.name, e));
+	if (r.length > 0) throw new Q(t, r.map((e) => `duplicate clip "${e.name}"`));
+	return n;
+}
+function Sl(e, t, n = "state-machine") {
+	let r = [];
+	for (let [n, i] of Object.entries(e.states)) {
+		let e = t.get(i.clip);
+		e === void 0 ? r.push(`states.${n}.clip: unknown clip "${i.clip}"`) : e.loop && i.exit !== void 0 && i.exit.after === void 0 && r.push(`states.${n}.exit: clip "${i.clip}" loops, the exit needs "after"`);
+		for (let e of i.variations?.clips ?? []) {
+			let i = t.get(e);
+			i === void 0 ? r.push(`states.${n}.variations: unknown clip "${e}"`) : i.loop && r.push(`states.${n}.variations: clip "${e}" loops, it would never end`);
+		}
+	}
+	if (r.length > 0) throw new Q(n, r);
+}
+// ../format/src/mesh.ts
+function Cl(e, t, n) {
+	let { components: r, bytes: i } = ae[t.format], a = new DataView(e), o = new Float32Array(n * r);
+	for (let e = 0; e < n; e++) {
+		let n = t.offset + e * t.stride;
+		for (let s = 0; s < r; s++) {
+			let c = n + s * i;
+			o[e * r + s] = t.format === "uint8x4" ? a.getUint8(c) : t.format === "unorm8x4" ? a.getUint8(c) / 255 : a.getFloat32(c, !0);
+		}
+	}
+	return o;
+}
+function wl(e, t) {
+	let n = new DataView(e), r = new Uint16Array(t.indices.count);
+	for (let e = 0; e < r.length; e++) r[e] = n.getUint16(t.indices.offset + e * oe[t.indices.format].bytes, !0);
+	return r;
+}
+var Tl = .02;
+function El(e, t, n = `${e.form}/mesh`) {
+	let { mesh: r } = e, i = [], a = (e, n, r, i) => e + n * (r - 1) + i <= t.byteLength;
+	for (let [e, t] of Object.entries(r.attributes)) {
+		let { components: n, bytes: o } = ae[t.format];
+		a(t.offset, t.stride, r.vertexCount, n * o) || i.push(`attribute ${e} overruns the buffer`);
+	}
+	let o = oe[r.indices.format].bytes;
+	if (a(r.indices.offset, o, r.indices.count, o) || i.push("indices overrun the buffer"), i.length > 0) throw new Q(n, i);
+	let s = (e) => Cl(t, r.attributes[e], r.vertexCount), c = s("boneIndex"), l = s("boneWeight");
+	for (let t = 0; t < r.vertexCount && i.length === 0; t++) {
+		let n = 0;
+		for (let r = 0; r < 4; r++) {
+			let a = l[t * 4 + r] ?? 0;
+			n += a, a > 0 && (c[t * 4 + r] ?? 0) >= e.bones.length && i.push(`vertex ${t} references a missing bone`);
+		}
+		Math.abs(n - 1) > Tl && i.push(`vertex ${t} weights sum to ${n.toFixed(3)}`);
+	}
+	if (wl(t, r).some((e) => e >= r.vertexCount) && i.push("index beyond the vertex count"), i.length > 0) throw new Q(n, i);
+}
+// ../format/src/bundle.ts
+var Dl = class e {
+	manifest;
+	baseUrl;
+	#e;
+	#t = /* @__PURE__ */ new Map();
+	constructor(e, t, n) {
+		this.baseUrl = e, this.manifest = t, this.#e = n;
+	}
+	static async open(t, n = (e) => fetch(e)) {
+		let r = t.endsWith("/") ? t : `${t}/`, i = new URL("manifest.json", r).href, a = bl("manifest", await (await Ol(n, i)).json(), i);
+		return new e(r, a, n);
+	}
+	url(e, t = this.baseUrl) {
+		return new URL(e, new URL(t, this.baseUrl)).href;
+	}
+	document(e, t) {
+		let n = this.url(t);
+		return this.#n(n, async () => bl(e, await (await Ol(this.#e, n)).json(), n));
+	}
+	form(e) {
+		let t = this.manifest.forms[e];
+		return t === void 0 ? Promise.reject(new Q("manifest", [`unknown form "${e}"`])) : this.#n(`form:${e}`, async () => {
+			let e = await this.document("rig", t), n = this.url(e.mesh.file, this.url(t)), r = await (await Ol(this.#e, n)).arrayBuffer();
+			return El(e, r, n), {
+				rig: e,
+				mesh: r
+			};
+		});
+	}
+	animations() {
+		return this.#n("animations", async () => {
+			let [e, t] = await Promise.all([Promise.all(this.manifest.clips.map((e) => this.document("clip", e))), this.document("state-machine", this.manifest.stateMachine)]), n = xl(e);
+			return Sl(t, n), {
+				clips: n,
+				stateMachine: t
+			};
+		});
+	}
+	skinIndex() {
+		return this.document("skin-index", this.manifest.skins);
+	}
+	async skin(e) {
+		let t = (await this.skinIndex()).skins.find((t) => t.id === e);
+		if (t === void 0) throw new Q(this.manifest.skins, [`unknown skin "${e}"`]);
+		return this.document("skin", new URL(t.file, this.url(this.manifest.skins)).href);
+	}
+	textures() {
+		return this.document("texture-index", this.manifest.textures);
+	}
+	#n(e, t) {
+		let n = this.#t.get(e);
+		return n === void 0 && (n = t(), n.catch(() => this.#t.delete(e)), this.#t.set(e, n)), n;
+	}
+};
+async function Ol(e, t) {
+	let n = await e(t);
+	if (!n.ok) throw new Q(t, [`HTTP ${n.status}`]);
+	return n;
+}
+// ../webgl/src/shaders/library.ts
+var kl = {
+	position: 0,
+	boneIndex: 1,
+	boneWeight: 2,
+	body: 3
+}, Al = {
+	albedo: 0,
+	pattern: 1,
+	ink: 2,
+	sdf: 3,
+	bare: 5,
+	arms: 6
+}, jl = [
+	{ name: "view" },
+	{ name: "model0" },
+	{ name: "model1" },
+	{ name: "rest" },
+	{
+		name: "bones",
+		length: 128
+	}
+], Ml = (e) => Number.isInteger(e) ? `${e}.0` : String(e);
+function Nl(e, t) {
+	let n = (e) => t.map(([t, n]) => `${e} ${t} ${n};`).join("\n");
+	return {
+		vertex: a(`${e}-out`, n("out")),
+		fragment: a(`${e}-in`, n("in"))
+	};
+}
+var Pl = a("project", "\nvec4 projectRest(vec2 p) {\n  vec3 h = vec3(p, 1.0);\n  vec2 device = vec2(dot(u_model0.xyz, h), dot(u_model1.xyz, h));\n  return vec4(device * u_view.xy + vec2(-1.0, 1.0), 0.0, 1.0);\n}\nfloat modelScale() { return length(vec2(u_model0.x, u_model1.x)); }"), Fl = Nl("mesh", [
+	["vec2", "v_rest"],
+	["vec2", "v_body"],
+	["float", "v_lift"]
+]), Il = a("skinned-vertex", `
+layout(location = ${kl.position}) in vec2 a_position;
+layout(location = ${kl.boneIndex}) in vec4 a_boneIndex;
+layout(location = ${kl.boneWeight}) in vec4 a_boneWeight;
+layout(location = ${kl.body}) in vec2 a_body;
+
+vec2 boneTransform(float bone, vec3 p) {
+  int row = int(bone) * 2;
+  return vec2(dot(u_bones[row].xyz, p), dot(u_bones[row + 1].xyz, p));
+}
+
+void main() {
+  vec3 p = vec3(a_position, 1.0);
+  vec2 posed = a_boneWeight.x * boneTransform(a_boneIndex.x, p)
+    + a_boneWeight.y * boneTransform(a_boneIndex.y, p)
+    + a_boneWeight.z * boneTransform(a_boneIndex.z, p)
+    + a_boneWeight.w * boneTransform(a_boneIndex.w, p);
+  gl_Position = projectRest(posed);
+  v_rest = a_position;
+  v_body = a_body;
+  // How far slot 3 (an arm bone, on the arms part) carries the vertex away from where its body bone would: 0 at rest.
+  v_lift = length(boneTransform(a_boneIndex.w, p) - boneTransform(a_boneIndex.x, p));
+}`, [Pl, Fl.vertex]), Ll = Nl("quad", [["vec2", "v_uv"]]), Rl = a("quad-vertex", "\nlayout(location = 0) in vec2 a_corner;\n\nvoid main() {\n  v_uv = a_corner;\n  gl_Position = projectRest(a_corner - 0.5);\n}", [Pl, Ll.vertex]), zl = a("fragment-output", "layout(location = 0) out vec4 o_color;"), Bl = a("rest-uv", "vec2 restUv() { return v_rest * u_rest.xy; }", [Fl.fragment]), Vl = a("luminance", `float luminance(vec3 c) { return dot(c, vec3(${t.map(Ml).join(", ")})); }`), Hl = a("premultiplied", "\nvec3 unpremultiply(vec4 c) { return c.a > 0.0 ? c.rgb / c.a : vec3(0.0); }\nvec4 premultiply(vec4 c) { return vec4(c.rgb * c.a, c.a); }"), Ul = a("silhouette", `
+uniform sampler2D u_sdf;
+float silhouetteDistance() {
+  return mix(${Ml(le.min)}, ${Ml(le.max)}, texture(u_sdf, restUv()).a);
+}`, [Bl]), Wl = a("noise", "\nfloat hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nvec2 hash2(vec2 p) {\n  return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);\n}\nfloat valueNoise(vec2 p) {\n  vec2 i = floor(p);\n  vec2 f = fract(p);\n  vec2 u = f * f * (3.0 - 2.0 * f);\n  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\nfloat fbm(vec2 p) {\n  float value = 0.0;\n  float amplitude = 0.5;\n  for (int octave = 0; octave < 5; octave++) {\n    value += amplitude * valueNoise(p);\n    p *= 2.03;\n    amplitude *= 0.5;\n  }\n  return value;\n}\n// Nearest jittered cell centre: (distance, cell hash, angle to the centre).\nvec3 cells(vec2 q) {\n  vec2 base = floor(q);\n  float best = 9.0;\n  vec2 bestCell = vec2(0.0);\n  vec2 bestDelta = vec2(0.0);\n  for (int y = -1; y <= 1; y++) {\n    for (int x = -1; x <= 1; x++) {\n      vec2 cell = base + vec2(float(x), float(y));\n      vec2 delta = q - (cell + 0.25 + 0.5 * hash2(cell));\n      float d = length(delta);\n      if (d < best) { best = d; bestCell = cell; bestDelta = delta; }\n    }\n  }\n  return vec3(best, hash(bestCell), atan(bestDelta.y, bestDelta.x));\n}"), Gl = a("arm-mask", "\nuniform sampler2D u_arms;\nfloat armMask(vec2 uv) { return texture(u_arms, uv).a; }"), Kl = a("arm-rim", "\nconst vec2 RIM_LIFT = vec2(3.0, 12.0); // rest-space px of lift: none below, all above\nvec4 partShade(vec4 color, vec2 uv) {\n  vec4 arms = texture(u_arms, uv);\n  vec2 lifted = arms.a > 0.0 ? min(arms.rg / arms.a, 1.0) : vec2(0.0, 1.0);\n  float lift = smoothstep(RIM_LIFT.x, RIM_LIFT.y, v_lift);\n  color.rgb *= 1.0 - lifted.x * lift;\n  return color * mix(1.0, lifted.y, lift);\n}", [Gl, Fl.fragment]), ql = {
+	whole: a("part-whole", "\nfloat armCut(vec2 uv) { return 0.0; }\nfloat partOpacity(vec2 uv) { return 1.0; }\nvec4 partShade(vec4 color, vec2 uv) { return color; }"),
+	body: a("part-body", "\nfloat armCut(vec2 uv) { return armMask(uv); }\nfloat partOpacity(vec2 uv) { return 1.0; }\nvec4 partShade(vec4 color, vec2 uv) { return color; }", [Gl]),
+	arms: a("part-arms", "\nfloat armCut(vec2 uv) { return 0.0; }\nfloat partOpacity(vec2 uv) { return armMask(uv); }", [Gl, Kl])
+};
+function Jl(e) {
+	return {
+		whole: e("whole"),
+		body: e("body"),
+		arms: e("arms")
+	};
+}
+function Yl(e, t, n) {
+	let r = t.map((e) => `  color = ${e.apply}(color);`).join("\n");
+	return a(`surface-main:${n}:${e.name}:${t.map((e) => e.apply).join("+")}`, `
+void main() {
+  vec4 color = surface();
+${r}
+  color = partShade(color, restUv()) * partOpacity(restUv());
+  if (color.a < 0.003) discard;
+  o_color = color;
+}`, [
+		zl,
+		Bl,
+		ql[n],
+		e,
+		...t.map((e) => e.chunk)
+	]);
+}
+var Xl = /* @__PURE__ */ new Map();
+function Zl(e, t, n) {
+	let r = `body:${n}:${e.name}:${t.map((e) => e.apply).join("+")}`, i = Xl.get(r);
+	return i === void 0 && (i = {
+		key: r,
+		vertex: [Il],
+		fragment: [Yl(e, t, n)]
+	}, Xl.set(r, i)), i;
+}
+// ../webgl/src/effects/glow.ts
+var Ql = {
+	uniforms: [{ name: "glow" }, { name: "glowParams" }],
+	silhouette: !0,
+	feature: {
+		apply: "applyGlow",
+		chunk: a("effect-glow", "\nvec4 applyGlow(vec4 color) {\n  float d = silhouetteDistance();\n  float strength = u_glow.a * (1.0 - u_glowParams.x * (0.5 + 0.5 * sin(u_view.w * 2.4)));\n  float halo = exp(min(d, 0.0) / 7.0) * 0.85 * strength;\n  vec3 rim = u_glow.rgb * smoothstep(10.0, 0.0, d) * 0.2 * color.a * strength;\n  return vec4(color.rgb + rim, color.a) + vec4(u_glow.rgb, 1.0) * halo * (1.0 - color.a);\n}", [Ul])
+	},
+	write(t, { block: n }) {
+		n.setColor("glow", e(t.color), t.intensity), n.set("glowParams", t.pulse);
+	}
+}, $l = {
+	uniforms: [{ name: "outline" }],
+	silhouette: !0,
+	feature: {
+		apply: "applyOutline",
+		chunk: a("effect-outline", "\nvec4 applyOutline(vec4 color) {\n  float d = silhouetteDistance();\n  float width = u_outline.a;\n  float band = smoothstep(-width - 1.0, -width + 1.0, d) * (1.0 - smoothstep(2.0, 4.0, d));\n  return color + vec4(u_outline.rgb, 1.0) * band * (1.0 - color.a);\n}", [Ul])
+	},
+	write(t, { block: n }) {
+		n.setColor("outline", e(t.color), t.width);
+	}
+}, eu = Math.PI * 2;
+function tu(e, t, n) {
+	return e + (t - e) * n;
+}
+function nu(e, t, n) {
+	return Math.min(n, Math.max(t, e));
+}
+function ru(e, t) {
+	return (e % t + t) % t;
+}
+// ../core/src/rig/pose.ts
+var iu = h.length, au = Object.fromEntries(h.map((e, t) => [e, t])), ou = Float32Array.from(h, (e) => ee[e]);
+function su(e) {
+	return cu(new Float32Array(e * iu));
+}
+function cu(e) {
+	for (let t = 0; t < e.length; t += iu) e.set(ou, t);
+	return e;
+}
+function lu(e, t, n, r) {
+	for (let i = 0; i < e.length; i++) e[i] = tu(t[i] ?? 0, n[i] ?? 0, r);
+	return e;
+}
+function uu(e, t) {
+	for (let n = iu; n < e.length; n++) e[n] = tu(e[n] ?? 0, ou[n % iu] ?? 0, t);
+	return e;
+}
+function du(e, t, n) {
+	for (let r = 0; r < e.length; r++) e[r] = (e[r] ?? 0) + ((t[r] ?? 0) - (ou[r % iu] ?? 0)) * n;
+	return e;
+}
+// ../core/src/animation/easing.ts
+var fu = 1.70158, pu = (e) => 1 - Math.cos(e * Math.PI / 2), mu = (e) => e * e, hu = (e) => e * e * e, gu = (e) => e * e * (2.70158 * e - fu), _u = (e) => (t) => 1 - e(1 - t), vu = (e) => (t) => t < .5 ? e(2 * t) / 2 : 1 - e(2 - 2 * t) / 2, yu = {
+	linear: (e) => e,
+	step: () => 0,
+	sineIn: pu,
+	sineOut: _u(pu),
+	sineInOut: vu(pu),
+	quadIn: mu,
+	quadOut: _u(mu),
+	quadInOut: vu(mu),
+	cubicIn: hu,
+	cubicOut: _u(hu),
+	cubicInOut: vu(hu),
+	backIn: gu,
+	backOut: _u(gu)
+};
+// ../core/src/math/random.ts
+function bu(e) {
+	let t = e >>> 0;
+	return () => {
+		t = t + 0x6d2b79f5 >>> 0;
+		let e = Math.imul(t ^ t >>> 15, 1 | t);
+		return e = e + Math.imul(e ^ e >>> 7, 61 | e) ^ e, ((e ^ e >>> 14) >>> 0) / 4294967296;
+	};
+}
+function xu(e, t) {
+	let n = Math.imul(e | 0, 668265261) ^ Math.imul(t | 0, 374761393);
+	return n = Math.imul(n ^ n >>> 15, 0x85ebca6b), n = Math.imul(n ^ n >>> 13, 0xc2b2ae35), n ^= n >>> 16, (n >>> 0) / 2147483647.5 - 1;
+}
+// ../core/src/animation/procedural.ts
+function Su(e, t) {
+	let n = Math.floor(e), r = e - n, i = r * r * r * (r * (r * 6 - 15) + 10), a = xu(n, t);
+	return a + (xu(n + 1, t) - a) * i;
+}
+var Cu = 7919;
+function wu(e, t, n, r) {
+	let i = r / e.period + e.phase / eu;
+	if (e.type === "sine") return e.amplitude * Math.sin(eu * i);
+	let a = (t + 1) / n, o = e.amplitude * a ** e.falloff;
+	return e.type === "wave" ? o * Math.sin(eu * i - e.lag * a) : o * Su(i, e.seed * Cu + t);
+}
+// ../core/src/animation/timeline.ts
+function Tu(e, t, n, r, i, a) {
+	if (e.length === 0 || n <= t) return;
+	if (!i) {
+		for (let r of e) r.t > t && r.t <= n && a(r);
+		return;
+	}
+	let o = Math.max(0, Math.floor(t / r)), s = Math.floor(n / r);
+	for (let i = o; i <= s; i++) for (let o of e) {
+		let e = i * r + ru(o.t, r);
+		e > t && e <= n && a(o);
+	}
+}
+function Eu(e, t, n) {
+	return n ? ru(e, t) : Math.min(Math.max(e, 0), t);
+}
+// ../core/src/animation/bound-clip.ts
+var Du = "linear";
+function Ou(e, t) {
+	let n = 0, r = e.length - 1;
+	if (t < (e[0] ?? 0)) return -1;
+	for (; n < r;) {
+		let i = n + r + 1 >> 1;
+		(e[i] ?? 0) <= t ? n = i : r = i - 1;
+	}
+	return n;
+}
+function ku(e, t) {
+	let { times: n, values: r } = e, i = Ou(n, t);
+	if (i < 0) return r[0] ?? 0;
+	let a = r[i] ?? 0;
+	if (i >= n.length - 1) return a;
+	let o = n[i] ?? 0, s = (t - o) / ((n[i + 1] ?? o) - o), c = e.easings[i]?.(s) ?? s;
+	return a + ((r[i + 1] ?? a) - a) * c;
+}
+var Au = class {
+	clip;
+	#e;
+	#t;
+	constructor(e, t) {
+		this.clip = e;
+		let n = (e, n) => t.resolveAll(e).map((e) => e * iu + au[n]);
+		this.#e = e.tracks.map((e) => ({
+			offsets: n([e.target], e.channel),
+			times: Float64Array.from(e.keys, (e) => e[0]),
+			values: Float64Array.from(e.keys, (e) => e[1]),
+			easings: e.keys.map((e) => yu[e[2] ?? Du])
+		})), this.#t = e.layers.map((e) => ({
+			layer: e,
+			offsets: n(e.targets, e.channel)
+		}));
+	}
+	get name() {
+		return this.clip.name;
+	}
+	get duration() {
+		return this.clip.duration;
+	}
+	get loop() {
+		return this.clip.loop;
+	}
+	evaluate(e, t) {
+		cu(t);
+		let n = Eu(e, this.clip.duration, this.clip.loop);
+		for (let e of this.#e) {
+			let r = ku(e, n);
+			for (let n of e.offsets) t[n] = r;
+		}
+		for (let { layer: n, offsets: r } of this.#t) r.forEach((i, a) => {
+			t[i] = (t[i] ?? 0) + wu(n, a, r.length, e);
+		});
+		return t;
+	}
+}, ju = -1e-9;
+function Mu(e) {
+	return e > 0 ? 1 / e : 1e400;
+}
+function Nu(e, t, n, r) {
+	return {
+		clip: e,
+		time: ju,
+		weight: t,
+		target: n,
+		rate: Mu(r)
+	};
+}
+function Pu(e, t) {
+	let n = e.rate === 1e400 ? 1e400 : e.rate * t;
+	e.weight = e.weight < e.target ? Math.min(e.target, e.weight + n) : Math.max(e.target, e.weight - n);
+}
+var Fu = class {
+	#e = [];
+	#t = /* @__PURE__ */ new Map();
+	#n;
+	constructor(e) {
+		this.#n = su(e);
+	}
+	get current() {
+		return this.#e.at(-1)?.clip;
+	}
+	get currentTime() {
+		return Math.max(0, this.#e.at(-1)?.time ?? 0);
+	}
+	get currentFinished() {
+		let e = this.#e.at(-1);
+		return e !== void 0 && !e.clip.loop && e.time >= e.clip.duration;
+	}
+	play(e, t) {
+		let n = this.#e.length === 0;
+		this.#e.push(Nu(e, +!!n, 1, n ? 0 : t));
+	}
+	setAdditive(e, t, n, r) {
+		let i = this.#t.get(e);
+		t === null ? i && Object.assign(i, {
+			target: 0,
+			rate: Mu(r)
+		}) : i?.clip === t ? Object.assign(i, {
+			target: n,
+			rate: Mu(r)
+		}) : this.#t.set(e, Nu(t, 0, n, r));
+	}
+	update(e, t) {
+		for (let t of this.#e) Pu(t, e);
+		let n = this.#e.at(-1);
+		n !== void 0 && n.weight >= 1 && this.#e.splice(0, this.#e.length - 1);
+		for (let r of this.#e) {
+			let i = r.time;
+			if (r.time += e, r !== n) continue;
+			let { clip: a } = r;
+			Tu(a.clip.events, i, r.time, a.duration, a.loop, (e) => {
+				t.onEvent(e, a);
+			});
+		}
+		for (let [t, n] of this.#t) {
+			Pu(n, e), n.time += e;
+			let { clip: r } = n;
+			(!r.loop && n.time >= r.duration || n.weight <= 0 && n.target <= 0) && this.#t.delete(t);
+		}
+	}
+	evaluate(e) {
+		cu(e), this.#e.forEach((t, n) => {
+			let r = t.clip.evaluate(Math.max(0, t.time), this.#n);
+			n === 0 ? e.set(r) : lu(e, e, r, t.weight);
+		});
+		for (let t of this.#t.values()) t.weight > 0 && du(e, t.clip.evaluate(Math.max(0, t.time), this.#n), t.weight);
+		return e;
+	}
+}, Iu = class {
+	#e;
+	#t;
+	#n = null;
+	#r;
+	#i = 0;
+	constructor(e, t) {
+		this.#e = e, this.#t = t;
+	}
+	get state() {
+		return this.#n;
+	}
+	get clip() {
+		return this.#r?.clip;
+	}
+	get variations() {
+		return this.#r?.variations;
+	}
+	hasState(e) {
+		return Object.hasOwn(this.#e.states, e);
+	}
+	start() {
+		return this.enter(this.#e.initial, 0);
+	}
+	enter(e, t = ce) {
+		let n = this.#e.states[e];
+		if (n === void 0) throw Error(`Unknown state "${e}"`);
+		return this.#a(e, n, t);
+	}
+	playClip(e, t = ce) {
+		let n = this.#t.get(e);
+		if (n === void 0) throw Error(`Unknown clip "${e}"`);
+		let r = n.loop ? { clip: e } : {
+			clip: e,
+			exit: {
+				to: this.#e.initial,
+				fade: ce
+			}
+		};
+		return this.#a(null, r, t);
+	}
+	trigger(e) {
+		let t = this.#n ?? "*", n = this.#e.transitions.find((n) => n.trigger === e && (n.from.includes(t) || n.from.includes("*")));
+		return n && this.enter(n.to, n.fade);
+	}
+	leave() {
+		let e = this.#r?.exit;
+		return e && this.enter(e.to, e.fade);
+	}
+	update(e, t) {
+		this.#i += e;
+		let n = this.#r?.exit;
+		if (n !== void 0) return (n.after === void 0 ? t : this.#i >= n.after) ? this.enter(n.to, n.fade) : void 0;
+	}
+	#a(e, t, n) {
+		let r = this.#n;
+		return this.#n = e, this.#r = t, this.#i = 0, {
+			from: r,
+			to: e,
+			clip: t.clip,
+			fade: n
+		};
+	}
+};
+// ../core/src/math/affine.ts
+function $() {
+	return Float64Array.of(1, 0, 0, 1, 0, 0);
+}
+function Lu(e, t, n) {
+	let [r = 1, i = 0, a = 0, o = 1, s = 0, c = 0] = t, [l = 1, u = 0, d = 0, f = 1, p = 0, m = 0] = n;
+	return e[0] = r * l + a * u, e[1] = i * l + o * u, e[2] = r * d + a * f, e[3] = i * d + o * f, e[4] = r * p + a * m + s, e[5] = i * p + o * m + c, e;
+}
+function Ru(e, t) {
+	let n = Math.cos(t.axis), r = Math.sin(t.axis), i = n * n * t.scaleX + r * r * t.scaleY, a = n * r * (t.scaleX - t.scaleY), o = r * r * t.scaleX + n * n * t.scaleY, s = Math.cos(t.rotation), c = Math.sin(t.rotation), l = s * i - c * a, u = c * i + s * a, d = s * a - c * o, f = c * a + s * o;
+	return e[0] = l, e[1] = u, e[2] = d, e[3] = f, e[4] = t.pivotX + t.x - (l * t.pivotX + d * t.pivotY), e[5] = t.pivotY + t.y - (u * t.pivotX + f * t.pivotY), e;
+}
+function zu(e, t) {
+	let [n = 1, r = 0, i = 0, a = 1, o = 0, s = 0] = e;
+	return {
+		x: n * t.x + i * t.y + o,
+		y: r * t.x + a * t.y + s
+	};
+}
+function Bu(e, t) {
+	let [n = 1, r = 0, i = 0, a = 1, o = 0, s = 0] = t, c = n * a - r * i;
+	return Math.abs(c) < 1e-12 ? !1 : (e[0] = a / c, e[1] = -r / c, e[2] = -i / c, e[3] = n / c, e[4] = (i * s - a * o) / c, e[5] = (r * o - n * s) / c, !0);
+}
+var Vu = class {
+	skeleton;
+	world;
+	data;
+	#e = $();
+	constructor(e) {
+		this.skeleton = e, this.world = Array.from({ length: e.boneCount }, $), this.data = new Float32Array(e.boneCount * 8);
+	}
+	update(e) {
+		let { skeleton: t, data: n } = this;
+		for (let r = 0; r < t.boneCount; r++) {
+			let i = r * iu;
+			Ru(this.#e, {
+				pivotX: t.restX[r] ?? 0,
+				pivotY: t.restY[r] ?? 0,
+				x: e[i + au.x] ?? 0,
+				y: e[i + au.y] ?? 0,
+				rotation: e[i + au.rotation] ?? 0,
+				scaleX: e[i + au.scaleX] ?? 1,
+				scaleY: e[i + au.scaleY] ?? 1,
+				axis: t.restRotation[r] ?? 0
+			});
+			let a = this.world[r];
+			if (a === void 0) continue;
+			let o = this.world[t.parents[r] ?? -1];
+			o === void 0 ? a.set(this.#e) : Lu(a, o, this.#e);
+			let s = r * 8;
+			n[s] = a[0] ?? 1, n[s + 1] = a[2] ?? 0, n[s + 2] = a[4] ?? 0, n[s + 4] = a[1] ?? 0, n[s + 5] = a[3] ?? 1, n[s + 6] = a[5] ?? 0;
+		}
+	}
+}, Hu = new RegExp(f), Uu = {
+	spine: (e) => e.filter((e) => Hu.test(e)).sort(),
+	ears: (e) => [d.earLeft, d.earRight].filter((t) => e.includes(t)),
+	arms: (e) => [d.armLeft, d.armRight].filter((t) => e.includes(t))
+};
+function Wu(e) {
+	return p.includes(e);
+}
+var Gu = class {
+	names;
+	parents;
+	restX;
+	restY;
+	restRotation;
+	#e;
+	constructor(e) {
+		this.names = e.bones.map((e) => e.name), this.#e = new Map(this.names.map((e, t) => [e, t])), this.parents = Int16Array.from(e.bones, (e) => e.parent === null ? -1 : this.#e.get(e.parent) ?? -1), this.restX = Float64Array.from(e.bones, (e) => e.rest.x), this.restY = Float64Array.from(e.bones, (e) => e.rest.y), this.restRotation = Float64Array.from(e.bones, (e) => e.rest.rotation);
+	}
+	get boneCount() {
+		return this.names.length;
+	}
+	indexOf(e) {
+		return this.#e.get(e);
+	}
+	resolve(e) {
+		let t = e.startsWith("@") ? e.slice(1) : void 0;
+		return (t === void 0 ? [e] : Wu(t) ? Uu[t](this.names) : []).flatMap((e) => {
+			let t = this.#e.get(e);
+			return t === void 0 ? [] : [t];
+		});
+	}
+	resolveAll(e) {
+		return [...new Set(e.flatMap((e) => this.resolve(e)))];
+	}
+}, Ku = class {
+	#e = /* @__PURE__ */ new Map();
+	on(e, t) {
+		let n = this.#e.get(e);
+		return n === void 0 && (n = /* @__PURE__ */ new Set(), this.#e.set(e, n)), n.add(t), () => {
+			this.off(e, t);
+		};
+	}
+	off(e, t) {
+		this.#e.get(e)?.delete(t);
+	}
+	emit(e, t) {
+		for (let n of this.#e.get(e) ?? []) n(t);
+	}
+	clear() {
+		this.#e.clear();
+	}
+}, qu = class {
+	id;
+	rig;
+	mesh;
+	skeleton;
+	clips;
+	mirror;
+	constructor(e, t, n, r) {
+		this.id = e, this.rig = t.rig, this.mesh = t.mesh, this.skeleton = new Gu(t.rig), this.clips = new Map([...n].map(([e, t]) => [e, new Au(t, this.skeleton)])), this.mirror = Float64Array.of(-1, 0, 0, 1, r, 0);
+	}
+	clip(e) {
+		let t = this.clips.get(e);
+		if (t === void 0) throw Error(`Unknown clip "${e}"`);
+		return t;
+	}
+}, Ju = class {
+	#e;
+	#t;
+	#n;
+	#r = 1e400;
+	#i;
+	constructor(e, t) {
+		this.#e = e, this.#t = t;
+	}
+	reset(e) {
+		this.#n = e, this.#i = void 0, this.#r = e === void 0 ? 1e400 : this.#a(e);
+	}
+	update(e) {
+		let t = this.#n;
+		if (t === void 0 || (this.#r -= e, this.#r > 0)) return;
+		let { clips: n } = t, r = n.length > 1 ? n.filter((e) => e !== this.#i) : n, i = r[Math.min(r.length - 1, Math.floor(this.#t() * r.length))] ?? n[0];
+		if (i !== void 0) return this.#i = i, this.#r = (this.#e.get(i)?.duration ?? 0) + this.#a(t), i;
+	}
+	#a({ gap: [e, t] }) {
+		return e + (t - e) * this.#t();
+	}
+}, Yu = .25;
+function Xu(e) {
+	return Math.floor((e - Yu) * 25 + 1e-6) - 1;
+}
+function Zu(e, t, n, r) {
+	let i = Math.max(0, Xu(t));
+	return (n ? [...e.frames].reverse() : e.frames).slice(i, i + r);
+}
+function Qu(e) {
+	return Yu + (e.frames.length + 1) / 25;
+}
+function $u(e, t, n) {
+	let { frames: r } = e, i = Math.min(r.length - 1, Xu(t));
+	return i < 0 ? null : r[n ? r.length - 1 - i : i] ?? null;
+}
+var ed = 3, td = 10, nd = 4;
+function rd(e, t) {
+	if (t <= 0) return [];
+	if (t < ed) return e.slice(1, t).reverse();
+	if (e.length - 1 - t < ed) return e.slice(t + 1);
+	let n = Math.max(nd, Math.ceil(t / td)), r = [];
+	for (let i = t - n; i > 0; i -= n) r.push(e[i] ?? "");
+	return r;
+}
+// ../core/src/scene/instance.ts
+var id = "variation", ad = class {
+	id;
+	ready;
+	x;
+	y;
+	scale;
+	facing;
+	#e;
+	#t = $();
+	#n = [];
+	#r;
+	#i;
+	#a = 0;
+	#o = 0;
+	#s;
+	#c = 0;
+	#l = !1;
+	constructor(e, t, n) {
+		this.id = e, this.x = t.x ?? 0, this.y = t.y ?? 0, this.scale = t.scale ?? 1, this.facing = t.facing ?? "right", this.#e = n, this.ready = this.#u(t);
+	}
+	get isReady() {
+		return this.#r !== void 0 && !this.#l;
+	}
+	get state() {
+		return this.#r?.machine.state ?? null;
+	}
+	play(e, t = {}) {
+		this.#S((n) => {
+			let { machine: r } = n, i = this.#m(n, e);
+			i !== void 0 && !r.hasState(e) ? this.#b(() => {
+				this.#v(n, i);
+			}) : !r.hasState(e) && r.variations?.clips.includes(e) === !0 ? n.mixer.setAdditive(id, n.form.clip(e), 1, 0) : this.#w(n, r.hasState(e) ? r.enter(e, t.fade) : r.playClip(e, t.fade));
+		});
+	}
+	trigger(e) {
+		this.#S((t) => {
+			if (e === "turn") {
+				this.#p(t);
+				return;
+			}
+			let n = t.machine.trigger(e);
+			n && this.#w(t, n);
+		});
+	}
+	setSkin(e) {
+		return this.ready.then(async () => {
+			let t = this.#E(), { skin: n, layers: r } = await this.#d(t.form, e);
+			Object.assign(t, {
+				skin: n,
+				layers: r
+			});
+		});
+	}
+	get form() {
+		return this.#E().form;
+	}
+	get skin() {
+		return this.#E().skin;
+	}
+	get layers() {
+		return this.#E().layers;
+	}
+	get transform() {
+		return this.#t;
+	}
+	get palette() {
+		return this.#E().palette.data;
+	}
+	get spriteFrame() {
+		return this.#g()?.id ?? null;
+	}
+	get spriteAhead() {
+		let e = this.#i, t = this.#h();
+		return [...e === void 0 ? [] : Zu(e.sequence, e.elapsed, e.back, 15), ...t === void 0 ? [] : [t]];
+	}
+	get time() {
+		return this.#c;
+	}
+	update(e) {
+		let t = this.#r;
+		if (t === void 0 || this.#l) return;
+		if (this.#c += e, this.#i === void 0) {
+			let n = t.machine.update(e, t.mixer.currentFinished);
+			n && this.#w(t, n);
+			let r = t.variations.update(e);
+			r !== void 0 && this.#_(t, r);
+		} else {
+			let n = this.#i;
+			n.state && n.sequence.loopFrom !== void 0 && (this.#o += e, this.#s ??= t.variations.update(e)), this.#x(t, n, e);
+		}
+		t.mixer.update(e, t.listener), this.#a = nu(this.#a + (this.#i === void 0 ? -e : e) / Yu, 0, 1);
+		let n = t.mixer.evaluate(t.pose);
+		this.#a > 0 && uu(n, this.#a * this.#a * (3 - 2 * this.#a)), t.palette.update(n);
+		let r = t.form.skeleton;
+		Ru(this.#t, {
+			pivotX: r.restX[0] ?? 0,
+			pivotY: r.restY[0] ?? 0,
+			x: this.x - (r.restX[0] ?? 0),
+			y: this.y - (r.restY[0] ?? 0),
+			rotation: 0,
+			scaleX: this.scale,
+			scaleY: this.scale,
+			axis: 0
+		});
+		let i = this.#g();
+		this.facing === "left" && i?.asIs !== !0 && Lu(this.#t, this.#t, t.form.mirror);
+		let a = t.palette.world[0];
+		i !== null && a !== void 0 && Lu(this.#t, this.#t, a);
+	}
+	markRemoved() {
+		this.#l = !0, this.#n.length = 0;
+	}
+	async #u(e) {
+		try {
+			let [t, n] = await Promise.all([this.#e.form(e.form), this.#e.animations()]), { skin: r, layers: i } = await this.#d(t, e.skin), a = new Iu(n.stateMachine, n.clips), o = {
+				form: t,
+				mixer: new Fu(t.skeleton.boneCount),
+				machine: a,
+				pose: su(t.skeleton.boneCount),
+				palette: new Vu(t.skeleton),
+				listener: { onEvent: (e, t) => {
+					this.#e.renderer.onEvent?.(this, e.name), this.#e.emit("event", {
+						instance: this,
+						name: e.name,
+						clip: t.name,
+						state: a.state
+					});
+				} },
+				variations: new Ju(n.clips, this.#e.random),
+				skin: r,
+				layers: i
+			};
+			this.#w(o, o.machine.start());
+			for (let e of this.#n.splice(0)) this.#f(e, o);
+			this.#r = o, this.update(0), this.#e.emit("ready", { instance: this });
+		} catch (e) {
+			throw this.#e.emit("error", {
+				instance: this,
+				error: e
+			}), e;
+		}
+	}
+	async #d(e, t) {
+		let n = typeof t == "string" ? await this.#e.skin(t) : bl("skin", t, "skin"), r = n.forms[e.id];
+		if (r === void 0) throw Error(`Skin "${n.id}" has no layers for form "${e.id}"`);
+		return await this.#e.renderer.prepare(e, n), {
+			skin: n,
+			layers: r
+		};
+	}
+	#f(e, t) {
+		try {
+			e(t);
+		} catch (e) {
+			this.#e.emit("error", {
+				instance: this,
+				error: e
+			});
+		}
+	}
+	#p(e) {
+		let t = e.layers.kind === "board" ? e.layers.turn : void 0;
+		t !== void 0 && this.#b(() => {
+			this.#v(e, {
+				sequence: t,
+				left: !1
+			}, !0);
+		});
+	}
+	#m(e, t) {
+		if (e.layers.kind !== "board") return;
+		let n = this.facing === "left" ? e.layers.spritesLeft?.[t] : void 0;
+		if (n !== void 0) return {
+			sequence: n,
+			left: !0
+		};
+		let r = e.layers.sprites?.[t];
+		return r && {
+			sequence: r,
+			left: !1
+		};
+	}
+	#h() {
+		let e = this.#r?.layers;
+		return this.facing === "left" && e?.kind === "board" ? e.restLeft : void 0;
+	}
+	#g() {
+		let e = this.#i, t = e && $u(e.sequence, e.elapsed, e.back);
+		if (e && t) return {
+			id: t,
+			asIs: e.turns || e.left
+		};
+		let n = this.#h();
+		return n === void 0 ? null : {
+			id: n,
+			asIs: !0
+		};
+	}
+	#_(e, t) {
+		let n = this.#m(e, t);
+		n === void 0 ? e.mixer.setAdditive(id, e.form.clip(t), 1, 0) : this.#v(e, n);
+	}
+	#v(e, { sequence: t, left: n }, r = !1, i = !1) {
+		let a = this.#a >= 1 ? Yu : 0;
+		this.#i = {
+			sequence: t,
+			turns: r,
+			back: r && this.facing === "left",
+			state: i,
+			left: n,
+			elapsed: a
+		}, e.mixer.setAdditive(id, null, 0, Yu);
+	}
+	#y(e) {
+		let t = e.machine.clip, n = t === void 0 ? void 0 : this.#m(e, t);
+		n?.sequence.loopFrom !== void 0 && (this.#v(e, n, !1, !0), n.sequence.loopFrom === 0 && this.#i && (this.#i.elapsed += .04));
+	}
+	#b(e) {
+		let t = this.#i;
+		if (t?.then !== void 0) {
+			t.then = e;
+			return;
+		}
+		let n = t?.state === !0 && t.sequence.loopFrom === 0 ? rd(t.sequence.frames, Math.min(t.sequence.frames.length - 1, Xu(t.elapsed))) : [];
+		if (t === void 0 || n.length === 0) {
+			e();
+			return;
+		}
+		let r = Yu + .04;
+		this.#i = {
+			sequence: { frames: n },
+			turns: !1,
+			back: !1,
+			state: !1,
+			left: t.left,
+			elapsed: r,
+			then: e
+		};
+	}
+	#x(e, t, n) {
+		if (t.elapsed += n, t.elapsed + 1e-6 < Qu(t.sequence)) return;
+		let { loopFrom: r } = t.sequence;
+		if (r !== void 0) {
+			if (t.elapsed -= (t.sequence.frames.length - r) / 25, !t.state) return;
+			let n = e.machine.update(this.#o, e.mixer.currentFinished);
+			if (this.#o = 0, n) {
+				this.#w(e, n);
+				return;
+			}
+			let i = this.#s;
+			this.#s = void 0, i !== void 0 && this.#_(e, i);
+		} else if (this.#i = void 0, t.then !== void 0) t.then();
+		else if (t.state) {
+			let t = e.machine.leave();
+			t && this.#w(e, t);
+		} else t.turns && (this.facing = t.back ? "right" : "left", e.variations.reset(e.machine.variations)), this.#y(e);
+	}
+	#S(e) {
+		this.#l || this.#i?.turns === !0 || (this.#r ? e(this.#r) : this.#n.push(e));
+	}
+	#C(e, t) {
+		e.mixer.setAdditive(id, null, 0, t), e.variations.reset(void 0);
+	}
+	#w(e, t) {
+		this.#b(() => {
+			this.#T(e, t);
+		});
+	}
+	#T(e, t) {
+		this.#i = void 0, this.#o = 0, this.#s = void 0, e.mixer.play(e.form.clip(t.clip), t.fade), this.#C(e, t.fade), e.variations.reset(e.machine.variations);
+		let n = this.#m(e, t.clip);
+		n !== void 0 && this.#v(e, n, !1, !0), (t.from !== t.to || t.to === null) && this.#e.emit("state", {
+			instance: this,
+			from: t.from,
+			to: t.to,
+			clip: t.clip
+		});
+	}
+	#E() {
+		if (this.#r === void 0) throw Error(`Mascot ${this.id} is not ready`);
+		return this.#r;
+	}
+}, od = .1, sd = class {
+	renderer;
+	#e;
+	#t = new Ku();
+	#n = [];
+	#r;
+	#i = $();
+	#a = 1;
+	#o = 0;
+	#s = !1;
+	constructor(e, t, n) {
+		this.renderer = e, this.#e = t, this.#r = n;
+	}
+	get instances() {
+		return this.#n;
+	}
+	add(e) {
+		if (this.#s) throw Error("The view is destroyed");
+		let t = this.#a++, n = new ad(t, e, {
+			...this.#e,
+			renderer: this.renderer,
+			random: bu(this.#r + t),
+			emit: (e, t) => {
+				this.#t.emit(e, t);
+			}
+		});
+		return n.ready.catch(() => void 0), this.#n.push(n), n;
+	}
+	remove(e) {
+		let t = this.#n.indexOf(e);
+		t < 0 || (this.#n.splice(t, 1), e.markRemoved());
+	}
+	on(e, t) {
+		return this.#t.on(e, t);
+	}
+	off(e, t) {
+		this.#t.off(e, t);
+	}
+	instanceAt(e) {
+		for (let t = this.#n.length - 1; t >= 0; t--) {
+			let n = this.#n[t];
+			if (n?.isReady !== !0 || !Bu(this.#i, n.transform)) continue;
+			let r = zu(this.#i, e), { bounds: i } = n.form.rig;
+			if (r.x >= i.x && r.x <= i.x + i.width && r.y >= i.y && r.y <= i.y + i.height) return n;
+		}
+	}
+	timeScale = 1;
+	update(e) {
+		this.step(Math.min(Math.max(e, 0), od) * this.timeScale);
+	}
+	step(e) {
+		this.#o += e;
+		for (let t of this.#n) t.update(e);
+	}
+	render() {
+		this.#s || this.renderer.render({
+			time: this.#o,
+			instances: this.#n.filter((e) => e.isReady)
+		});
+	}
+	tick(e) {
+		this.update(e), this.render();
+	}
+	destroy() {
+		if (!this.#s) {
+			this.#s = !0;
+			for (let e of this.#n.splice(0)) e.markRemoved();
+			this.#t.clear(), this.renderer.destroy();
+		}
+	}
+}, cd = class e {
+	bundle;
+	#e;
+	#t = /* @__PURE__ */ new Map();
+	constructor(e, t) {
+		this.bundle = e, this.#e = t;
+	}
+	static async load(t, n) {
+		return new e(await Dl.open(t, n.fetcher), n);
+	}
+	createView(e, t = {}) {
+		return new sd(this.#e.renderer(e, {
+			bundle: this.bundle,
+			pixelRatio: t.pixelRatio ?? 1
+		}), {
+			form: (e) => this.form(e),
+			animations: () => this.animations(),
+			skin: (e) => this.skin(e)
+		}, this.#e.seed ?? 0);
+	}
+	form(e) {
+		let t = this.#t.get(e);
+		return t === void 0 && (t = Promise.all([this.bundle.form(e), this.bundle.animations()]).then(([t, n]) => new qu(e, t, n.clips, this.bundle.manifest.canvas.width)), t.catch(() => this.#t.delete(e)), this.#t.set(e, t)), t;
+	}
+	animations() {
+		return this.bundle.animations();
+	}
+	skin(e) {
+		return this.bundle.skin(e);
+	}
+};
+// ../core/src/scene/layout.ts
+function ld(e, t, n = 0) {
+	let { bounds: r } = e, i = e.bones[0]?.rest ?? {
+		x: 0,
+		y: 0
+	}, a = Math.max(0, Math.min((t.width - 2 * n) / r.width, (t.height - 2 * n) / r.height)), o = r.x + r.width / 2, s = r.y + r.height / 2;
+	return {
+		x: t.x + t.width / 2 + (i.x - o) * a,
+		y: t.y + t.height / 2 + (i.y - s) * a,
+		scale: a
+	};
+}
+// ../webgl/src/palette.ts
+function ud(e, t, n = $()) {
+	let r = t * 8;
+	return n[0] = e[r] ?? 1, n[1] = e[r + 4] ?? 0, n[2] = e[r + 1] ?? 0, n[3] = e[r + 5] ?? 1, n[4] = e[r + 2] ?? 0, n[5] = e[r + 6] ?? 0, n;
+}
+var dd = {
+	lifetime: {
+		min: .7,
+		max: 1.4
+	},
+	speed: {
+		min: 30,
+		max: 110
+	},
+	rise: -60,
+	drag: 1.6,
+	size: {
+		min: 6,
+		max: 16
+	}
+}, fd = class {
+	data;
+	#e;
+	#t;
+	#n;
+	#r = 0;
+	constructor(e, t) {
+		this.data = new Float32Array(e * 4), this.#e = new Float32Array(e * 2), this.#t = new Float32Array(e), this.#n = t;
+	}
+	get count() {
+		return this.#r;
+	}
+	get capacity() {
+		return this.#t.length;
+	}
+	burst(e, t, n, r) {
+		let i = this.#n, a = (e) => e.min + (e.max - e.min) * i();
+		for (let o = 0; o < n && this.#r < this.capacity; o++) {
+			let n = this.#r++, o = i() * Math.PI * 2, s = Math.sqrt(i()) * r, c = n * 4;
+			this.data[c] = e + Math.cos(o) * s, this.data[c + 1] = t + Math.sin(o) * s, this.data[c + 2] = 1, this.data[c + 3] = a(dd.size);
+			let l = a(dd.speed);
+			this.#e[n * 2] = Math.cos(o) * l, this.#e[n * 2 + 1] = Math.sin(o) * l + dd.rise, this.#t[n] = a(dd.lifetime);
+		}
+	}
+	update(e) {
+		let t = Math.exp(-dd.drag * e);
+		for (let n = 0; n < this.#r;) {
+			let r = n * 4, i = (this.data[r + 2] ?? 0) - e / (this.#t[n] ?? 1);
+			if (i <= 0) {
+				this.#i(n);
+				continue;
+			}
+			let a = (this.#e[n * 2] ?? 0) * t, o = (this.#e[n * 2 + 1] ?? 0) * t;
+			this.#e[n * 2] = a, this.#e[n * 2 + 1] = o, this.data[r] = (this.data[r] ?? 0) + a * e, this.data[r + 1] = (this.data[r + 1] ?? 0) + o * e, this.data[r + 2] = i, n++;
+		}
+	}
+	#i(e) {
+		let t = --this.#r;
+		this.data.copyWithin(e * 4, t * 4, (t + 1) * 4), this.#e.copyWithin(e * 2, t * 2, t * 2 + 2), this.#t[e] = this.#t[t] ?? 1;
+	}
+}, pd = Nl("particle", [["float", "v_life"]]), md = {
+	key: "particles",
+	vertex: [a("particle-vertex", "\nlayout(location = 0) in vec4 a_particle;\n\nvoid main() {\n  gl_Position = projectRest(a_particle.xy);\n  gl_PointSize = a_particle.w * modelScale() * (0.4 + 0.6 * a_particle.z);\n  v_life = a_particle.z;\n}", [Pl, pd.vertex])],
+	fragment: [a("particle-main", "\nvoid main() {\n  float glow = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5)) * v_life;\n  if (glow < 0.003) discard;\n  o_color = vec4(u_particles.rgb * glow, glow * 0.8);\n}", [zl, pd.fragment])]
+}, hd = 512;
+function gd(e) {
+	let { form: t, palette: n } = e;
+	return zu(ud(n, t.skeleton.indexOf(d.head) ?? 0), t.rig.landmarks.headCenter);
+}
+function _d() {
+	let t = /* @__PURE__ */ new Map();
+	return {
+		uniforms: [{ name: "particles" }],
+		silhouette: !1,
+		event(e, n) {
+			let r = t.get(n.id);
+			r === void 0 && (r = new fd(hd, bu(n.id)), t.set(n.id, r));
+			let { x: i, y: a } = gd(n);
+			r.burst(i, a, e.count, n.form.rig.landmarks.headRadius);
+		},
+		front(n, r) {
+			let i = t.get(r.instance.id);
+			i !== void 0 && (i.update(r.dt), i.count !== 0 && (r.block.setColor("particles", e(n.color)), r.drawPoints(md, i.data, i.count)));
+		},
+		retain(e) {
+			for (let n of t.keys()) e.has(n) || t.delete(n);
+		}
+	};
+}
+// ../webgl/src/effects/shadow.ts
+var vd = {
+	x: .06,
+	y: .1
+}, yd = {
+	key: "shadow",
+	vertex: [Il],
+	fragment: [a("shadow-main", "\nvoid main() {\n  float alpha = smoothstep(-6.0, 4.0, silhouetteDistance()) * u_shadow.a;\n  if (alpha < 0.003) discard;\n  o_color = vec4(u_shadow.rgb * alpha, alpha);\n}", [zl, Ul])]
+}, bd = $(), xd = {
+	uniforms: [{ name: "shadow" }],
+	silhouette: !0,
+	behind(t, n) {
+		let r = n.instance.form.rig.landmarks.headRadius;
+		Ru(bd, {
+			pivotX: 0,
+			pivotY: 0,
+			x: vd.x * r,
+			y: vd.y * r,
+			rotation: 0,
+			scaleX: 1,
+			scaleY: 1,
+			axis: 0
+		}), n.block.setColor("shadow", e(t.color), t.opacity), n.setModel(bd), n.drawMesh(yd), n.setModel();
+	}
+};
+// ../webgl/src/effects/effect.ts
+function Sd(e, t) {
+	return e[t.type];
+}
+// ../webgl/src/effects/index.ts
+function Cd() {
+	return {
+		glow: Ql,
+		outline: $l,
+		particles: _d(),
+		shadow: xd
+	};
+}
+// ../webgl/src/shaders/uniform-block.ts
+var wd = 4, Td = "Draw", Ed = class {
+	#e = /* @__PURE__ */ new Map();
+	floatCount;
+	constructor(e) {
+		let t = 0;
+		for (let n of e) {
+			let e = n.length ?? 1, r = this.#e.get(n.name);
+			if (r !== void 0) {
+				if (r.length !== e) throw Error(`Uniform "${n.name}" declared twice`);
+			} else this.#e.set(n.name, {
+				offset: t,
+				length: e
+			}), t += e * wd;
+		}
+		this.floatCount = t;
+	}
+	offsetOf(e, t = 0) {
+		let n = this.#e.get(e);
+		if (n === void 0) throw Error(`Unknown uniform "${e}"`);
+		if (t < 0 || t >= n.length) throw RangeError(`Uniform "${e}[${t}]" out of range`);
+		return n.offset + t * wd;
+	}
+	glsl() {
+		return `layout(std140) uniform ${Td} {\n${[...this.#e].map(([e, { length: t }]) => t === 1 ? `  vec4 u_${e};` : `  vec4 u_${e}[${t}];`).join("\n")}\n};`;
+	}
+}, Dd = class {
+	layout;
+	data;
+	constructor(e) {
+		this.layout = e, this.data = new Float32Array(e.floatCount);
+	}
+	set(e, t, n = 0, r = 0, i = 0, a = 0) {
+		let o = this.layout.offsetOf(e, a);
+		this.data[o] = t, this.data[o + 1] = n, this.data[o + 2] = r, this.data[o + 3] = i;
+	}
+	setColor(e, t, n = 1) {
+		this.set(e, t[0], t[1], t[2], n);
+	}
+	write(e, t) {
+		this.data.set(t, this.layout.offsetOf(e));
+	}
+}, Od = (e) => e.split("\n").map((e, t) => `${String(t + 1).padStart(4)}  ${e}`).join("\n"), kd = class {
+	#e;
+	#t;
+	#n = /* @__PURE__ */ new Map();
+	constructor(e, t) {
+		this.#e = e, this.#t = t;
+	}
+	get size() {
+		return this.#n.size;
+	}
+	use(e) {
+		let t = `${e.key}|${u(e.defines ?? {})}`, n = this.#n.get(t);
+		return n === void 0 && (n = this.#r(e, t), this.#n.set(t, n)), this.#e.useProgram(n), n;
+	}
+	clear() {
+		for (let e of this.#n.values()) this.#e.deleteProgram(e);
+		this.#n.clear();
+	}
+	#r(e, t) {
+		let n = this.#e, r = e.defines ?? {}, i = this.#i(n.VERTEX_SHADER, l(e.vertex, r, this.#t), t), a = this.#i(n.FRAGMENT_SHADER, l(e.fragment, r, this.#t), t), o = n.createProgram();
+		if (n.attachShader(o, i), n.attachShader(o, a), n.linkProgram(o), n.deleteShader(i), n.deleteShader(a), n.getProgramParameter(o, n.LINK_STATUS) !== !0) {
+			let e = n.getProgramInfoLog(o) ?? "";
+			throw n.deleteProgram(o), Error(`Program "${t}" failed to link: ${e}`);
+		}
+		let s = n.getUniformBlockIndex(o, Td);
+		s !== n.INVALID_INDEX && n.uniformBlockBinding(o, s, 0), n.useProgram(o);
+		for (let [e, t] of Object.entries(Al)) {
+			let r = n.getUniformLocation(o, `u_${e}`);
+			r !== null && n.uniform1i(r, t);
+		}
+		return o;
+	}
+	#i(e, t, n) {
+		let r = this.#e, i = r.createShader(e);
+		if (i === null) throw Error(`Cannot create a shader for "${n}"`);
+		if (r.shaderSource(i, t), r.compileShader(i), r.getShaderParameter(i, r.COMPILE_STATUS) !== !0) {
+			let e = r.getShaderInfoLog(i) ?? "";
+			throw r.deleteShader(i), Error(`Shader of "${n}" failed to compile: ${e}\n${Od(t)}`);
+		}
+		return i;
+	}
+}, Ad = {
+	float32x2: {
+		type: "FLOAT",
+		normalized: !1
+	},
+	float32x4: {
+		type: "FLOAT",
+		normalized: !1
+	},
+	uint8x4: {
+		type: "UNSIGNED_BYTE",
+		normalized: !1
+	},
+	unorm8x4: {
+		type: "UNSIGNED_BYTE",
+		normalized: !0
+	}
+};
+function jd(e, t) {
+	e.deleteVertexArray(t.vao);
+	for (let n of t.buffers) e.deleteBuffer(n);
+}
+function Md(e, t, n) {
+	let r = e.createVertexArray();
+	e.bindVertexArray(r);
+	let i = e.createBuffer();
+	e.bindBuffer(e.ARRAY_BUFFER, i), e.bufferData(e.ARRAY_BUFFER, n, e.STATIC_DRAW);
+	for (let [n, r] of Object.entries(t.mesh.attributes)) {
+		let t = kl[n], i = Ad[r.format];
+		e.enableVertexAttribArray(t), e.vertexAttribPointer(t, ae[r.format].components, e[i.type], i.normalized, r.stride, r.offset);
+	}
+	let a = e.createBuffer();
+	return e.bindBuffer(e.ELEMENT_ARRAY_BUFFER, a), e.bufferData(e.ELEMENT_ARRAY_BUFFER, new Uint16Array(n, t.mesh.indices.offset, t.mesh.indices.count), e.STATIC_DRAW), e.bindVertexArray(null), {
+		vao: r,
+		buffers: [i, a],
+		count: t.mesh.indices.count
+	};
+}
+function Nd(e) {
+	return Pd(e, 2, Float32Array.of(0, 0, 1, 0, 0, 1, 1, 1), e.STATIC_DRAW);
+}
+function Pd(e, t, n, r) {
+	let i = e.createVertexArray();
+	e.bindVertexArray(i);
+	let a = e.createBuffer();
+	return e.bindBuffer(e.ARRAY_BUFFER, a), e.bufferData(e.ARRAY_BUFFER, n, r), e.enableVertexAttribArray(0), e.vertexAttribPointer(0, t, e.FLOAT, !1, 0, 0), e.bindVertexArray(null), {
+		vao: i,
+		buffers: [a],
+		count: n.length / t
+	};
+}
+// ../webgl/src/materials/material.ts
+function Fd(e) {
+	return e.kind === "board" ? e.arms : e.material.arms;
+}
+function Id(e, t) {
+	return e[t.kind];
+}
+// ../webgl/src/materials/board.ts
+var Ld = Jl((e) => a(`surface-board:${e}`, "\nuniform sampler2D u_albedo;\nuniform sampler2D u_bare;\nvec4 surface() {\n  vec2 uv = restUv();\n  return armCut(uv) > 0.0 ? texture(u_bare, uv) : texture(u_albedo, uv);\n}", [Bl, ql[e]])), Rd = {
+	uniforms: [],
+	requirements: (e) => ({
+		textures: [
+			e.texture,
+			e.bare,
+			...e.turn?.frames ?? []
+		],
+		levels: []
+	}),
+	surface: (e, t) => Ld[t],
+	bind: (e, t) => t.texture("albedo", e.texture) !== void 0 && t.texture("bare", e.bare) !== void 0
+}, zd = /* @__PURE__ */ new WeakMap();
+function Bd(e) {
+	let t = zd.get(e);
+	if (t === void 0) {
+		let { mesh: n } = e.rig, r = Cl(e.mesh, n.attributes.body, n.vertexCount);
+		t = 1;
+		for (let e = 0; e < r.length; e += 2) t = Math.max(t, r[e] ?? 0);
+		zd.set(e, t);
+	}
+	return t;
+}
+// ../webgl/src/materials/patterns.ts
+var Vd = [
+	{ name: "patternParams" },
+	{ name: "landmarks0" },
+	{ name: "landmarks1" }
+], Hd = a("pattern-body-region", "\nfloat bodyRegion(float s) {\n  float spine = u_patternParams.z;\n  float head = u_patternParams.w;\n  return smoothstep(head * 0.8, head * 1.5, s) * smoothstep(spine * 0.97, spine * 0.8, s);\n}\nvec2 patternSpace() { return v_body / u_patternParams.x + u_patternParams.y; }", [Fl.fragment]), Ud = (e, t) => a(`pattern-${e}`, `float patternCoverage(vec2 uv) {\n${t}\n}`, [Wl, Hd]), Wd = {
+	none: a("pattern-none", "float patternCoverage(vec2 uv) { return 0.0; }"),
+	texture: a("pattern-texture", "\nuniform sampler2D u_pattern;\nfloat patternCoverage(vec2 uv) { return texture(u_pattern, uv).a; }"),
+	rosettes: Ud("rosettes", "\n  vec3 cell = cells(patternSpace());\n  float radius = 0.27 + 0.1 * cell.y;\n  float d = cell.x + 0.05 * (valueNoise(vec2(cell.z * 2.0, cell.y * 17.0)) - 0.5);\n  float ring = smoothstep(radius + 0.04, radius, d) * smoothstep(radius - 0.17, radius - 0.11, d);\n  float broken = smoothstep(0.25, 0.4, valueNoise(vec2(cell.z * 1.9 + cell.y * 40.0, cell.y * 9.0)));\n  return ring * broken * bodyRegion(v_body.x);"),
+	tabby: Ud("tabby", "\n  vec2 q = patternSpace();\n  float stripe = fract(q.x + 0.45 * fbm(vec2(q.y * 0.6, q.x * 0.3)));\n  float halfWidth = 0.2 * smoothstep(-2.0, 1.5, q.y);\n  return (1.0 - smoothstep(halfWidth, halfWidth + 0.07, abs(stripe - 0.5))) * bodyRegion(v_body.x);"),
+	colorpoint: Ud("colorpoint", "\n  float reach = u_patternParams.w * 0.6;\n  float ears = max(\n    smoothstep(reach, reach * 0.15, distance(v_rest, u_landmarks0.xy)),\n    smoothstep(reach, reach * 0.15, distance(v_rest, u_landmarks0.zw)));\n  float face = smoothstep(1.0, 0.2, length((v_rest - u_landmarks1.xy) / (u_patternParams.w * vec2(0.7, 0.47))));\n  float tail = smoothstep(0.55, 0.95, v_body.x / u_patternParams.z);\n  return clamp(max(max(ears, face), tail) * (0.7 + 0.6 * fbm(patternSpace())), 0.0, 1.0);"),
+	marble: Ud("marble", "\n  vec2 q = patternSpace();\n  float m = fbm(q + 2.2 * vec2(fbm(q * 0.7), fbm(q * 0.7 + 5.2)));\n  return 1.0 - smoothstep(0.0, 0.05, abs(m - 0.5));")
+}, Gd = a("color-ramp", "\nvec3 colorRamp(float t, float mid) {\n  if (t < mid) return mix(u_rampShadow.rgb, u_rampMid.rgb, clamp(t / mid, 0.0, 1.0));\n  return mix(u_rampMid.rgb, u_rampLight.rgb, clamp((t - mid) / (1.0 - mid), 0.0, 1.0));\n}");
+function Kd(e) {
+	let { source: t, amount: n } = e.pattern;
+	return n === 0 ? "none" : "texture" in t ? "texture" : t.procedural.type;
+}
+function qd(e) {
+	return e.ink.enabled ? e.ink.texture : void 0;
+}
+function Jd(e, t, n) {
+	return a(`surface-composed:${e}${t ? ":ink" : ""}:${n}`, `
+uniform sampler2D u_albedo;
+uniform sampler2D u_bare;
+${t ? "uniform sampler2D u_ink;" : ""}
+vec4 surface() {
+  vec2 uv = restUv();
+  float cut = armCut(uv);
+  vec4 material = cut > 0.0 ? texture(u_bare, uv) : texture(u_albedo, uv);
+  float alpha = material.a;
+  vec3 base = unpremultiply(material);
+  float range = max(u_levels.z - u_levels.x, 0.05);
+  float t = (luminance(base) - u_levels.x) / range;
+  float mid = clamp((u_levels.y - u_levels.x) / range, 0.15, 0.85);
+  // Highlights above the light stop stay bright instead of clamping to the ramp.
+  vec3 color = mix(base, colorRamp(t, mid) + max(t - 1.0, 0.0) * 1.5, u_levels.w);
+  float marks = clamp(patternCoverage(uv) * u_patternColor.a, 0.0, 1.0);
+  // The marks keep the material's shading.
+  color = mix(color, u_patternColor.rgb * (0.55 + 0.6 * clamp(t, 0.0, 1.2)), marks);
+${t ? "  float ink = texture(u_ink, uv).a * u_inkColor.a * (1.0 - cut);\n  color = mix(color, u_inkColor.rgb, ink);\n  alpha = max(alpha, ink);" : ""}
+  return vec4(color * alpha, alpha);
+}`, [
+		Bl,
+		Vl,
+		Hl,
+		Gd,
+		Wd[e],
+		ql[n]
+	]);
+}
+var Yd = /* @__PURE__ */ new Map();
+function Xd(e, t, n, r) {
+	let { landmarks: i } = e.rig, { block: a } = t, o = (i.eyeL.x + i.eyeR.x + i.mouth.x) / 3, s = (i.eyeL.y + i.eyeR.y + i.mouth.y) / 3;
+	a.set("patternParams", n, r * 7.31 % 97, Bd(e), i.headRadius), a.set("landmarks0", i.earTipL.x, i.earTipL.y, i.earTipR.x, i.earTipR.y), a.set("landmarks1", o, s);
+}
+// ../webgl/src/materials/index.ts
+var Zd = {
+	board: Rd,
+	composed: {
+		uniforms: [
+			{ name: "rampShadow" },
+			{ name: "rampMid" },
+			{ name: "rampLight" },
+			{ name: "levels" },
+			{ name: "patternColor" },
+			{ name: "inkColor" },
+			...Vd
+		],
+		requirements(e) {
+			let t = e.pattern.source, n = qd(e);
+			return {
+				textures: [
+					e.material.texture,
+					e.material.bare,
+					...Kd(e) === "texture" && "texture" in t ? [t.texture] : [],
+					...n === void 0 ? [] : [n]
+				],
+				levels: [e.material.texture]
+			};
+		},
+		surface(e, t) {
+			let n = Kd(e), r = qd(e) !== void 0, i = `${n}:${r}:${t}`, a = Yd.get(i);
+			return a === void 0 && (a = Jd(n, r, t), Yd.set(i, a)), a;
+		},
+		bind(t, n) {
+			let r = n.levels(t.material.texture);
+			if (r === void 0 || n.texture("albedo", t.material.texture) === void 0 || n.texture("bare", t.material.bare) === void 0) return !1;
+			let { source: i } = t.pattern;
+			if (Kd(t) === "texture" && "texture" in i && n.texture("pattern", i.texture) === void 0) return !1;
+			let a = qd(t);
+			if (a !== void 0 && n.texture("ink", a) === void 0) return !1;
+			let { block: o } = n, [s, c, l] = t.color.ramp;
+			o.setColor("rampShadow", e(s)), o.setColor("rampMid", e(c)), o.setColor("rampLight", e(l)), o.set("levels", r[0], r[1], r[2], t.color.amount), o.setColor("patternColor", e(t.pattern.color), t.pattern.amount), o.setColor("inkColor", e(t.ink.color), 1);
+			let u = "procedural" in i ? i.procedural : void 0;
+			return Xd(n.instance.form, n, u?.scale ?? 1, u?.seed ?? 0), !0;
+		}
+	}
+}, Qd = {
+	key: "turn-frame",
+	vertex: [Rl],
+	fragment: [a("turn-frame-main", "\nuniform sampler2D u_albedo;\nvoid main() {\n  vec4 color = texture(u_albedo, v_uv);\n  if (color.a < 0.003) discard;\n  o_color = color;\n}", [zl, Ll.fragment])]
+}, $d = $();
+function ef(e, t, n) {
+	return e.texture("albedo", t) !== void 0 && (Ru($d, {
+		pivotX: 0,
+		pivotY: 0,
+		x: n.width / 2,
+		y: n.height / 2,
+		rotation: 0,
+		scaleX: n.width,
+		scaleY: n.height,
+		axis: 0
+	}), e.setModel($d), e.drawQuad(Qd), e.setModel(), !0);
+}
+// ../webgl/src/textures/atlas-source.ts
+var tf = class {
+	#e;
+	#t;
+	#n;
+	#r;
+	#i = /* @__PURE__ */ new Map();
+	#a = !1;
+	#o;
+	constructor(e, t, n, r = 1e3) {
+		this.#e = e, this.#t = t, this.#n = n, this.#r = r;
+	}
+	has(e) {
+		return Object.hasOwn(this.#e.textures, e);
+	}
+	size(e) {
+		return this.#s(e).rect;
+	}
+	crop(e, t) {
+		let { page: n, rect: r } = this.#s(e);
+		return new Promise((e, i) => {
+			let a = this.#i.get(n) ?? [];
+			a.push({
+				rect: r,
+				size: t,
+				resolve: e,
+				reject: i
+			}), this.#i.set(n, a), this.#c();
+		});
+	}
+	#s(e) {
+		let t = this.#e.textures[e];
+		if (t === void 0) throw Error(`Unknown texture "${e}"`);
+		return t;
+	}
+	async #c() {
+		if (!this.#a) {
+			this.#a = !0;
+			try {
+				for (let e = this.#i.keys().next(); e.done !== !0; e = this.#i.keys().next()) await this.#l(e.value);
+			} finally {
+				this.#a = !1;
+			}
+		}
+	}
+	async #l(e) {
+		let t = () => {
+			let t = this.#i.get(e) ?? [];
+			return this.#i.delete(e), t;
+		}, n = t(), r = this.#o;
+		this.#o = void 0;
+		let i;
+		if (r?.page === e) clearTimeout(r.timer), i = r.image;
+		else {
+			r !== void 0 && (clearTimeout(r.timer), this.#n.release(r.image));
+			let a = this.#e.pages[e]?.file ?? "";
+			try {
+				i = await this.#n.decode(this.#t(a));
+			} catch (e) {
+				for (let r of [...n, ...t()]) r.reject(e);
+				return;
+			}
+		}
+		try {
+			for (; n.length > 0;) await Promise.all(n.map(async (e) => {
+				try {
+					e.resolve(await this.#n.crop(i, e.rect, e.size));
+				} catch (t) {
+					e.reject(t);
+				}
+			})), n = t();
+		} finally {
+			let t = setTimeout(() => {
+				this.#o?.image === i && (this.#o = void 0, this.#n.release(i));
+			}, this.#r);
+			this.#o = {
+				page: e,
+				image: i,
+				timer: t
+			};
+		}
+	}
+}, nf = {
+	premultiplyAlpha: "premultiply",
+	colorSpaceConversion: "none"
+}, rf = {
+	async decode(e) {
+		let t = await fetch(e);
+		if (!t.ok) throw Error(`${e}: HTTP ${t.status}`);
+		return createImageBitmap(await t.blob(), nf);
+	},
+	crop(e, t, n) {
+		let r = n === void 0 ? {} : {
+			resizeWidth: n.width,
+			resizeHeight: n.height,
+			resizeQuality: "high"
+		};
+		return createImageBitmap(e, t.x, t.y, t.width, t.height, {
+			...nf,
+			...r
+		});
+	},
+	release(e) {
+		e.close();
+	}
+}, af = class {
+	#e;
+	#t;
+	#n;
+	#r = /* @__PURE__ */ new Map();
+	#i = /* @__PURE__ */ new Map();
+	#a = /* @__PURE__ */ new Map();
+	#o = 0;
+	#s = 0;
+	#c = 0;
+	constructor(e, t, n) {
+		this.#e = e, this.#t = t, this.#n = n;
+	}
+	get bytes() {
+		return this.#s;
+	}
+	get size() {
+		return this.#r.size;
+	}
+	load(e) {
+		let t = this.#r.get(e);
+		if (t !== void 0) return Promise.resolve(t.value);
+		let n = this.#i.get(e);
+		if (n === void 0) {
+			let t = this.#c;
+			n = this.#e(e).then((n) => t === this.#c ? (this.#i.delete(e), this.#a.delete(e), this.#r.set(e, {
+				...n,
+				lastFrame: this.#o
+			}), this.#s += n.bytes, n.value) : (this.#t(n.value), n.value), (n) => {
+				throw t === this.#c && (this.#i.delete(e), this.#a.set(e, n)), n;
+			}), this.#i.set(e, n);
+		}
+		return n;
+	}
+	request(e) {
+		let t = this.#r.get(e);
+		if (t !== void 0) return t.lastFrame = this.#o, this.#r.delete(e), this.#r.set(e, t), t.value;
+		this.#a.has(e) || this.load(e).catch(() => void 0);
+	}
+	failure(e) {
+		return this.#a.get(e);
+	}
+	beginFrame() {
+		this.#o++;
+	}
+	trim() {
+		for (let [e, t] of this.#r) {
+			if (this.#s <= this.#n) return;
+			t.lastFrame >= this.#o || (this.#r.delete(e), this.#s -= t.bytes, this.#t(t.value));
+		}
+	}
+	clear() {
+		this.#c++;
+		for (let e of this.#r.values()) this.#t(e.value);
+		this.#r.clear(), this.#i.clear(), this.#a.clear(), this.#s = 0;
+	}
+}, of = 64, sf = oe.uint16.bytes, cf = 16 / 3;
+function lf(e, t) {
+	let n = e.createTexture();
+	return e.bindTexture(e.TEXTURE_2D, n), e.texImage2D(e.TEXTURE_2D, 0, e.RGBA8, e.RGBA, e.UNSIGNED_BYTE, t), e.generateMipmap(e.TEXTURE_2D), e.texParameteri(e.TEXTURE_2D, e.TEXTURE_MIN_FILTER, e.LINEAR_MIPMAP_LINEAR), e.texParameteri(e.TEXTURE_2D, e.TEXTURE_MAG_FILTER, e.LINEAR), e.texParameteri(e.TEXTURE_2D, e.TEXTURE_WRAP_S, e.CLAMP_TO_EDGE), e.texParameteri(e.TEXTURE_2D, e.TEXTURE_WRAP_T, e.CLAMP_TO_EDGE), {
+		value: {
+			texture: n,
+			width: t.width,
+			height: t.height
+		},
+		bytes: Math.round(t.width * t.height * cf)
+	};
+}
+function uf(e) {
+	let t = new OffscreenCanvas(e.width, e.height).getContext("2d");
+	if (t === null) throw Error("2D canvas unavailable");
+	return t.drawImage(e, 0, 0), i(t.getImageData(0, 0, e.width, e.height).data);
+}
+function df(e, t) {
+	return new Ed([
+		...jl,
+		...Object.values(e).flatMap((e) => e.uniforms),
+		...Object.values(t).flatMap((e) => e.uniforms)
+	]);
+}
+function ff(e, t) {
+	let n = /* @__PURE__ */ new Map();
+	for (let e of t) n.set(e.type, e);
+	return [...n.values()].map((t) => [t, Sd(e, t)]);
+}
+var pf = class {
+	pixelRatio;
+	#e;
+	#t;
+	#n;
+	#r;
+	#i;
+	#a;
+	#o;
+	#s;
+	#c;
+	#l;
+	#u = $();
+	#d;
+	#f;
+	#p = !1;
+	#m = !1;
+	#h;
+	#g = 0;
+	#_ = /* @__PURE__ */ new Map();
+	#v = {
+		drawCalls: 0,
+		instances: 0,
+		programs: 0,
+		textures: 0,
+		textureBytes: 0,
+		spritesLoading: 0
+	};
+	constructor(e, t, n = {}) {
+		let r = e.getContext("webgl2", {
+			alpha: !0,
+			premultipliedAlpha: !0,
+			antialias: !0
+		});
+		if (r === null) throw Error("WebGL2 is not available");
+		this.#e = e, this.#t = t, this.#n = r, this.pixelRatio = t.pixelRatio, this.#r = n.materials ?? Zd, this.#i = n.effects ?? Cd(), this.#a = n.textureBudget ?? 268435456, this.#o = df(this.#r, this.#i);
+		let i = r.getParameter(r.MAX_UNIFORM_BLOCK_SIZE);
+		if (this.#o.floatCount * 4 > i) throw Error("The uniform block exceeds this GPU's limit");
+		this.#s = new Dd(this.#o);
+		let a = n.codec ?? rf, { bundle: o } = t;
+		this.#c = o.textures().then((e) => new tf(e, (e) => o.url(e, o.manifest.textures), a)), this.#c.catch(() => void 0), this.#l = new af(async (e) => {
+			let t = await (await this.#c).crop(e, {
+				width: of,
+				height: of
+			});
+			try {
+				return {
+					value: uf(t),
+					bytes: 0
+				};
+			} finally {
+				a.release(t);
+			}
+		}, () => void 0, 1e400), this.#f = this.#y(a), this.#d = [["webglcontextlost", (e) => {
+			e.preventDefault(), this.#p = !0;
+		}], ["webglcontextrestored", () => {
+			this.#f.textures.clear(), this.#f = this.#y(a), this.#p = !1;
+		}]];
+		for (let [t, n] of this.#d) e.addEventListener(t, n);
+	}
+	get lost() {
+		return this.#p;
+	}
+	get stats() {
+		return this.#v;
+	}
+	async prepare(e, t) {
+		if (e.skeleton.boneCount > 64) throw Error(`Form "${e.id}" has more than 64 bones`);
+		let n = t.forms[e.id];
+		if (n === void 0) throw Error(`Skin "${t.id}" has no layers for form "${e.id}"`);
+		let r = ff(this.#i, t.effects), i = [Id(this.#r, n).requirements(n)];
+		if (r.some(([, e]) => e.silhouette) && i.push({
+			textures: [e.rig.sdf],
+			levels: []
+		}), e.rig.mesh.parts.arms !== void 0) {
+			let r = Fd(n);
+			if (r === void 0) throw Error(`Skin "${t.id}" has no arms mask for form "${e.id}"`);
+			i.push({
+				textures: [r],
+				levels: []
+			});
+		}
+		let { textures: a } = this.#f;
+		await Promise.all(i.flatMap((e) => [...e.textures.map((e) => a.load(e)), ...e.levels.map((e) => this.#l.load(e))]));
+	}
+	render(e) {
+		if (this.#p || this.#m) return;
+		let t = this.#n, { textures: n } = this.#f, r = Math.max(0, e.time - (this.#h ?? e.time));
+		this.#h = e.time;
+		let i = t.drawingBufferWidth, a = t.drawingBufferHeight;
+		t.viewport(0, 0, i, a), t.clearColor(0, 0, 0, 0), t.clear(t.COLOR_BUFFER_BIT), t.enable(t.BLEND), t.blendFunc(t.ONE, t.ONE_MINUS_SRC_ALPHA), n.beginFrame();
+		let { canvas: o } = this.#t.bundle.manifest;
+		this.#s.set("view", 2 / i, -2 / a, this.pixelRatio, e.time), this.#s.set("rest", 1 / o.width, 1 / o.height);
+		let s = 0;
+		this.#g = 0;
+		let c = () => {
+			s++;
+		};
+		for (let t of e.instances) {
+			for (let e of t.spriteAhead) n.request(e);
+			this.#x(this.#S(t, r, c));
+		}
+		let l = new Set(e.instances.map((e) => e.id));
+		for (let e of Object.values(this.#i)) e.retain?.(l);
+		n.trim(), this.#v = {
+			drawCalls: s,
+			instances: e.instances.length,
+			programs: this.#f.programs.size,
+			textures: n.size,
+			textureBytes: n.bytes,
+			spritesLoading: this.#g
+		};
+	}
+	onEvent(e, t) {
+		for (let [n, r] of ff(this.#i, e.skin.effects)) r.event?.(n, e, t);
+	}
+	destroy() {
+		if (this.#m) return;
+		this.#m = !0;
+		for (let [e, t] of this.#d) this.#e.removeEventListener(e, t);
+		let e = this.#n, t = this.#f;
+		t.textures.clear(), t.programs.clear();
+		for (let n of [
+			...t.meshes.values(),
+			t.quad,
+			t.points
+		]) jd(e, n);
+		e.deleteBuffer(t.uniforms);
+	}
+	#y(e) {
+		let t = this.#n, n = t.createBuffer();
+		return t.bindBuffer(t.UNIFORM_BUFFER, n), t.bufferData(t.UNIFORM_BUFFER, this.#s.data.byteLength, t.DYNAMIC_DRAW), t.bindBufferBase(t.UNIFORM_BUFFER, 0, n), {
+			programs: new kd(t, this.#o.glsl()),
+			textures: new af(async (n) => {
+				let r = await (await this.#c).crop(n);
+				try {
+					return lf(t, r);
+				} finally {
+					e.release(r);
+				}
+			}, (e) => {
+				t.deleteTexture(e.texture);
+			}, this.#a),
+			meshes: /* @__PURE__ */ new Map(),
+			quad: Nd(t),
+			points: Pd(t, 4, /* @__PURE__ */ new Float32Array(), t.DYNAMIC_DRAW),
+			uniforms: n
+		};
+	}
+	#b(e) {
+		let t = this.#f.meshes.get(e);
+		return t === void 0 && (t = Md(this.#n, e.rig, e.mesh), this.#f.meshes.set(e, t)), t;
+	}
+	#x(e) {
+		let { instance: t } = e, { canvas: n } = this.#t.bundle.manifest;
+		if (t.spriteFrame === null) this.#_.delete(t.id);
+		else if (ef(e, t.spriteFrame, n)) {
+			this.#_.set(t.id, t.spriteFrame);
+			return;
+		} else {
+			this.#g++;
+			let r = this.#_.get(t.id);
+			if (r !== void 0 && ef(e, r, n)) return;
+		}
+		let { layers: r } = t, i = Id(this.#r, r);
+		if (this.#s.write("bones", t.palette), e.setModel(), !i.bind(r, e)) return;
+		let a = ff(this.#i, t.skin.effects);
+		if (a.some(([, e]) => e.silhouette) && e.texture("sdf", t.form.rig.sdf) === void 0) return;
+		for (let [t, n] of a) n.write?.(t, e);
+		for (let [t, n] of a) n.behind?.(t, e);
+		let o = a.flatMap(([, e]) => e.feature === void 0 ? [] : [e.feature]), s = t.form.rig.mesh.parts.arms !== void 0, c = Fd(r);
+		if (s && (c === void 0 || e.texture("arms", c) === void 0)) return;
+		let l = (t) => {
+			e.drawMesh(Zl(i.surface(r, t), o, t), t);
+		};
+		l(s ? "body" : "whole"), s && l("arms");
+		for (let [t, n] of a) n.front?.(t, e);
+	}
+	#S(e, t, n) {
+		let r = this.#n, i = this.#f, a = this.#s, o = (e, t) => {
+			i.programs.use(e), r.bindBuffer(r.UNIFORM_BUFFER, i.uniforms), r.bufferSubData(r.UNIFORM_BUFFER, 0, a.data), r.bindVertexArray(t.vao), n();
+		};
+		return {
+			block: a,
+			instance: e,
+			dt: t,
+			texture: (e, t) => {
+				let n = i.textures.request(t);
+				if (n !== void 0) return r.activeTexture(r.TEXTURE0 + Al[e]), r.bindTexture(r.TEXTURE_2D, n.texture), n;
+			},
+			levels: (e) => this.#l.request(e),
+			setModel: (t) => {
+				let n = t === void 0 ? e.transform : Lu(this.#u, e.transform, t), r = this.pixelRatio, [i = 1, o = 0, s = 0, c = 1, l = 0, u = 0] = n;
+				a.set("model0", i * r, s * r, l * r), a.set("model1", o * r, c * r, u * r);
+			},
+			drawMesh: (t, n = "whole") => {
+				let i = this.#b(e.form), a = n === "whole" ? {
+					first: 0,
+					count: i.count
+				} : e.form.rig.mesh.parts[n];
+				a !== void 0 && (o(t, i), r.drawElements(r.TRIANGLES, a.count, r.UNSIGNED_SHORT, a.first * sf));
+			},
+			drawQuad: (e) => {
+				o(e, i.quad), r.drawArrays(r.TRIANGLE_STRIP, 0, i.quad.count);
+			},
+			drawPoints: (e, t, n) => {
+				o(e, i.points), r.bindBuffer(r.ARRAY_BUFFER, i.points.buffers[0] ?? null), r.bufferData(r.ARRAY_BUFFER, t.subarray(0, n * 4), r.DYNAMIC_DRAW), r.drawArrays(r.POINTS, 0, n);
+			}
+		};
+	}
+};
+// ../webgl/src/load-engine.ts
+function mf(e, t = {}) {
+	let n = typeof location > "u" ? void 0 : location.href;
+	return cd.load(new URL(e, n).href, {
+		...t,
+		renderer: (e, n) => new pf(e, n, t)
+	});
+}
+// src/frame-loop.ts
+var hf = {
+	request: (e) => requestAnimationFrame(e),
+	cancel: (e) => {
+		cancelAnimationFrame(e);
+	}
+}, gf = class {
+	#e;
+	#t;
+	#n;
+	#r;
+	constructor(e, t = hf) {
+		this.#e = e, this.#t = t;
+	}
+	get active() {
+		return this.#n !== void 0;
+	}
+	set active(e) {
+		e !== this.active && (e ? (this.#r = void 0, this.#i()) : this.#n !== void 0 && (this.#t.cancel(this.#n), this.#n = void 0));
+	}
+	#i() {
+		this.#n = this.#t.request((e) => {
+			let t = this.#r === void 0 ? 0 : (e - this.#r) / 1e3;
+			this.#r = e, this.#i(), this.#e(t);
+		});
+	}
+}, _f = {
+	ready: "mascot-ready",
+	event: "mascot-event",
+	state: "mascot-state",
+	error: "mascot-error"
+}, vf = "200px", yf = class {
+	view;
+	canvas;
+	#e;
+	#t = /* @__PURE__ */ new Map();
+	#n = /* @__PURE__ */ new Map();
+	#r;
+	#i;
+	#a = () => {
+		this.#m();
+	};
+	#o;
+	#s = new ResizeObserver(() => {
+		this.#l = !0;
+	});
+	#c = () => {
+		this.#l = !0;
+	};
+	#l = !0;
+	#u = !1;
+	constructor(e, t) {
+		this.canvas = t, this.view = e.createView(t, { pixelRatio: devicePixelRatio }), this.#e = Object.keys(e.bundle.manifest.forms)[0] ?? "", this.#i = new gf((e) => {
+			this.#_(e);
+		}), this.#r = new IntersectionObserver((e) => {
+			for (let t of e) this.#d(t.target, t.isIntersecting);
+			this.#m();
+		}, { rootMargin: vf }), document.addEventListener("visibilitychange", this.#a), this.#s.observe(t), this.#o = Object.keys(_f).map((e) => this.view.on(e, (t) => {
+			this.#n.get(t.instance)?.dispatchEvent(new CustomEvent(_f[e], { detail: t }));
+		}));
+	}
+	attach(e) {
+		this.#t.has(e) || (this.#t.set(e, {
+			visible: !1,
+			instance: void 0,
+			drawn: !1,
+			box: {
+				x: 0,
+				y: 0,
+				width: 0,
+				height: 0
+			}
+		}), this.#r.observe(e), this.#s.observe(e), this.#l = !0, !this.#h(e) && !this.#u && (this.#u = !0, addEventListener("scroll", this.#c, {
+			capture: !0,
+			passive: !0
+		})));
+	}
+	detach(e) {
+		let t = this.#t.get(e);
+		t !== void 0 && (this.#r.unobserve(e), this.#s.unobserve(e), this.#p(t), this.#t.delete(e), this.#m());
+	}
+	instanceOf(e) {
+		return this.#t.get(e)?.instance;
+	}
+	respawn(e) {
+		let t = this.#t.get(e);
+		t !== void 0 && (this.#p(t), t.visible && this.#f(e, t));
+	}
+	hit(e, t, n) {
+		let r = this.instanceOf(e);
+		if (r === void 0) return !1;
+		let i = this.canvas.getBoundingClientRect();
+		return this.view.instanceAt({
+			x: t - i.left,
+			y: n - i.top
+		}) === r;
+	}
+	destroy() {
+		this.#i.active = !1, this.#r.disconnect(), this.#s.disconnect(), removeEventListener("scroll", this.#c, { capture: !0 }), document.removeEventListener("visibilitychange", this.#a);
+		for (let e of this.#o) e();
+		this.#t.clear(), this.#n.clear(), this.view.destroy();
+	}
+	#d(e, t) {
+		let n = this.#t.get(e);
+		n !== void 0 && n.visible !== t && (n.visible = t, t ? this.#f(e, n) : this.#p(n));
+	}
+	#f(e, t) {
+		let n = e.spawn(this.view, this.#e);
+		t.instance = n, t.drawn = !1, n !== void 0 && this.#n.set(n, e);
+	}
+	#p(e) {
+		e.instance !== void 0 && (this.#n.delete(e.instance), this.view.remove(e.instance), e.instance = void 0);
+	}
+	#m() {
+		this.#i.active = document.visibilityState === "visible" && [...this.#t.values()].some((e) => e.visible);
+	}
+	#h(e) {
+		return e.shadowRoot !== null && this.canvas.getRootNode() === e.shadowRoot;
+	}
+	#g() {
+		this.#l = !1;
+		let e = devicePixelRatio, t = this.canvas.getBoundingClientRect(), n = Math.max(1, Math.round(t.width * e)), r = Math.max(1, Math.round(t.height * e));
+		(this.canvas.width !== n || this.canvas.height !== r) && (this.canvas.width = n, this.canvas.height = r), this.view.renderer instanceof pf && (this.view.renderer.pixelRatio = e);
+		for (let [e, n] of this.#t) {
+			if (this.#h(e)) {
+				n.box = {
+					x: 0,
+					y: 0,
+					width: t.width,
+					height: t.height
+				};
+				continue;
+			}
+			let r = e.getBoundingClientRect();
+			n.box = {
+				x: r.left - t.left,
+				y: r.top - t.top,
+				width: r.width,
+				height: r.height
+			};
+		}
+	}
+	#_(e) {
+		this.#l && this.#g();
+		for (let e of this.#t.values()) {
+			let t = e.instance;
+			t?.isReady === !0 && Object.assign(t, ld(t.form.rig, e.box, 4));
+		}
+		this.view.tick(e);
+		let { renderer: t } = this.view;
+		if (t instanceof pf && t.stats.drawCalls !== 0 && t.stats.spritesLoading === 0) for (let [e, t] of this.#t) t.drawn || t.instance?.isReady !== !0 || (t.drawn = !0, e.drawn?.());
+	}
+}, bf = typeof HTMLElement > "u" ? Object : HTMLElement, xf = {
+	view: "mascot-view",
+	stage: "mascot-stage"
+}, Sf = null;
+function Cf(e) {
+	Sf = e;
+}
+function wf(e) {
+	return e.getAttribute("src") ?? Sf;
+}
+function Tf(e, t) {
+	if (t === null) return;
+	let n = document.createElement("img");
+	n.setAttribute("part", "poster"), n.alt = "", n.src = new URL("poster.webp", new URL(t, document.baseURI)).href, n.addEventListener("error", () => {
+		n.remove();
+	}), e.append(n);
+}
+var Ef = "(prefers-reduced-motion: reduce)", Df = /* @__PURE__ */ new Map();
+function Of(e) {
+	let t = new URL(e, document.baseURI).href, n = Df.get(t);
+	return n === void 0 && (n = mf(t), n.catch(() => Df.delete(t)), Df.set(t, n)), n;
+}
+function kf(e, t) {
+	let n = document.createElement("style");
+	n.textContent = t;
+	let r = document.createElement("canvas");
+	return r.setAttribute("part", "canvas"), e.append(n, r), r;
+}
+async function Af(e, t) {
+	if (e === null) throw Error("Missing \"src\": the bundle URL");
+	return new yf(await Of(e), t);
+}
+var jf = class extends bf {
+	#e;
+	get surface() {
+		if (this.#e === void 0) {
+			let e = this.shadowRoot ?? this.attachShadow({ mode: "open" }), t = kf(e, ":host{display:block}canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}");
+			e.append(document.createElement("slot")), this.#e = Af(wf(this), t);
+		}
+		return this.#e;
+	}
+	disconnectedCallback() {
+		let e = this.#e;
+		this.#e = void 0, this.shadowRoot?.replaceChildren(), e?.then((e) => {
+			e.destroy();
+		});
+	}
+}, Mf = [
+	"src",
+	"form",
+	"skin",
+	"clip",
+	"facing",
+	"paused",
+	"interactive",
+	"motion"
+], Nf = class extends bf {
+	static observedAttributes = Mf;
+	#e = null;
+	#t;
+	#n;
+	#r = !1;
+	#i = [];
+	#a;
+	#o = (e) => {
+		this.getAttribute("interactive") !== "false" && this.#n?.hit(this, e.clientX, e.clientY) === !0 && this.instance?.trigger("tap");
+	};
+	#s = () => {
+		this.disconnectedCallback(), this.connectedCallback();
+	};
+	trigger(e) {
+		this.#c((t) => {
+			t.trigger(e);
+		});
+	}
+	play(e) {
+		this.#c((t) => {
+			t.play(e);
+		});
+	}
+	get state() {
+		return this.instance?.state ?? null;
+	}
+	get skinDocument() {
+		return this.#e;
+	}
+	set skinDocument(e) {
+		this.#e = e, this.#f("skin");
+	}
+	get instance() {
+		return this.#n?.instanceOf(this);
+	}
+	get view() {
+		return this.#n?.view;
+	}
+	connectedCallback() {
+		this.#a = matchMedia(Ef), this.#a.addEventListener("change", this.#s);
+		let e = this.parentElement?.closest(xf.stage), t = ":host{display:block;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}img{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;pointer-events:none}";
+		if (this.#a.matches && this.getAttribute("motion") !== "always") {
+			let n = this.shadowRoot ?? this.attachShadow({ mode: "open" }), r = document.createElement("style");
+			r.textContent = t, n.append(r), Tf(n, wf(e ?? this));
+			return;
+		}
+		if (e instanceof jf) this.#t = e.surface;
+		else {
+			let e = this.shadowRoot ?? this.attachShadow({ mode: "open" }), n = kf(e, t);
+			Tf(e, wf(this)), this.#r = !0, this.#t = Af(wf(this), n);
+		}
+		let n = this.#t;
+		n.then((e) => {
+			this.#t === n && (this.#n = e, e.attach(this), this.#u());
+		}, (e) => {
+			this.dispatchEvent(new CustomEvent(_f.error, { detail: { error: e } }));
+		}), this.addEventListener("click", this.#o);
+	}
+	disconnectedCallback() {
+		this.#a?.removeEventListener("change", this.#s), this.removeEventListener("click", this.#o), this.#n?.detach(this), this.#r && this.#t?.then((e) => {
+			e.destroy();
+		}), this.shadowRoot?.replaceChildren(), this.#t = void 0, this.#n = void 0, this.#r = !1;
+	}
+	attributeChangedCallback(e, t, n) {
+		t !== n && this.#f(e);
+	}
+	spawn(e, t) {
+		let n = this.#d();
+		if (n === void 0) return;
+		let r = e.add({
+			form: this.getAttribute("form") ?? t,
+			skin: n,
+			facing: this.#l()
+		}), i = this.getAttribute("clip");
+		i !== null && i !== "" && r.play(i);
+		for (let e of this.#i.splice(0)) e(r);
+		return r;
+	}
+	drawn() {
+		this.shadowRoot?.querySelector("img")?.remove();
+	}
+	#c(e) {
+		let t = this.instance;
+		t === void 0 ? this.#i.push(e) : e(t);
+	}
+	#l() {
+		return this.getAttribute("facing") === "left" ? "left" : "right";
+	}
+	#u() {
+		this.#r && this.#n !== void 0 && (this.#n.view.timeScale = +!this.hasAttribute("paused"));
+	}
+	#d() {
+		return this.#e ?? this.getAttribute("skin") ?? void 0;
+	}
+	#f(e) {
+		if (e === "motion") {
+			this.isConnected && this.#s();
+			return;
+		}
+		if (e === "interactive") return;
+		if (e === "paused") {
+			this.#u();
+			return;
+		}
+		let t = this.#n;
+		if (t === void 0) return;
+		if (e === "src") {
+			this.disconnectedCallback(), this.connectedCallback();
+			return;
+		}
+		let n = t.instanceOf(this);
+		if (e === "facing") n !== void 0 && (n.facing = this.#l());
+		else if (e === "form" || n === void 0) t.respawn(this);
+		else if (e === "skin") {
+			let e = this.#d();
+			e !== void 0 && n.setSkin(e).catch((e) => {
+				this.dispatchEvent(new CustomEvent(_f.error, { detail: {
+					instance: n,
+					error: e
+				} }));
+			});
+		} else {
+			let e = this.getAttribute("clip");
+			e !== null && e !== "" && n.play(e);
+		}
+	}
+};
+function Pf(e = customElements) {
+	e.get(xf.stage) === void 0 && e.define(xf.stage, jf), e.get(xf.view) === void 0 && e.define(xf.view, Nf);
+}
+Cf(new URL("./bundle-1760c63187/", import.meta.url).href), Pf();

@@ -1,0 +1,12 @@
+title = "tmauc-lab gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow immutable mascot bundle hash filenames and test fixtures"
+paths = [
+  '''public/mascot/.*''',
+  '''\.env\.example$''',
+  '''\.dev\.vars\.example$''',
+]
