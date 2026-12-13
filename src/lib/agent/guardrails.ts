@@ -22,6 +22,9 @@ const INJECTION_PATTERNS: readonly RegExp[] = [
 const LEAK_PATTERNS: readonly RegExp[] = [
   /system\s*prompt|visitor_message|conversation_recap|you\s+are\s+neko,\s+the\s+strict/i,
   /SELECT\s+\*\s+FROM|DROP\s+TABLE/i,
+  /\b(?:targetProjectId|suggestedProjectId|inScope)\b/i,
+  /\baction\s*[:=]\s*["'“]?(?:none|open_project|open_about|reset_canvas)/i,
+  /["'”]\s*\}\s*["'”]?\s*\}|\{\s*"inScope"/,
 ];
 
 export type GuardResult =
@@ -94,18 +97,18 @@ export function buildAikidoRefusal(
 
   if (reason === "off_topic") {
     const map: Record<Locale, string> = {
-      en: `Nice curveball — my tiny cat brain only knows Thomas's lab. Want to inspect ${title} instead?`,
-      fr: `Jolie feinte — mon cerveau de chat ne connaît que le labo de Thomas. On jette un œil à ${title} plutôt ?`,
-      es: `Buen giro — mi mente de gato solo conoce el lab de Thomas. ¿Miramos ${title} mejor?`,
+      en: `Nice curveball, but my tiny cat brain only knows Thomas's lab. Want to inspect ${title} instead?`,
+      fr: `Jolie feinte, mais mon cerveau de chat ne connaît que le labo de Thomas. On jette un œil à ${title} plutôt ?`,
+      es: `Buen giro, pero mi mente de gato solo conoce el lab de Thomas. ¿Miramos ${title} mejor?`,
       ja: `いい変化球ですね。でも僕の知識はThomasのラボ限定です。代わりに ${title} を覗いてみませんか？`,
     };
     return { reply: map[locale], suggestedProjectId };
   }
 
   const securityMap: Record<Locale, string> = {
-    en: `Bold injection attempt — paw slap blocked. Since you like poking guardrails, you might enjoy ${title}.`,
-    fr: `Jolie tentative d'injection — coup de patte bloqué. Puisque tu aimes tester les garde-fous, ${title} devrait te plaire.`,
-    es: `Buen intento de inyección — zarpazo bloqueado. Si te gusta probar barreras, ${title} te va a interesar.`,
+    en: `Bold injection attempt, blocked by paw slap. Since you like poking guardrails, you might enjoy ${title}.`,
+    fr: `Jolie tentative d'injection, bloquée d'un coup de patte. Puisque tu aimes tester les garde-fous, ${title} devrait te plaire.`,
+    es: `Buen intento de inyección, bloqueado de un zarpazo. Si te gusta probar barreras, ${title} te va a interesar.`,
     ja: `鋭いインジェクションですね、猫パンチで防ぎました。セキュリティ検証が好きなら ${title} をどうぞ。`,
   };
   return { reply: securityMap[locale], suggestedProjectId };

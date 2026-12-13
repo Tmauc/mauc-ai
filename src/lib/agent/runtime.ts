@@ -1,8 +1,9 @@
 import { Effect } from "effect";
 import type { KnowledgeIndex } from "../../knowledge/service";
-import { runDeterministicDecision } from "./deterministic";
+import { GREETING_RE, inferSuggestedProjectId, runDeterministicDecision } from "./deterministic";
 import { callGeminiDecision, type GeminiConfig } from "./gemini";
 import { buildAikidoRefusal, postOutputGuard, preInputGuard, sanitizeHistory } from "./guardrails";
+import { detectMessageLocale, isProfileQuery } from "./intent";
 import { callOllamaDecision, type OllamaConfig } from "./ollama";
 import { buildAgentSystemPrompt, buildUntrustedUserPayload } from "./prompt";
 import type { AgentRequest, AgentResponse, AgentTraceSpan, LlmDecision } from "./schema";
@@ -14,6 +15,15 @@ export interface AgentRuntimeConfig {
   readonly budgetExceeded?: boolean;
 }
 
+function resolveProjectId(
+  id: string | null | undefined,
+  skip: boolean,
+  knowledge: KnowledgeIndex,
+): string | null {
+  if (skip || !knowledge.isValidProjectId(id)) return null;
+  return id ?? null;
+}
+
 function finalizeDecision(
   decision: LlmDecision,
   req: AgentRequest,
@@ -22,31 +32,31 @@ function finalizeDecision(
   spans: AgentTraceSpan[],
   startMs: number,
 ): AgentResponse {
-  const safeTarget = knowledge.isValidProjectId(decision.targetProjectId)
-    ? (decision.targetProjectId ?? null)
-    : null;
-  const safeSuggest = knowledge.isValidProjectId(decision.suggestedProjectId)
-    ? (decision.suggestedProjectId ?? null)
-    : null;
+  const isGreeting = GREETING_RE.test(req.message.trim());
+  const isProfile = isProfileQuery(req.message);
+  const rawReply = decision.reply.trim();
+  const base = postOutputGuard(rawReply, req.locale)
+    ? decision
+    : runDeterministicDecision(req.message, req.locale, knowledge);
 
-  let reply = decision.reply.trim();
-  let status: AgentResponse["status"] = decision.inScope ? "answered" : "deflected";
-  let suggested = safeSuggest;
-
-  if (!postOutputGuard(reply, req.locale)) {
-    const fallback = buildAikidoRefusal(req.locale, "off_topic", knowledge);
-    reply = fallback.reply;
-    suggested = fallback.suggestedProjectId;
-    status = "deflected";
-  }
+  const skipProject = isGreeting || isProfile;
+  const target = resolveProjectId(base.targetProjectId, skipProject, knowledge);
+  const explicitSuggest = resolveProjectId(base.suggestedProjectId, skipProject, knowledge);
+  const reply = base.reply.trim();
+  const inScope = isProfile ? true : base.inScope;
+  const suggested =
+    explicitSuggest ??
+    (skipProject
+      ? null
+      : inferSuggestedProjectId(reply, req.message, inScope, req.locale, knowledge));
 
   return {
     reply,
-    action: decision.action === "open_project" && !safeTarget ? "none" : decision.action,
-    targetProjectId: safeTarget,
+    action: base.action === "open_project" && !target ? "none" : base.action,
+    targetProjectId: target,
     suggestedProjectId: suggested,
-    mood: decision.mood,
-    status,
+    mood: isProfile && base.mood === "surprise" ? "idle" : base.mood,
+    status: inScope ? "answered" : "deflected",
     trace: { provider: providerLabel, totalMs: Math.round(performance.now() - startMs), spans },
   };
 }
@@ -77,12 +87,26 @@ export function runAgentPipeline(
       };
     }
 
+    const replyLocale = detectMessageLocale(guard.clean, req.locale);
+    if (GREETING_RE.test(guard.clean)) {
+      const greeting = runDeterministicDecision(guard.clean, replyLocale, knowledge);
+      spans.push({ stage: "fast.greeting", durationMs: 0 });
+      return finalizeDecision(
+        greeting,
+        { ...req, locale: replyLocale },
+        knowledge,
+        "local",
+        spans,
+        startMs,
+      );
+    }
+
     const validActive = knowledge.isValidProjectId(req.activeProject)
       ? req.activeProject
       : undefined;
     const safeHistory = sanitizeHistory(req.history);
-    const contextBlock = knowledge.buildContextBlock(guard.clean, req.locale, validActive);
-    const systemPrompt = buildAgentSystemPrompt(req.locale, contextBlock);
+    const contextBlock = knowledge.buildContextBlock(guard.clean, replyLocale, validActive);
+    const systemPrompt = buildAgentSystemPrompt(replyLocale, contextBlock);
     const userPayload = buildUntrustedUserPayload(guard.clean, safeHistory);
 
     const llmStart = performance.now();
@@ -110,11 +134,18 @@ export function runAgentPipeline(
     }
 
     if (!decision) {
-      decision = runDeterministicDecision(guard.clean, req.locale, knowledge);
+      decision = runDeterministicDecision(guard.clean, replyLocale, knowledge);
       providerLabel = "local";
     }
 
     spans.push({ stage: "llm", durationMs: Math.round(performance.now() - llmStart) });
-    return finalizeDecision(decision, req, knowledge, providerLabel, spans, startMs);
+    return finalizeDecision(
+      decision,
+      { ...req, locale: replyLocale },
+      knowledge,
+      providerLabel,
+      spans,
+      startMs,
+    );
   });
 }

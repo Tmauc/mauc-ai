@@ -88,7 +88,8 @@ describe("Zero-mock React 19 UI components & accessibility", () => {
       </div>,
     );
 
-    expect(screen.getByRole("link", { name: "JA" }).getAttribute("href")).toBe("/ja/");
+    await user.click(screen.getByRole("button", { name: /Changer de langue/i }));
+    expect(screen.getByRole("link", { name: /日本語/i }).getAttribute("href")).toBe("/ja/");
     await user.click(screen.getByRole("button", { name: /Lancer l'audit K001/i }));
     expect(screen.getByText(/Tous les katas validés/i)).toBeTruthy();
 

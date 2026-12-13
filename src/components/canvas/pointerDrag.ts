@@ -3,6 +3,7 @@ import type { SpringBody } from "../../lib/physics/spring";
 
 interface DragState {
   readonly id: string;
+  readonly card: HTMLElement;
   readonly startX: number;
   readonly startY: number;
   readonly origX: number;
@@ -17,6 +18,7 @@ export function attachPointerDrag(options: {
   readonly getBounds: () => StageBounds;
   readonly getDrawerReserve: () => number;
   readonly onWake: () => void;
+  readonly onLayoutDirty: () => void;
   readonly onActivate: (id: string) => void;
 }): () => void {
   let activeDrag: DragState | null = null;
@@ -31,9 +33,11 @@ export function attachPointerDrag(options: {
     if (!body) return;
     topZ += 1;
     card.style.zIndex = String(topZ);
+    card.dataset.dragging = "true";
     body.dragging = true;
     activeDrag = {
       id,
+      card,
       startX: ev.clientX,
       startY: ev.clientY,
       origX: body.x,
@@ -59,11 +63,13 @@ export function attachPointerDrag(options: {
     body.y = nextY;
     body.targetX = nextX;
     body.targetY = nextY;
+    options.onLayoutDirty();
   };
 
   const onPointerUp = (): void => {
     if (!activeDrag) return;
-    const { id, moved } = activeDrag;
+    const { id, card, moved } = activeDrag;
+    card.dataset.dragging = "false";
     const body = options.bodies.get(id);
     activeDrag = null;
     if (body) {
@@ -75,8 +81,13 @@ export function attachPointerDrag(options: {
       );
       body.targetX = clamped.x;
       body.targetY = clamped.y;
+      if (options.getDrawerReserve() === 0) {
+        body.homeX = clamped.x;
+        body.homeY = clamped.y;
+      }
     }
     if (!moved) options.onActivate(id);
+    options.onLayoutDirty();
     options.onWake();
   };
 

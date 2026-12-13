@@ -3,13 +3,39 @@ import type { KnowledgeIndex } from "../../knowledge/service";
 import { buildAikidoRefusal } from "./guardrails";
 import type { LlmDecision } from "./schema";
 
-const GREETING_RE =
-  /^(hi|hello|hey|bonjour|salut|coucou|hola|buenas|こんにちは|やあ|はじめまして)[!?. ]*$/i;
+export const GREETING_RE =
+  /^(yo+|hi+|hello+|hey+|sup|what'?s\s*up|bonjour|salut|coucou|wesh|slt|cc|ca\s*va|ça\s*va|hola|buenas|こんにちは|やあ|はじめまして)[!?. ]*$/i;
 const ABOUT_RE =
-  /\b(about|career|bio|experience|nalo|epitech|parcours|profil|cv|quien|experiencia)\b|経歴|プロフィール|学歴/i;
+  /\b(about|career|bio|experience|education|stud(?:y|ies|ied)|school|degree|nalo|epitech|parcours|profil|etudes?|études?|ecole|école|dipl[oô]me|master|cv|quien|experiencia|estudios)\b|経歴|プロフィール|学歴/i;
 const RESET_RE = /\b(reset|rearrange|clean|ranger|reinitialiser|reiniciar)\b|リセット/i;
 const OPEN_INTENT_RE = /\b(open|show|launch|voir|ouvre|ouvrir|montre|abrir|mostrar)\b|開い|見せ/i;
 const LIST_RE = /\b(projects?|repos?|work|portfolio|projets?|proyectos?)\b|プロジェクト|作品/i;
+
+export function inferSuggestedProjectId(
+  reply: string,
+  message: string,
+  inScope: boolean,
+  locale: Locale,
+  knowledge: KnowledgeIndex,
+): string | null {
+  const lower = reply.toLowerCase();
+  for (const project of knowledge.projects) {
+    if (!project.visible) continue;
+    const titleLower = project.title.toLowerCase();
+    const keywords = titleLower.split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+    if (
+      lower.includes(titleLower) ||
+      lower.includes(project.id.toLowerCase()) ||
+      keywords.some((w) => lower.includes(w))
+    ) {
+      return project.id;
+    }
+  }
+  if (!inScope) {
+    return knowledge.retrieve(message, locale, 1)[0]?.id ?? null;
+  }
+  return null;
+}
 
 export function runDeterministicDecision(
   message: string,
@@ -20,10 +46,10 @@ export function runDeterministicDecision(
 
   if (GREETING_RE.test(trimmed)) {
     const greetings: Record<Locale, string> = {
-      en: "Hey there! Ask me about Thomas's projects, AI architecture, or security work — or tap any specimen on the desk.",
-      fr: "Salut ! Demande-moi n'importe quoi sur les projets de Thomas, son architecture IA ou la sécurité — ou clique sur un spécimen.",
-      es: "¡Hola! Pregúntame sobre los proyectos de Thomas, su arquitectura IA o seguridad — o toca cualquier espécimen.",
-      ja: "こんにちは！Thomasのプロジェクト、AI設計、セキュリティ監査について何でも聞いてください。",
+      en: "Yo! Just napping on the grid. Ask me anything about Thomas or his projects.",
+      fr: "Yo ! Je faisais une micro-sieste sur la grille. Tu veux explorer quoi dans le labo ?",
+      es: "¡Buenas! Estaba descansando en la mesa. ¿Qué te apetece explorar del lab?",
+      ja: "やあ！作業台でひなたぼっこしてました。気になるプロジェクトがあれば何でも聞いてね。",
     };
     return {
       inScope: true,
@@ -80,7 +106,7 @@ export function runDeterministicDecision(
     const shouldOpen = OPEN_INTENT_RE.test(trimmed);
     return {
       inScope: true,
-      reply: `${top.title} — ${top.summary}`,
+      reply: `${top.title}: ${top.summary}`,
       action: shouldOpen ? "open_project" : "none",
       targetProjectId: shouldOpen ? top.id : null,
       suggestedProjectId: shouldOpen ? null : top.id,

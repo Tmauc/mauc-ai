@@ -3,6 +3,13 @@ import type { DetailedHTMLProps, HTMLAttributes } from "react";
 declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
+      "mascot-stage": DetailedHTMLProps<
+        HTMLAttributes<HTMLElement> & {
+          src?: string;
+          follow?: "pointer";
+        },
+        HTMLElement
+      >;
       "mascot-view": DetailedHTMLProps<
         HTMLAttributes<HTMLElement> & {
           skin?: string;
@@ -11,6 +18,7 @@ declare module "react" {
           facing?: "left" | "right";
           interactive?: "true" | "false";
           motion?: "always" | "auto";
+          follow?: "pointer";
           paused?: boolean;
           src?: string;
         },

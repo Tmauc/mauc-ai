@@ -16,3 +16,9 @@
 
 /mascot/mascot.js
   Cache-Control: public, max-age=300, must-revalidate
+
+/cards/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/brand/*
+  Cache-Control: public, max-age=31536000, immutable

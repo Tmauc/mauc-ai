@@ -23,7 +23,7 @@ export function callOllamaRaw(
           model: config.model,
           stream: false,
           format,
-          options: { temperature: 0.35, num_predict: 360 },
+          options: { temperature: 0.2, num_predict: 320 },
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userPayload },

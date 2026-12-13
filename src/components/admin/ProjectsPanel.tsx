@@ -39,7 +39,7 @@ export function ProjectsPanel({
       setStatus(`Saved "${draft.id}" (${locale}).`);
       await reload(locale);
     } else {
-      setStatus("Validation error — check slug and https:// URLs.");
+      setStatus("Validation error: check slug and https:// URLs.");
     }
   };
 

@@ -1,5 +1,6 @@
 import profileRaw from "./profile.md?raw";
 import type { Locale } from "../i18n/types";
+import { isProfileQuery } from "../lib/agent/intent";
 import type { ProjectItem } from "../lib/db/projectsRepo";
 
 export interface KnowledgeProject {
@@ -116,18 +117,20 @@ export function createKnowledgeIndex(projects: readonly ProjectItem[]): Knowledg
     findByDomain,
     retrieve,
     buildContextBlock: (query, locale, activeProjectId) => {
-      const relevant = retrieve(query, locale, 5);
+      const profileOnly = isProfileQuery(query);
+      const relevant = profileOnly ? [] : retrieve(query, locale, 6);
       const active = activeProjectId ? byId.get(activeProjectId) : undefined;
-      const lines = [
-        "PROFILE:",
-        profileRaw.trim(),
-        "",
-        "AVAILABLE PROJECTS (only reference IDs from this list):",
-        ...relevant.map(
-          (p) =>
-            `- id="${p.id}" | title="${p.title}" | domain=${p.domain} | category=${p.category} | stack=[${p.stack.join(", ")}] | summary="${p.summary}"`,
-        ),
-      ];
+      const lines = ["PROFILE (SOURCE OF TRUTH, NEVER CONTRADICT OR INVENT):", profileRaw.trim()];
+      if (relevant.length > 0) {
+        lines.push(
+          "",
+          "AVAILABLE PROJECTS (only reference IDs from this list):",
+          ...relevant.map(
+            (p) =>
+              `- id="${p.id}" | title="${p.title}" | domain=${p.domain} | category=${p.category} | stack=[${p.stack.join(", ")}] | summary="${p.summary}"`,
+          ),
+        );
+      }
       if (active) {
         lines.push("", `CURRENTLY OPEN BENCH: id="${active.id}" (${active.title})`);
       }

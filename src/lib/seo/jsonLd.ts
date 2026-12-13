@@ -20,7 +20,7 @@ export function buildPortfolioJsonLd(input: {
         "@type": "WebSite",
         "@id": `${origin}/#website`,
         url: origin,
-        name: "mauc.ai — Thomas Mauconduit Lab",
+        name: "mauc.ai | Thomas Mauconduit Lab",
         inLanguage: bcp47,
       },
       {

@@ -21,6 +21,49 @@ function getVoiceLabel(messages: MessageDict, voice: VoiceSnapshot): string {
   return t(messages, "mascot.voiceStart");
 }
 
+function MicIcon({ active }: { readonly active: boolean }) {
+  return active ? (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="7" height="7" rx="1.5" />
+    </svg>
+  ) : (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 10a7 7 0 0 0 14 0" />
+      <line x1="12" y1="17" x2="12" y2="21" />
+    </svg>
+  );
+}
+
+function SendIcon() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 19V5" />
+      <path d="m6 11 6-6 6 6" />
+    </svg>
+  );
+}
+
 export function MascotComposer({
   messages,
   input,
@@ -31,10 +74,20 @@ export function MascotComposer({
   onSubmit,
 }: MascotComposerProps) {
   const voiceLabel = getVoiceLabel(messages, voice);
+  const canSend = !loading && input.trim().length > 0;
+  const listening = voice.phase === "listening";
+  const showVoiceStatus =
+    voice.phase === "listening" ||
+    voice.phase === "loading" ||
+    voice.phase === "transcribing" ||
+    voice.phase === "error";
 
   return (
-    <div className="mt-3">
-      <form onSubmit={onSubmit} className="flex items-center gap-1.5">
+    <div className="mt-2.5">
+      <form
+        onSubmit={onSubmit}
+        className="flex items-center gap-1 rounded-full border border-[var(--lab-line)] bg-[var(--lab-bg)]/80 p-1 transition-colors focus-within:border-[var(--lab-ink)] focus-within:bg-[var(--lab-surface)]"
+      >
         <label htmlFor="neko-prompt-input" className="sr-only">
           {t(messages, "mascot.inputLabel")}
         </label>
@@ -47,37 +100,38 @@ export function MascotComposer({
             onInputChange(ev.target.value);
           }}
           placeholder={t(messages, "mascot.inputPlaceholder")}
-          className="min-h-10 flex-1 rounded-lg border border-[var(--lab-line-strong)] bg-[var(--lab-surface)] px-3 text-xs text-[var(--lab-ink)] placeholder:text-[var(--lab-muted)]"
+          className="h-7 min-w-0 flex-1 bg-transparent px-2 text-xs text-[var(--lab-ink)] placeholder:text-[var(--lab-muted)] focus:outline-none"
         />
         {voice.supported ? (
           <button
             type="button"
             onClick={onToggleVoice}
-            aria-pressed={voice.phase === "listening"}
+            aria-pressed={listening}
             aria-label={voiceLabel}
             title={voiceLabel}
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border text-xs transition-colors ${
-              voice.phase === "listening"
-                ? "border-red-600 bg-red-600 text-white"
-                : "border-[var(--lab-line-strong)] bg-[var(--lab-bg)] text-[var(--lab-ink)]"
+            className={`inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${
+              listening
+                ? "bg-red-600 text-white"
+                : "text-[var(--lab-muted)] hover:bg-[var(--lab-line)]/50 hover:text-[var(--lab-ink)]"
             }`}
           >
-            {voice.phase === "listening" ? "■" : "🎙"}
+            <MicIcon active={listening} />
           </button>
         ) : null}
         <button
           type="submit"
-          disabled={loading || input.trim().length === 0}
-          className="inline-flex h-10 shrink-0 items-center rounded-lg bg-[var(--lab-ink)] px-3 font-mono text-xs font-medium text-[var(--lab-surface)] disabled:opacity-40"
+          disabled={!canSend}
+          aria-label={t(messages, "mascot.send")}
+          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--lab-ink)] text-[var(--lab-surface)] transition-opacity disabled:cursor-default disabled:opacity-25"
         >
-          {t(messages, "mascot.send")}
+          <SendIcon />
         </button>
       </form>
-      <p className="mt-1.5 font-mono text-[10px] text-[var(--lab-muted)]">
-        {voice.phase === "error"
-          ? t(messages, "mascot.voiceError")
-          : t(messages, "mascot.voiceLocalNote")}
-      </p>
+      {showVoiceStatus ? (
+        <p className="mt-1 px-1 font-mono text-[10px] text-[var(--lab-muted)]">
+          {voice.phase === "error" ? t(messages, "mascot.voiceError") : voiceLabel}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -5,7 +5,7 @@
     "domain": "ui",
     "year": "2026",
     "benchKind": "prismo",
-    "accent": "#2563eb",
+    "accent": "#ff6b35",
     "githubUrl": "https://github.com/Tmauc/prismo",
     "liveUrl": "https://github.com/Tmauc/prismo",
     "stack": ["React 19", "CSS Houdini", "TypeScript", "Zero-Runtime Core"],
@@ -14,35 +14,43 @@
     "translations": {
       "en": {
         "title": "Prismo",
-        "tagline": "Holographic optical foil & physics card engine",
-        "summary": "Framework-agnostic prismatic foil and spring-tilt shaders built for 60fps tactile cards with zero WebGL overhead.",
+        "tagline": "Holographic foil cards in pure CSS and React",
+        "summary": "60fps holographic foil and spring-tilt cards for React with no WebGL. Published on npm as @prismojs/react.",
         "highlights": [
-          "Specular dispersion presets",
-          "Spring inertia tilt",
-          "Accessible reduced-motion fallback"
+          "Six foil presets with live specular shine",
+          "Smooth spring tilt physics",
+          "Respects reduced-motion preferences"
         ]
       },
       "fr": {
         "title": "Prismo",
-        "tagline": "Moteur optique holographique & cartes physiques",
-        "summary": "Reflets prismatiques et inclinaison à ressort 60 fps sans surcharge WebGL, publiés sur npm (@prismojs/react).",
+        "tagline": "Cartes holographiques en pur CSS et React",
+        "summary": "Reflets holographiques et inclinaison physique à 60 fps sans WebGL. Publié sur npm sous @prismojs/react.",
         "highlights": [
-          "Préréglages de dispersion spectrale",
-          "Inertie physique fluide",
-          "Repli respectant prefers-reduced-motion"
+          "Six rendus holographiques prêts à l'emploi",
+          "Inclinaison physique à ressort",
+          "Repli propre si reduced-motion est actif"
         ]
       },
       "es": {
         "title": "Prismo",
-        "tagline": "Motor óptico holográfico y tarjetas físicas",
-        "summary": "Efectos prismáticos e inclinación con resortes a 60 fps sin sobrecarga WebGL, publicado en npm.",
-        "highlights": ["Preajustes espectrales", "Inercia física suave", "Soporte reduced-motion"]
+        "tagline": "Tarjetas holográficas en CSS puro y React",
+        "summary": "Efectos holográficos e inclinación física a 60 fps sin WebGL. Publicado en npm como @prismojs/react.",
+        "highlights": [
+          "Seis acabados holográficos en vivo",
+          "Inclinación física suave",
+          "Soporte completo para reduced-motion"
+        ]
       },
       "ja": {
         "title": "Prismo",
-        "tagline": "ホログラフィック光学フォイル & 物理カードエンジン",
-        "summary": "WebGL不要で60fpsの光学分散とスプリング傾斜を実現するReact向けカードライブラリ。",
-        "highlights": ["光学プリセット", "滑らかな慣性チルト", "reduced-motion対応"]
+        "tagline": "純CSSとReactで作るホログラフィックカード",
+        "summary": "WebGLを使わず60fpsで動くホログラム反射とチルト物理を備えたReact向けカードライブラリ。npm公開中（@prismojs/react）。",
+        "highlights": [
+          "6種類のホログラムプリセット",
+          "滑らかなスプリングチルト",
+          "reduced-motion設定に対応"
+        ]
       }
     }
   },
@@ -52,7 +60,7 @@
     "domain": "ai",
     "year": "2026",
     "benchKind": "ccx",
-    "accent": "#0f766e",
+    "accent": "#1a1a18",
     "githubUrl": "https://github.com/Tmauc/ccx",
     "liveUrl": null,
     "stack": ["TypeScript", "Node.js", "Claude Code", "Codex CLI"],
@@ -61,35 +69,43 @@
     "translations": {
       "en": {
         "title": "ccx & Agents",
-        "tagline": "Multi-agent context engineering & CLI orchestrator",
-        "summary": "Toolkit and session bridge for orchestrating Claude Code, Codex, and multi-agent Discord/terminal workflows with clean context compaction.",
+        "tagline": "Multi-agent CLI bridge and context compaction",
+        "summary": "CLI toolkit to run Claude Code, Codex, and local agents side by side without bloating their context window.",
         "highlights": [
-          "Deterministic context handoffs",
-          "Multi-provider agent routing",
-          "Zero-bloat CLI ergonomics"
+          "Clean context handoffs between agents",
+          "Routes tasks across different CLI providers",
+          "Fast terminal workflow with zero clutter"
         ]
       },
       "fr": {
         "title": "ccx & Agents",
-        "tagline": "Ingénierie de contexte & orchestration multi-agents",
-        "summary": "Boîte à outils CLI pour orchestrer Claude Code, Codex et des agents autonomes avec compaction propre du contexte.",
+        "tagline": "Pont CLI multi-agents et compaction de contexte",
+        "summary": "Outil CLI pour faire tourner Claude Code, Codex et des agents locaux ensemble sans saturer leur fenêtre de contexte.",
         "highlights": [
-          "Passation déterministe de contexte",
-          "Routage multi-fournisseurs",
-          "Ergonomie CLI rapide"
+          "Passation de contexte propre d'un agent à l'autre",
+          "Routage de tâches multi-fournisseurs",
+          "Ergonomie terminal rapide et directe"
         ]
       },
       "es": {
         "title": "ccx & Agents",
-        "tagline": "Ingeniería de contexto y orquestación multi-agente",
-        "summary": "Herramienta CLI para coordinar Claude Code, Codex y flujos multi-agente con compactación limpia.",
-        "highlights": ["Traspaso determinista", "Enrutamiento multi-modelo", "CLI minimalista"]
+        "tagline": "Puente CLI multi-agente y compactación de contexto",
+        "summary": "Herramienta CLI para coordinar Claude Code, Codex y agentes locales sin saturar la ventana de contexto.",
+        "highlights": [
+          "Traspasos limpios entre agentes",
+          "Enrutamiento entre varios modelos",
+          "Flujo de terminal rápido y ligero"
+        ]
       },
       "ja": {
         "title": "ccx & Agents",
-        "tagline": "マルチエージェント文脈圧縮 & CLIオーケストレーター",
-        "summary": "Claude CodeやCodexなどの開発エージェント間で文脈を効率よく連携・圧縮するCLIツール群。",
-        "highlights": ["決定論的ハンドオフ", "マルチプロバイダ連携", "高速CLI設計"]
+        "tagline": "マルチエージェント連携と文脈圧縮のCLI",
+        "summary": "Claude CodeやCodexなどの開発エージェント間で文脈を軽く保ちながら引き継ぐためのCLIツール群。",
+        "highlights": [
+          "エージェント間のクリーンな文脈引き継ぎ",
+          "複数CLIプロバイダ間のタスク連携",
+          "軽快なターミナル操作"
+        ]
       }
     }
   },
@@ -99,7 +115,7 @@
     "domain": "security",
     "year": "2026",
     "benchKind": "niwa",
-    "accent": "#b45309",
+    "accent": "#00a95c",
     "githubUrl": "https://github.com/Tmauc/niwa",
     "liveUrl": "https://github.com/Tmauc/sonar",
     "stack": ["TypeScript", "Zero-Trust", "Supply-Chain Katas", "Orca Plugin"],
@@ -108,42 +124,42 @@
     "translations": {
       "en": {
         "title": "Sonar & Niwa",
-        "tagline": "Zero-trust repo kata auditor & AI agent control center",
-        "summary": "Niwa enforces offline supply-chain and secret katas (K001–K012) across repos; Sonar provides live observability for local AI agent fleets.",
+        "tagline": "Offline repo security checks and agent monitoring",
+        "summary": "Niwa runs offline security checks (K001 to K012) for secrets and supply-chain risks. Sonar tracks active local AI agents in real time.",
         "highlights": [
-          "pnpm cooldown & SHA-pinned CI checks",
-          "Secret & hidden Unicode scanning",
-          "Live agent telemetry cockpit"
+          "Checks pnpm cooldown and SHA-pinned CI workflows",
+          "Catches leaked secrets and hidden Unicode characters",
+          "Live dashboard for local coding agents"
         ]
       },
       "fr": {
         "title": "Sonar & Niwa",
-        "tagline": "Auditeur kata zero-trust & tour de contrôle agents IA",
-        "summary": "Niwa audite hors-ligne l'hygiène supply-chain et secrets (K001–K012) ; Sonar supervise en direct les flottes d'agents IA locaux.",
+        "tagline": "Audit sécurité hors-ligne et suivi d'agents IA",
+        "summary": "Niwa vérifie vos dépôts hors-ligne (K001 à K012) pour bloquer les secrets et les failles supply-chain. Sonar suit vos agents IA locaux en direct.",
         "highlights": [
-          "Vérification cooldown pnpm & CI SHA-40",
-          "Détection secrets & Unicode caché",
-          "Supervision live des agents"
+          "Contrôle du cooldown pnpm et des actions CI épinglées en SHA-40",
+          "Détection de secrets et de caractères Unicode cachés",
+          "Suivi en direct des agents locaux"
         ]
       },
       "es": {
         "title": "Sonar & Niwa",
-        "tagline": "Auditor kata zero-trust y centro de control IA",
-        "summary": "Niwa verifica higiene supply-chain y secretos offline (K001–K012); Sonar supervisa flotas de agentes IA locales.",
+        "tagline": "Auditoría offline de repos y control de agentes IA",
+        "summary": "Niwa revisa tus repositorios sin conexión (K001 a K012) para detectar secretos y riesgos de supply-chain. Sonar monitoriza tus agentes locales en directo.",
         "highlights": [
-          "Cooldown pnpm y CI con SHA",
-          "Detección de secretos y Unicode oculto",
-          "Telemetría de agentes"
+          "Revisión de cooldown en pnpm y CI fijada por SHA",
+          "Detección de secretos y caracteres Unicode ocultos",
+          "Panel en directo para agentes locales"
         ]
       },
       "ja": {
         "title": "Sonar & Niwa",
-        "tagline": "ゼロトラスト・リポジトリ監査 & AIエージェント管制",
-        "summary": "Niwaはサプライチェーンと秘密情報のカタ（K001〜K012）をオフライン監査し、SonarはローカルAIエージェント群を監視します。",
+        "tagline": "オフライン保安監査とローカルAI監視",
+        "summary": "Niwaはサプライチェーンと秘密情報のルール（K001〜K012）をオフライン検証し、SonarはローカルAIエージェントの稼働を監視します。",
         "highlights": [
-          "pnpmクールダウン & SHA固定CI検証",
-          "秘密情報・不可視Unicode検出",
-          "エージェント稼働監視"
+          "pnpmクールダウンとCIのSHA固定を検証",
+          "秘密情報と不可視Unicode文字を検出",
+          "ローカルエージェントの稼働監視"
         ]
       }
     }
@@ -154,7 +170,7 @@
     "domain": "ai",
     "year": "2026",
     "benchKind": "waypoint",
-    "accent": "#4f46e5",
+    "accent": "#2e4fa8",
     "githubUrl": "https://github.com/Tmauc/waypoint",
     "liveUrl": null,
     "stack": ["Effect-TS", "Schema", "Cloudflare Workers", "Structured Outputs"],
@@ -163,42 +179,42 @@
     "translations": {
       "en": {
         "title": "Waypoint",
-        "tagline": "Typed Effect-TS agent pipelines with bounded guardrails",
-        "summary": "Composable functional runtime for LLM routing, schema-validated tool calls, deterministic fallbacks, and latency span tracing.",
+        "tagline": "Typed Effect-TS pipelines for AI agents",
+        "summary": "Small Effect-TS runtime for routing models, checking outputs against schemas, and catching prompt injections before they hit the LLM.",
         "highlights": [
-          "Typed Effect.Layer providers",
-          "5-layer prompt injection defense",
-          "Deterministic zero-token fallback"
+          "Swappable model providers with Effect.Layer",
+          "Five-layer prompt injection filter",
+          "Local fallback with zero tokens spent"
         ]
       },
       "fr": {
         "title": "Waypoint",
-        "tagline": "Pipelines d'agents Effect-TS typés & garde-fous stricts",
-        "summary": "Runtime fonctionnel composable pour le routage LLM, les schémas typés, les garde-fous anti-injection et le tracing de latence.",
+        "tagline": "Pipelines Effect-TS typés pour agents IA",
+        "summary": "Petit runtime Effect-TS pour router les modèles, valider les sorties par schéma et bloquer les injections avant d'appeler le LLM.",
         "highlights": [
-          "Fournisseurs via Effect.Layer",
-          "Défense anti-injection 5 couches",
-          "Repli déterministe zéro token"
+          "Fournisseurs interchangeables via Effect.Layer",
+          "Filtre anti-injection en cinq couches",
+          "Repli local sans consommer de tokens"
         ]
       },
       "es": {
         "title": "Waypoint",
-        "tagline": "Pipelines de agentes Effect-TS tipados y seguros",
-        "summary": "Runtime funcional para enrutamiento LLM, salidas validadas por esquema, guardrails y trazas de latencia.",
+        "tagline": "Pipelines Effect-TS tipados para agentes IA",
+        "summary": "Runtime en Effect-TS para enrutar modelos, validar respuestas con esquemas y frenar inyecciones antes de llamar al LLM.",
         "highlights": [
-          "Capas Effect.Layer intercambiables",
-          "Defensa anti-inyección en 5 capas",
-          "Fallback determinista"
+          "Proveedores intercambiables con Effect.Layer",
+          "Filtro anti-inyección de cinco capas",
+          "Respaldo local sin gastar tokens"
         ]
       },
       "ja": {
         "title": "Waypoint",
         "tagline": "型安全なEffect-TSエージェントパイプライン",
-        "summary": "LLMルーティング、スキーマ検証、5層ガードレール、レイテンシ計測を合成可能に実装したEffect-TSランタイム。",
+        "summary": "モデル振り分け、スキーマ検証、プロンプトインジェクション防御をまとめて扱う小さなEffect-TSランタイム。",
         "highlights": [
-          "Effect.Layerによる差し替え設計",
-          "5層プロンプトインジェクション防御",
-          "決定論的フォールバック"
+          "Effect.Layerでモデルを差し替え可能",
+          "5層のプロンプトインジェクション対策",
+          "トークン消費ゼロのローカルフォールバック"
         ]
       }
     }
@@ -209,7 +225,7 @@
     "domain": "fullstack",
     "year": "2026",
     "benchKind": "weddi",
-    "accent": "#9f1239",
+    "accent": "#6b2d3e",
     "githubUrl": "https://github.com/Tmauc/shipyard",
     "liveUrl": "https://weddi.events",
     "stack": ["Next.js", "TypeScript", "Shipyard Architecture", "Edge Deploy"],
@@ -218,42 +234,42 @@
     "translations": {
       "en": {
         "title": "Weddi / Shipyard",
-        "tagline": "Editorial wedding SaaS & multi-tenant web platform",
-        "summary": "Solo-built event platform (weddi.events) powered by the Shipyard template architecture: tailored guest journeys, RSVP flows, and instant custom sites.",
+        "tagline": "Custom wedding websites and live RSVP platform",
+        "summary": "Wedding platform (weddi.events) built on my Shipyard template core. Couples get a tailored site, custom domain, and live guest RSVP tracking.",
         "highlights": [
-          "Bespoke editorial wedding themes",
-          "Real-time RSVP & guest management",
-          "Reusable Shipyard starter core"
+          "Custom editorial themes per event",
+          "Live RSVP and dietary tracking",
+          "Reusable Shipyard multi-tenant core"
         ]
       },
       "fr": {
         "title": "Weddi / Shipyard",
-        "tagline": "SaaS mariage éditorial & plateforme multi-tenant",
-        "summary": "Plateforme événementielle (weddi.events) propulsée par Shipyard : parcours invités sur mesure, RSVP temps réel et sites publiés en un clic.",
+        "tagline": "Sites de mariage sur mesure et gestion RSVP",
+        "summary": "Plateforme de mariage (weddi.events) bâtie sur mon socle Shipyard. Chaque couple dispose d'un site sur mesure, de son domaine et d'un suivi RSVP en direct.",
         "highlights": [
-          "Thèmes éditoriaux sur mesure",
-          "Gestion RSVP et invités temps réel",
-          "Socle modulaire Shipyard"
+          "Thèmes éditoriaux personnalisés par mariage",
+          "Suivi RSVP et régimes alimentaires en direct",
+          "Socle multi-tenant Shipyard réutilisable"
         ]
       },
       "es": {
         "title": "Weddi / Shipyard",
-        "tagline": "SaaS editorial de bodas y plataforma multi-tenant",
-        "summary": "Plataforma de eventos (weddi.events) construida sobre Shipyard: experiencias personalizadas para invitados y gestión RSVP.",
+        "tagline": "Webs de boda a medida y gestión RSVP en vivo",
+        "summary": "Plataforma de bodas (weddi.events) construida sobre mi base Shipyard. Cada pareja tiene su web, dominio propio y control de confirmaciones en vivo.",
         "highlights": [
           "Temas editoriales a medida",
-          "Gestión RSVP en tiempo real",
-          "Núcleo modular Shipyard"
+          "Control de asistencia y menús en directo",
+          "Base multi-tenant Shipyard reutilizable"
         ]
       },
       "ja": {
         "title": "Weddi / Shipyard",
-        "tagline": "エディトリアル・ウェディングSaaS & マルチテナント基盤",
-        "summary": "Shipyardアーキテクチャ上に構築したイベントSaaS（weddi.events）。招待客体験とRSVP管理を一貫提供。",
+        "tagline": "カスタム結婚式サイトとRSVP管理SaaS",
+        "summary": "自作のShipyard基盤上で動くウェディング向けSaaS（weddi.events）。専用サイト、独自ドメイン、リアルタイムRSVP管理を提供します。",
         "highlights": [
-          "洗練されたエディトリアルテーマ",
-          "リアルタイムRSVP管理",
-          "再利用可能なShipyardコア"
+          "イベントごとのカスタムテーマ",
+          "リアルタイムの出欠・食事管理",
+          "再利用できるShipyardマルチテナント基盤"
         ]
       }
     }
@@ -264,7 +280,7 @@
     "domain": "civic",
     "year": "2026",
     "benchKind": "qui-dit-quoi",
-    "accent": "#1d4ed8",
+    "accent": "#6c3bff",
     "githubUrl": "https://github.com/Tmauc/qui-dit-quoi",
     "liveUrl": null,
     "stack": ["Next.js", "TypeScript", "WCAG 2.2 AA", "Source-Verified Data"],
@@ -273,42 +289,42 @@
     "translations": {
       "en": {
         "title": "Qui dit quoi",
-        "tagline": "Neutral, source-verified French 2027 election comparator",
-        "summary": "Civic comparator built on a strict editorial rule — no primary source, no published claim — featuring swipeable cards, duels, political axis, and axe WCAG 2.2 AA audits.",
+        "tagline": "Source-checked comparator for the 2027 French election",
+        "summary": "Neutral election comparator built around one rule: nothing gets published without a primary source. Includes card swipe, head-to-head duels, political axis, and automated accessibility checks.",
         "highlights": [
-          "Every position linked to a primary quote",
-          "Duel view, Chapel Hill axis & quiz",
-          "Automated axe WCAG 2.2 AA pipeline"
+          "Every claim links back to an exact primary quote",
+          "Duel mode, Chapel Hill political axis, and quiz",
+          "Automated WCAG 2.2 AA accessibility pipeline"
         ]
       },
       "fr": {
         "title": "Qui dit quoi",
-        "tagline": "Comparateur neutre et sourcé de la présidentielle 2027",
-        "summary": "Outil civique fondé sur une règle stricte — pas de source primaire, pas de position — avec cartes comparatives, duel, axe politique, quiz et audit WCAG 2.2 AA.",
+        "tagline": "Comparateur sourcé pour la présidentielle 2027",
+        "summary": "Comparateur neutre basé sur une règle simple : aucune position publiée sans source primaire. Inclut cartes à swiper, duels, axe politique et audits d'accessibilité.",
         "highlights": [
-          "Chaque position liée à sa source exacte",
-          "Duel, axe Chapel Hill et quiz civique",
-          "Pipeline d'audit axe WCAG 2.2 AA"
+          "Chaque position pointe vers sa citation d'origine",
+          "Mode duel, axe Chapel Hill et quiz",
+          "Audit d'accessibilité WCAG 2.2 AA automatisé"
         ]
       },
       "es": {
         "title": "Qui dit quoi",
-        "tagline": "Comparador neutral y con fuentes para elecciones 2027",
-        "summary": "Plataforma cívica con regla editorial estricta — sin fuente primaria no hay posición — con tarjetas, duelos, eje político y auditoría WCAG 2.2 AA.",
+        "tagline": "Comparador con fuentes para las elecciones de 2027",
+        "summary": "Comparador neutral con una regla clara: ninguna postura se publica sin fuente primaria. Incluye tarjetas, duelos, eje político y auditorías de accesibilidad.",
         "highlights": [
-          "Cada postura verificada con cita primaria",
-          "Vista duelo, eje político y quiz",
-          "Auditoría automatizada WCAG 2.2 AA"
+          "Cada postura enlazada a su cita original",
+          "Modo duelo, eje Chapel Hill y cuestionario",
+          "Auditoría automática WCAG 2.2 AA"
         ]
       },
       "ja": {
         "title": "Qui dit quoi",
-        "tagline": "一次出典検証付き・2027年フランス大統領選比較ツール",
-        "summary": "「一次出典なき主張は掲載しない」原則で構築した中立的な政策比較アプリ。カード比較・対決表示・政治軸・WCAG 2.2 AA監査を実装。",
+        "tagline": "一次出典付き・2027年フランス大統領選比較",
+        "summary": "一次出典がない主張は載せない、という原則で作った中立的な政策比較アプリ。カード比較、対決ビュー、政治軸、アクセシビリティ監査を備えています。",
         "highlights": [
-          "全政策を一次出典・引用に紐付け",
-          "対決ビュー・政治軸・クイズ機能",
-          "axe WCAG 2.2 AA自動監査"
+          "全ポジションに一次引用を紐付け",
+          "対決モード、政治軸、クイズ機能",
+          "WCAG 2.2 AA自動チェック"
         ]
       }
     }
@@ -319,7 +335,7 @@
     "domain": "security",
     "year": "2025",
     "benchKind": "packguard",
-    "accent": "#475569",
+    "accent": "#e5e5e0",
     "githubUrl": "https://github.com/Tmauc/packguard",
     "liveUrl": null,
     "stack": ["TypeScript", "Cloudflare Workers", "npm Registry"],
@@ -328,35 +344,39 @@
     "translations": {
       "en": {
         "title": "Packguard",
-        "tagline": "Archived prototype — npm release-age security proxy",
-        "summary": "Early supply-chain security experiment on Cloudflare Workers checking npm package publish age, now superseded by native pnpm cooldown & Niwa katas.",
+        "tagline": "Archived prototype for npm package age checks",
+        "summary": "Early Cloudflare Workers proxy that blocked brand-new npm releases. Now replaced by pnpm cooldown and Niwa K001.",
         "highlights": [
-          "Release-age gate experiment",
-          "Edge registry proxy",
-          "Succeeded by Niwa K001"
+          "Package release-age gate prototype",
+          "Edge npm registry proxy",
+          "Replaced by Niwa K001"
         ]
       },
       "fr": {
         "title": "Packguard",
-        "tagline": "Prototype archivé — proxy sécurité d'âge des paquets npm",
-        "summary": "Expérimentation supply-chain sur Cloudflare Workers vérifiant l'âge de publication npm, aujourd'hui remplacée par le cooldown natif pnpm et les katas Niwa.",
+        "tagline": "Prototype archivé de contrôle d'âge des paquets npm",
+        "summary": "Ancien proxy Cloudflare Workers qui bloquait les paquets npm trop récents. Remplacé par le cooldown natif de pnpm et Niwa K001.",
         "highlights": [
-          "Garde d'âge de publication",
-          "Proxy registre edge",
+          "Filtre d'âge de publication npm",
+          "Proxy registre à la périphérie",
           "Remplacé par Niwa K001"
         ]
       },
       "es": {
         "title": "Packguard",
-        "tagline": "Prototipo archivado — proxy de antigüedad npm",
-        "summary": "Experimento supply-chain en Cloudflare Workers superado hoy por el cooldown nativo de pnpm y Niwa.",
-        "highlights": ["Control de antigüedad", "Proxy edge npm", "Reemplazado por Niwa K001"]
+        "tagline": "Prototipo archivado de antigüedad para npm",
+        "summary": "Antiguo proxy en Cloudflare Workers para bloquear versiones recién publicadas en npm. Sustituido por pnpm cooldown y Niwa K001.",
+        "highlights": [
+          "Control de antigüedad de paquetes",
+          "Proxy edge para npm",
+          "Sustituido por Niwa K001"
+        ]
       },
       "ja": {
         "title": "Packguard",
-        "tagline": "アーカイブ済み試作 — npm公開経過日数プロキシ",
-        "summary": "Cloudflare Workers上のサプライチェーン実験。現在はpnpm標準のcooldownとNiwa K001に発展。",
-        "highlights": ["公開経過日数チェック", "Edgeプロキシ", "Niwa K001へ継承"]
+        "tagline": "npm公開経過日数チェックの試作（アーカイブ）",
+        "summary": "公開直後のnpmパッケージをブロックするCloudflare Workers製プロキシの試作。現在はpnpm標準のcooldownとNiwa K001に置き換えています。",
+        "highlights": ["公開経過日数の検証試作", "エッジnpmプロキシ", "Niwa K001へ統合"]
       }
     }
   }

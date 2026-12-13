@@ -5,16 +5,20 @@
 
 :root {
   --lab-bg: #f8f8f6;
+  --lab-cream: #f4ede4;
   --lab-surface: #ffffff;
   --lab-ink: #111110;
   --lab-muted: #52524d;
-  --lab-line: #e4e4df;
-  --lab-line-strong: #c9c9c1;
+  --lab-line: #e5e5e0;
+  --lab-line-strong: #c8c8c0;
+  --shadow-press: 3px 3px 0 var(--lab-ink);
   --lab-dark-bg: #111110;
   --lab-dark-surface: #1b1b19;
   --lab-dark-ink: #f8f8f6;
   --lab-dark-muted: #b8b8b2;
-  --lab-focus: #1d4ed8;
+  --lab-focus: #111110;
+  --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -44,10 +48,10 @@
 .lab-grid-surface {
   background-color: var(--lab-bg);
   background-image:
-    linear-gradient(to right, rgba(17, 17, 16, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 16, 0.045) 1px, transparent 1px),
-    linear-gradient(to right, rgba(17, 17, 16, 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 16, 0.085) 1px, transparent 1px);
+    linear-gradient(to right, rgba(17, 17, 16, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 16, 0.03) 1px, transparent 1px),
+    linear-gradient(to right, rgba(17, 17, 16, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 16, 0.06) 1px, transparent 1px);
   background-size:
     32px 32px,
     32px 32px,
@@ -67,11 +71,166 @@
   border-radius: 0.375rem;
   font-size: 0.875rem;
   font-weight: 500;
-  transition: top 120ms ease;
+  transition: top 140ms var(--ease-expo);
 }
 
 .lab-skip-link:focus {
   top: 1rem;
+}
+
+@keyframes labFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes labCardEnter {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes labPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes labBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lab-card-enter {
+  animation: labCardEnter 420ms var(--ease-expo) backwards;
+}
+
+.lab-popover-in {
+  animation: labPopoverIn 180ms var(--ease-expo) both;
+}
+
+.lab-bubble-in {
+  animation: labBubbleIn 260ms var(--ease-spring) both;
+}
+
+[data-card-id] {
+  box-shadow: 0 0 0 transparent;
+  transition:
+    width 300ms var(--ease-spring),
+    height 300ms var(--ease-spring),
+    padding 280ms var(--ease-spring),
+    opacity 240ms var(--ease-expo),
+    box-shadow 180ms var(--ease-expo),
+    border-color 180ms ease;
+}
+
+.lab-press-card:hover,
+.lab-press-card[data-selected="true"] {
+  border-color: var(--plate-shadow, var(--lab-ink));
+  box-shadow: 3px 3px 0 var(--plate-shadow, var(--lab-ink));
+}
+
+[data-card-id][data-dragging="true"] {
+  border-color: var(--plate-shadow, var(--lab-ink));
+  box-shadow: 6px 6px 0 var(--plate-shadow, var(--lab-ink));
+  cursor: grabbing;
+}
+
+.lab-fan-left {
+  transform: translateX(-26px) rotate(-9deg);
+  transition: transform 240ms var(--ease-spring);
+}
+.lab-fan-right {
+  transform: translateX(26px) rotate(9deg);
+  transition: transform 240ms var(--ease-spring);
+}
+.lab-fan-center {
+  transition: transform 240ms var(--ease-spring);
+}
+.group:hover .lab-fan-left {
+  transform: translateX(-34px) translateY(-2px) rotate(-16deg);
+}
+.group:hover .lab-fan-right {
+  transform: translateX(34px) translateY(-2px) rotate(16deg);
+}
+.group:hover .lab-fan-center {
+  transform: translateY(-4px);
+}
+
+.lab-ccx-trace,
+.lab-waypoint-line {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 0;
+}
+.group:hover .lab-ccx-trace,
+.group:hover .lab-waypoint-line {
+  animation: labDrawPath 620ms var(--ease-expo) 1;
+}
+
+@keyframes labDrawPath {
+  from {
+    stroke-dashoffset: 240;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.lab-sonar-ping {
+  transform-origin: center;
+  transition:
+    transform 420ms var(--ease-expo),
+    opacity 420ms ease;
+}
+.group:hover .lab-sonar-ping {
+  transform: scale(1.16);
+  opacity: 0.72;
+}
+
+.lab-qdq-left,
+.lab-qdq-right {
+  transition: transform 240ms var(--ease-spring);
+}
+.group:hover .lab-qdq-left {
+  transform: rotate(-4deg) translateY(-2px);
+}
+.group:hover .lab-qdq-right {
+  transform: rotate(4deg) translateY(2px);
+}
+
+.lab-drawer-backdrop {
+  transition: opacity 260ms var(--ease-expo);
+}
+
+.lab-drawer-panel {
+  transition:
+    transform 340ms var(--ease-expo),
+    opacity 260ms var(--ease-expo);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-expo);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -33,13 +33,19 @@ export type MascotViewEventMap = {
  * Attributes: `src` (bundle URL, defaults to the bundle exported with mascot.js), `form`, `skin`,
  * `clip` (a state or clip to play, e.g. "idle"), `facing` ("right" | "left"), `paused` (boolean),
  * `interactive="false"` (a click no longer sends "tap"), `motion="always"` (animate even when the
- * visitor prefers reduced motion; otherwise only the poster shows).
+ * visitor prefers reduced motion; otherwise only the poster shows), `follow="pointer"` (also on the
+ * stage: the mascot flies after the pointer and lands on it, when its skin paints a flight; inside a
+ * <mascot-stage> it may fly over the whole page, alone it stays within its own box).
  */
 export interface MascotViewElement extends HTMLElement {
   /** Sends a trigger to the state machine (e.g. "tap", "joy", "surprise"); queued until the mascot exists. */
   trigger(name: string): void;
   /** Plays a state or a clip (e.g. "idle", "joy"); queued until the mascot exists. */
   play(name: string): void;
+  /** Flies to a point of the page (client px) and lands there, when the skin paints a flight. */
+  follow(clientX: number, clientY: number): void;
+  /** Stops following: the mascot lands where it is. */
+  stopFollowing(): void;
   /** Current state of the state machine (null before it is ready). */
   readonly state: string | null;
 

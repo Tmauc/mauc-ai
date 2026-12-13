@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { LegalMascotPlay } from "./mascot/LegalMascotPlay";
 import { localizedPath } from "../i18n/registry";
 import { t } from "../i18n/translator";
 import type { PublicPageData } from "../lib/server/pageData";
@@ -40,7 +41,8 @@ const sections =
   siteUrl={data.siteUrl}
   subPath={kind}
 >
-  <article class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
+  <LegalMascotPlay client:idle />
+  <article class="relative z-10 mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
     <a
       href={localizedPath(data.locale, "")}
       class="inline-flex min-h-10 items-center font-mono text-xs text-[var(--lab-muted)] hover:text-[var(--lab-ink)] hover:underline"

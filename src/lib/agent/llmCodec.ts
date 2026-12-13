@@ -26,6 +26,16 @@ export function extractJsonObject(raw: string): string {
   return candidate;
 }
 
+const TRAILING_JSON_JUNK_RE = /\s*["'”]*\s*[}{][\s\S]*$/;
+
+export function sanitizeLlmReply(raw: string): string {
+  return raw
+    .replace(TRAILING_JSON_JUNK_RE, "")
+    .replace(/\s*[—–]\s*/g, ", ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function decodeLlmDecision(rawText: string): Effect.Effect<LlmDecision, Error> {
   return Effect.try({
     try: () => JSON.parse(extractJsonObject(rawText)) as unknown,
@@ -33,6 +43,7 @@ export function decodeLlmDecision(rawText: string): Effect.Effect<LlmDecision, E
   }).pipe(
     Effect.flatMap((parsed) =>
       Schema.decodeUnknown(LlmDecisionSchema)(parsed).pipe(
+        Effect.map((decision) => ({ ...decision, reply: sanitizeLlmReply(decision.reply) })),
         Effect.mapError(() => new Error("LLM JSON did not match decision schema")),
       ),
     ),
