@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tmauc-lab",
   "main": "./dist/_worker.js/index.js",
-  "compatibility_date": "2025-05-01",
+  "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "binding": "ASSETS",
@@ -11,11 +11,31 @@
   "observability": {
     "enabled": true,
   },
+  "ai": {
+    "binding": "AI",
+  },
+  "routes": [
+    {
+      "pattern": "mauc.ai",
+      "custom_domain": true,
+    },
+    {
+      "pattern": "www.mauc.ai",
+      "custom_domain": true,
+    },
+  ],
+  "vars": {
+    "SITE_URL": "https://mauc.ai",
+    "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    "ADMIN_SESSION_VERSION": "1",
+    "DAILY_LLM_CALL_CAP": "1000",
+  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "tmauc-lab-db",
-      "database_id": "00000000-0000-0000-0000-000000000001",
+      "database_id": "650daae5-5055-4fe3-b970-7506c2352339",
       "migrations_dir": "db/migrations",
     },
   ],

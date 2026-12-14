@@ -12,11 +12,12 @@ export const $mascotMood = atom<MascotMood>("idle");
 export const $mascotChatOpen = atom<boolean>(false);
 
 export function openProjectDrawer(id: string): void {
-  $aboutOpen.set(false);
+  $mascotChatOpen.set(false);
   $selectedProjectId.set(id);
-  $activeProjectId.set(id);
   $pocketCompact.set(true);
   $pocketFullId.set(id);
+  $activeProjectId.set(id);
+  $aboutOpen.set(false);
   if (typeof window !== "undefined") {
     const url = new URL(window.location.href);
     url.searchParams.set("project", id);
@@ -25,10 +26,11 @@ export function openProjectDrawer(id: string): void {
 }
 
 export function openAboutDrawer(): void {
-  $activeProjectId.set(null);
-  $aboutOpen.set(true);
+  $mascotChatOpen.set(false);
   $pocketCompact.set(true);
   $pocketFullId.set(null);
+  $aboutOpen.set(true);
+  $activeProjectId.set(null);
 }
 
 export function finishPocketRestore(): void {
@@ -47,6 +49,14 @@ export function closeAllDrawers(): void {
       window.history.replaceState({}, "", url.toString());
     }
   }
+}
+
+export function resetTransientLabState(): void {
+  $activeProjectId.set(null);
+  $aboutOpen.set(false);
+  $pocketCompact.set(false);
+  $pocketFullId.set(null);
+  $mascotChatOpen.set(false);
 }
 
 export function triggerCanvasReset(): void {

@@ -30,6 +30,7 @@ export function callGeminiRaw(
   systemPrompt: string,
   userPayload: string,
   responseSchema?: Record<string, unknown>,
+  maxOutputTokens = 512,
 ): Effect.Effect<string, Error> {
   const base = (config.baseUrl ?? "https://generativelanguage.googleapis.com").replace(/\/$/, "");
   const url = `${base}/v1beta/models/${encodeURIComponent(config.model)}:generateContent`;
@@ -46,13 +47,14 @@ export function callGeminiRaw(
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: userPayload }] }],
           generationConfig: {
-            temperature: 0.35,
-            maxOutputTokens: 450,
+            temperature: 0.3,
+            maxOutputTokens,
             responseMimeType: "application/json",
+            ...(config.model.includes("2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
             ...(responseSchema ? { responseSchema } : {}),
           },
         }),
-        signal: AbortSignal.timeout(9000),
+        signal: AbortSignal.timeout(7000),
       });
 
       if (res.status >= 500) {

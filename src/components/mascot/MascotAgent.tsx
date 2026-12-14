@@ -1,20 +1,14 @@
 import { useStore } from "@nanostores/react";
-import { useCallback, useState, useSyncExternalStore, type SyntheticEvent } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore, type SyntheticEvent } from "react";
 import { t } from "../../i18n/translator";
 import type { Locale, MessageDict } from "../../i18n/types";
 import type { ProjectItem } from "../../lib/db/projectsRepo";
-import {
-  getVoiceSnapshot,
-  startLocalVoice,
-  stopLocalVoice,
-  subscribeVoice,
-} from "../../lib/voice/voiceController";
+import { getVoiceSnapshot, subscribeVoice } from "../../lib/voice/voiceController";
 import {
   $aboutOpen,
   $activeProjectId,
   $mascotChatOpen,
   openProjectDrawer,
-  setMascotMood,
 } from "../../stores/labStore";
 import {
   bindVoiceShortcut,
@@ -23,9 +17,13 @@ import {
   type ChatState,
 } from "./agentClient";
 import { MascotBubble } from "./MascotBubble";
-import { attachMascotFlight, type MascotPlacement } from "./mascotFlight";
+import {
+  attachPersistentMascotFlight,
+  toggleMascotChat,
+  toggleMascotVoice,
+} from "./mascotControls";
+import type { MascotPlacement } from "./mascotFlight";
 import { MascotTriggerButton } from "./MascotSlot";
-import { getPersistentMascotStage } from "./mascotTargets";
 
 interface MascotAgentProps {
   readonly locale: Locale;
@@ -51,51 +49,55 @@ export function MascotAgent({ locale, messages, projects }: MascotAgentProps) {
     $mascotChatOpen.set(true);
     setChat((prev) => ({ ...prev, loading: true }));
     setInput("");
-    const next = await runChatTurn({
-      message: clean,
-      locale,
-      messages,
-      activeProject: activeProjectId,
-      prev: chat,
-    });
-    setChat(next);
+    setChat(
+      await runChatTurn({
+        message: clean,
+        locale,
+        messages,
+        activeProject: activeProjectId,
+        prev: chat,
+      }),
+    );
   };
+  const sendRef = useRef<(text: string) => void>(() => undefined);
+  sendRef.current = (text) => void sendMessage(text);
 
   const handleToggleVoice = (): void => {
-    if (voice.phase === "listening") stopLocalVoice();
-    else {
-      $mascotChatOpen.set(true);
-      void startLocalVoice(locale, (text) => void sendMessage(text));
-    }
+    toggleMascotVoice(voice.phase, locale, (text) => {
+      sendRef.current(text);
+    });
   };
+  const toggleVoiceRef = useRef(handleToggleVoice);
+  toggleVoiceRef.current = handleToggleVoice;
+  const bindVoiceKey = useCallback(
+    (el: HTMLSpanElement | null) =>
+      el
+        ? bindVoiceShortcut(() => {
+            toggleVoiceRef.current();
+          })
+        : undefined,
+    [],
+  );
+  const bindFlight = useCallback(
+    (el: HTMLElement | null) => attachPersistentMascotFlight(el, setPlacement),
+    [],
+  );
 
-  const toggleChat = (): void => {
-    $mascotChatOpen.set(!chatOpen);
-    setMascotMood("tap");
-  };
+  const bubblePos = `${placement.h === "left" ? "left-0" : "right-0"} ${
+    placement.v === "below" ? "top-[122px]" : "bottom-[118px]"
+  }`;
 
   return (
     <aside
       aria-label={t(messages, "a11y.nekoRegion")}
-      ref={useCallback((anchorEl: HTMLElement | null) => {
-        const stageRoot = getPersistentMascotStage();
-        if (!anchorEl || !stageRoot) return;
-        return attachMascotFlight({ stageRoot, anchorEl, onPlacement: setPlacement });
-      }, [])}
+      ref={bindFlight}
       className={`fixed right-3 bottom-3 z-30 transition-opacity duration-200 lg:top-0 lg:right-auto lg:bottom-auto lg:left-0 lg:will-change-transform ${
         drawerOpen ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <span
-        className="sr-only"
-        ref={(el) => (el ? bindVoiceShortcut(handleToggleVoice) : undefined)}
-      />
+      <span className="sr-only" ref={bindVoiceKey} />
       {chatOpen && !drawerOpen ? (
-        <div
-          className={`lab-bubble-in absolute w-[min(296px,calc(100vw-24px))] ${
-            placement.h === "left" ? "left-0" : "right-0"
-          } ${placement.v === "below" ? "top-[122px]" : "bottom-[118px]"}`}
-        >
+        <div className={`lab-bubble-in absolute w-[min(296px,calc(100vw-24px))] ${bubblePos}`}>
           <MascotBubble
             locale={locale}
             messages={messages}
@@ -117,9 +119,7 @@ export function MascotAgent({ locale, messages, projects }: MascotAgentProps) {
               ev.preventDefault();
               void sendMessage(input);
             }}
-            onQuickPrompt={(prompt) => {
-              void sendMessage(prompt);
-            }}
+            onQuickPrompt={(prompt) => void sendMessage(prompt)}
             onOpenProject={openProjectDrawer}
             onMinimize={() => {
               $mascotChatOpen.set(false);
@@ -134,7 +134,9 @@ export function MascotAgent({ locale, messages, projects }: MascotAgentProps) {
         hiddenTab={drawerOpen}
         messages={messages}
         nudgeActive={!chatOpen && !drawerOpen}
-        onClick={toggleChat}
+        onClick={() => {
+          toggleMascotChat(chatOpen);
+        }}
       />
     </aside>
   );

@@ -75,6 +75,13 @@ export function applyDeskRepulsion(
   computeDeskTargets(Array.from(bodies), bounds, obstacle);
 }
 
+export function clearStageInlineStyles(elements: Map<string, HTMLElement>): void {
+  for (const el of elements.values()) {
+    el.style.transform = "";
+    el.style.zIndex = "";
+  }
+}
+
 export function bindChatRepulsion(onChange: () => void): () => void {
   let stopBubble: (() => void) | null = null;
   const unsub = $mascotChatOpen.listen((open) => {

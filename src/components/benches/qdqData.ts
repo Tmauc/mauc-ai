@@ -16,7 +16,7 @@ export interface CivicTopic {
 export const CIVIC_TOPICS: readonly CivicTopic[] = [
   {
     id: "energy",
-    label: "Énergie",
+    label: "Energy",
     positions: [
       {
         id: "e-a",
@@ -38,7 +38,7 @@ export const CIVIC_TOPICS: readonly CivicTopic[] = [
   },
   {
     id: "housing",
-    label: "Logement",
+    label: "Housing",
     positions: [
       {
         id: "h-a",
@@ -61,7 +61,7 @@ export const CIVIC_TOPICS: readonly CivicTopic[] = [
   },
   {
     id: "ai",
-    label: "IA & Travail",
+    label: "AI & Work",
     positions: [
       {
         id: "a-a",

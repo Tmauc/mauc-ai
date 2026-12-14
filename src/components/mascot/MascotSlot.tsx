@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import type { MessageDict } from "../../i18n/types";
 import { $mascotMood } from "../../stores/labStore";
 import { MascotNudge } from "./MascotNudge";
@@ -56,22 +57,24 @@ export function MascotBubbleTail() {
 }
 
 function MascotSlot({ size, facing = "left" }: MascotSlotProps) {
+  const bindSlot = useCallback((container: HTMLDivElement | null) => {
+    if (!container) return;
+    ensureMascotScript();
+    const unsub = $mascotMood.listen((mood) => {
+      if (mood === "idle") return;
+      const el = container.querySelector<MascotViewHandle>("mascot-view");
+      el?.trigger?.(mood);
+    });
+    return () => {
+      unsub();
+    };
+  }, []);
+
   return (
     <div
       style={{ width: size, height: size }}
       className="relative shrink-0 drop-shadow-[0_10px_18px_rgba(17,17,16,0.14)] select-none"
-      ref={(container) => {
-        if (!container) return;
-        ensureMascotScript();
-        const unsub = $mascotMood.listen((mood) => {
-          if (mood === "idle") return;
-          const el = container.querySelector<MascotViewHandle>("mascot-view");
-          el?.trigger?.(mood);
-        });
-        return () => {
-          unsub();
-        };
-      }}
+      ref={bindSlot}
     >
       <mascot-view
         skin="A-COL-013"

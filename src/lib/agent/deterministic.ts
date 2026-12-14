@@ -78,23 +78,6 @@ export function runDeterministicDecision(
     };
   }
 
-  if (ABOUT_RE.test(trimmed)) {
-    const bio: Record<Locale, string> = {
-      en: "Thomas Mauconduit is Front-end Tech Lead at Nalo in Paris (EPITECH Master 2), focused on optical UI craft, Effect-TS AI tooling, and zero-trust developer systems.",
-      fr: "Thomas Mauconduit est Tech Lead Front-end chez Nalo à Paris (Master 2 EPITECH), spécialisé en interfaces optiques, outillage IA Effect-TS et sécurité zero-trust.",
-      es: "Thomas Mauconduit es Tech Lead Front-end en Nalo en París (Máster 2 EPITECH), enfocado en UI óptica, agentes Effect-TS y seguridad zero-trust.",
-      ja: "Thomas Mauconduitはパリ在住・Naloのフロントエンドテックリード（EPITECH修士）で、光学UI・Effect-TS AI基盤・ゼロトラスト開発を得意としています。",
-    };
-    return {
-      inScope: true,
-      reply: bio[locale],
-      action: "open_about",
-      targetProjectId: null,
-      suggestedProjectId: null,
-      mood: "joy",
-    };
-  }
-
   const hits = knowledge.retrieve(trimmed, locale, 3);
   const top = hits[0];
   const explicitMatch =
@@ -114,6 +97,23 @@ export function runDeterministicDecision(
     };
   }
 
+  if (ABOUT_RE.test(trimmed)) {
+    const bio: Record<Locale, string> = {
+      en: "Thomas Mauconduit is Front-end Tech Lead at Nalo in Paris (EPITECH Master 2), focused on optical UI craft, Effect-TS AI tooling, and zero-trust developer systems.",
+      fr: "Thomas Mauconduit est Tech Lead Front-end chez Nalo à Paris (Master 2 EPITECH), spécialisé en interfaces optiques, outillage IA Effect-TS et sécurité zero-trust.",
+      es: "Thomas Mauconduit es Tech Lead Front-end en Nalo en París (Máster 2 EPITECH), enfocado en UI óptica, agentes Effect-TS y seguridad zero-trust.",
+      ja: "Thomas Mauconduitはパリ在住・Naloのフロントエンドテックリード（EPITECH修士）で、光学UI・Effect-TS AI基盤・ゼロトラスト開発を得意としています。",
+    };
+    return {
+      inScope: true,
+      reply: bio[locale],
+      action: "open_about",
+      targetProjectId: null,
+      suggestedProjectId: null,
+      mood: "joy",
+    };
+  }
+
   if (LIST_RE.test(trimmed)) {
     const names = knowledge.projects
       .filter((p) => p.visible)
@@ -123,7 +123,7 @@ export function runDeterministicDecision(
       en: `On the desk right now: ${names}. Ask me about any of them to open its interactive bench.`,
       fr: `Sur le plateau en ce moment : ${names}. Demande-moi lequel tu veux explorer.`,
       es: `En la mesa ahora mismo: ${names}. Pregúntame por cualquiera para abrir su banco.`,
-      ja: `現在の作業台には ${names} があります。気になる標本を教えてください。`,
+      ja: `現在の作業台には ${names} があります。気になるプロジェクトを教えてください。`,
     };
     return {
       inScope: true,

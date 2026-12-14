@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
 import { attachDialogFocusTrap } from "../../lib/dom/focusTrap";
 
 interface DrawerHeaderTheme {
@@ -89,6 +89,19 @@ export function DrawerShell({
   headerTheme,
   children,
 }: DrawerShellProps) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const bindFocusTrap = useCallback(
+    (el: HTMLElement | null) => {
+      if (!el || !open) return;
+      return attachDialogFocusTrap(el, () => {
+        onCloseRef.current();
+      });
+    },
+    [open],
+  );
+
   return (
     <div
       aria-hidden={!open}
@@ -96,8 +109,8 @@ export function DrawerShell({
     >
       <button
         type="button"
-        tabIndex={open ? 0 : -1}
-        aria-label={closeLabel}
+        tabIndex={-1}
+        aria-hidden="true"
         onClick={onClose}
         className={`lab-drawer-backdrop fixed inset-0 z-40 cursor-default bg-black/25 backdrop-blur-[2px] ${
           open ? "opacity-100" : "opacity-0"
@@ -108,10 +121,7 @@ export function DrawerShell({
         aria-modal={open ? "true" : undefined}
         aria-labelledby={open ? titleId : undefined}
         tabIndex={open ? -1 : undefined}
-        ref={(el) => {
-          if (!el || !open) return;
-          return attachDialogFocusTrap(el, onClose);
-        }}
+        ref={bindFocusTrap}
         className={`lab-drawer-panel relative z-50 flex h-full w-full max-w-[540px] flex-col overflow-y-auto border-l border-[var(--lab-ink)]/20 bg-[var(--lab-surface)] shadow-2xl ${
           open ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
         }`}

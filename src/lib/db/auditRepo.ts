@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { SqlDriverTag, type DbError } from "./driver";
 
-export { checkSlidingRateLimit, incrementDailyCounter } from "./rateLimitRepo";
+export { checkSlidingRateLimit, incrementDailyCounter, readDailyCounter } from "./rateLimitRepo";
 
 export interface AgentLogInput {
   readonly locale: string;

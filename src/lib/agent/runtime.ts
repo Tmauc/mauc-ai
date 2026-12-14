@@ -7,8 +7,10 @@ import { detectMessageLocale, isProfileQuery } from "./intent";
 import { callOllamaDecision, type OllamaConfig } from "./ollama";
 import { buildAgentSystemPrompt, buildUntrustedUserPayload } from "./prompt";
 import type { AgentRequest, AgentResponse, AgentTraceSpan, LlmDecision } from "./schema";
+import { callWorkersAiDecision, type WorkersAiConfig } from "./workersAi";
 
 export interface AgentRuntimeConfig {
+  readonly workersAi?: WorkersAiConfig;
   readonly gemini?: GeminiConfig;
   readonly ollama?: OllamaConfig;
   readonly isProd: boolean;
@@ -20,8 +22,9 @@ function resolveProjectId(
   skip: boolean,
   knowledge: KnowledgeIndex,
 ): string | null {
-  if (skip || !knowledge.isValidProjectId(id)) return null;
-  return id ?? null;
+  return !skip && id && knowledge.isValidProjectId(id) && knowledge.getProject(id)?.visible
+    ? id
+    : null;
 }
 
 function finalizeDecision(
@@ -34,8 +37,7 @@ function finalizeDecision(
 ): AgentResponse {
   const isGreeting = GREETING_RE.test(req.message.trim());
   const isProfile = isProfileQuery(req.message);
-  const rawReply = decision.reply.trim();
-  const base = postOutputGuard(rawReply, req.locale)
+  const base = postOutputGuard(decision.reply.trim(), req.locale)
     ? decision
     : runDeterministicDecision(req.message, req.locale, knowledge);
 
@@ -61,6 +63,40 @@ function finalizeDecision(
   };
 }
 
+function queryConfiguredLlm(
+  config: AgentRuntimeConfig,
+  systemPrompt: string,
+  userPayload: string,
+): Effect.Effect<{ readonly decision: LlmDecision | null; readonly provider: string }> {
+  return Effect.gen(function* () {
+    if (config.budgetExceeded) return { decision: null, provider: "local" };
+    const candidates: { label: string; run: Effect.Effect<LlmDecision, Error> }[] = [];
+    if (config.workersAi) {
+      candidates.push({
+        label: config.isProd ? "edge-llm" : `workers-ai:${config.workersAi.model}`,
+        run: callWorkersAiDecision(config.workersAi, systemPrompt, userPayload),
+      });
+    }
+    if (config.gemini) {
+      candidates.push({
+        label: config.isProd ? "edge-llm" : `gemini:${config.gemini.model}`,
+        run: callGeminiDecision(config.gemini, systemPrompt, userPayload),
+      });
+    }
+    if (!config.isProd && config.ollama) {
+      candidates.push({
+        label: `ollama:${config.ollama.model}`,
+        run: callOllamaDecision(config.ollama, systemPrompt, userPayload),
+      });
+    }
+    for (const candidate of candidates) {
+      const res = yield* Effect.either(candidate.run);
+      if (res._tag === "Right") return { decision: res.right, provider: candidate.label };
+    }
+    return { decision: null, provider: "local" };
+  });
+}
+
 export function runAgentPipeline(
   req: AgentRequest,
   knowledge: KnowledgeIndex,
@@ -69,7 +105,6 @@ export function runAgentPipeline(
   return Effect.gen(function* () {
     const startMs = performance.now();
     const spans: AgentTraceSpan[] = [];
-
     const guardStart = performance.now();
     const guard = preInputGuard(req.message);
     spans.push({ stage: "guard.input", durationMs: Math.round(performance.now() - guardStart) });
@@ -88,64 +123,23 @@ export function runAgentPipeline(
     }
 
     const replyLocale = detectMessageLocale(guard.clean, req.locale);
+    const localizedReq: AgentRequest = { ...req, locale: replyLocale };
     if (GREETING_RE.test(guard.clean)) {
       const greeting = runDeterministicDecision(guard.clean, replyLocale, knowledge);
       spans.push({ stage: "fast.greeting", durationMs: 0 });
-      return finalizeDecision(
-        greeting,
-        { ...req, locale: replyLocale },
-        knowledge,
-        "local",
-        spans,
-        startMs,
-      );
+      return finalizeDecision(greeting, localizedReq, knowledge, "local", spans, startMs);
     }
 
     const validActive = knowledge.isValidProjectId(req.activeProject)
       ? req.activeProject
       : undefined;
-    const safeHistory = sanitizeHistory(req.history);
     const contextBlock = knowledge.buildContextBlock(guard.clean, replyLocale, validActive);
     const systemPrompt = buildAgentSystemPrompt(replyLocale, contextBlock);
-    const userPayload = buildUntrustedUserPayload(guard.clean, safeHistory);
-
+    const userPayload = buildUntrustedUserPayload(guard.clean, sanitizeHistory(req.history));
     const llmStart = performance.now();
-    let decision: LlmDecision | null = null;
-    let providerLabel = "local";
-
-    if (!config.budgetExceeded && config.gemini) {
-      const result = yield* Effect.either(
-        callGeminiDecision(config.gemini, systemPrompt, userPayload),
-      );
-      if (result._tag === "Right") {
-        decision = result.right;
-        providerLabel = config.isProd ? "edge-llm" : `gemini:${config.gemini.model}`;
-      }
-    }
-
-    if (!decision && !config.budgetExceeded && config.ollama) {
-      const result = yield* Effect.either(
-        callOllamaDecision(config.ollama, systemPrompt, userPayload),
-      );
-      if (result._tag === "Right") {
-        decision = result.right;
-        providerLabel = config.isProd ? "edge-llm" : `ollama:${config.ollama.model}`;
-      }
-    }
-
-    if (!decision) {
-      decision = runDeterministicDecision(guard.clean, replyLocale, knowledge);
-      providerLabel = "local";
-    }
-
+    const llm = yield* queryConfiguredLlm(config, systemPrompt, userPayload);
+    const decision = llm.decision ?? runDeterministicDecision(guard.clean, replyLocale, knowledge);
     spans.push({ stage: "llm", durationMs: Math.round(performance.now() - llmStart) });
-    return finalizeDecision(
-      decision,
-      { ...req, locale: replyLocale },
-      knowledge,
-      providerLabel,
-      spans,
-      startMs,
-    );
+    return finalizeDecision(decision, localizedReq, knowledge, llm.provider, spans, startMs);
   });
 }

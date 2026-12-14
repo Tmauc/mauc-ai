@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { t } from "../../i18n/translator";
 import type { MessageDict } from "../../i18n/types";
 import { DrawerShell } from "../ui/DrawerShell";
@@ -17,13 +17,27 @@ export function AboutDrawer({ open, messages, onClose }: AboutDrawerProps) {
   const [activeStopId, setActiveStopId] = useState<string>("nalo");
   const [domainId, setDomainId] = useState<string>("frontend");
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  const clearTimerOnUnmount = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const handleCopyEmail = (): void => {
-    void navigator.clipboard.writeText("contact@mauc.ai").catch(() => undefined);
-    setCopied(true);
-    window.setTimeout(() => {
-      setCopied(false);
-    }, 1800);
+    void navigator.clipboard
+      .writeText("contact@mauc.ai")
+      .then(() => {
+        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+        setCopied(true);
+        copyTimerRef.current = window.setTimeout(() => {
+          setCopied(false);
+          copyTimerRef.current = null;
+        }, 1800);
+      })
+      .catch(() => undefined);
   };
 
   return (
@@ -36,7 +50,10 @@ export function AboutDrawer({ open, messages, onClose }: AboutDrawerProps) {
       onClose={onClose}
       headerTheme={{ plate: "#1a1a18", ink: "#ffffff", emblem: <AboutEmblem /> }}
     >
-      <div className="space-y-6 text-sm leading-relaxed text-[var(--lab-ink)]">
+      <div
+        ref={clearTimerOnUnmount}
+        className="space-y-6 text-sm leading-relaxed text-[var(--lab-ink)]"
+      >
         <div className="space-y-3.5">
           <p className="text-[14.5px] leading-relaxed text-[var(--lab-ink)]">
             {t(messages, "about.bio")}

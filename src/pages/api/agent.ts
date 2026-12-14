@@ -6,6 +6,7 @@ import { AgentRequestSchema } from "../../lib/agent/schema";
 import {
   checkSlidingRateLimit,
   incrementDailyCounter,
+  readDailyCounter,
   recordAgentLog,
 } from "../../lib/db/auditRepo";
 import { SqlDriverTag } from "../../lib/db/driver";
@@ -75,8 +76,8 @@ export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
   const knowledge = createKnowledgeIndex(projects);
 
   const cap = Number(env.DAILY_LLM_CALL_CAP ?? "1000");
-  const dailyCalls = await Effect.runPromise(
-    incrementDailyCounter("llm_calls").pipe(Effect.provide(layer)),
+  const currentDailyCalls = await Effect.runPromise(
+    readDailyCounter("llm_calls").pipe(Effect.provide(layer)),
   );
   const providers = buildProviderConfigs(env);
 
@@ -84,9 +85,13 @@ export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
     runAgentPipeline(req, knowledge, {
       ...providers,
       isProd: import.meta.env.PROD,
-      budgetExceeded: Number.isFinite(cap) && dailyCalls > cap,
+      budgetExceeded: Number.isFinite(cap) && currentDailyCalls >= cap,
     }),
   );
+
+  if (result.trace.provider !== "local" && result.trace.provider !== "guardrail") {
+    await Effect.runPromise(incrementDailyCounter("llm_calls").pipe(Effect.provide(layer)));
+  }
 
   await Effect.runPromise(
     recordAgentLog({

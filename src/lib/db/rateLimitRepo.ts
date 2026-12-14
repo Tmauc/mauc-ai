@@ -46,6 +46,18 @@ export function checkSlidingRateLimit(input: {
   });
 }
 
+export function readDailyCounter(counterKey: string): Effect.Effect<number, DbError, SqlDriverTag> {
+  return Effect.gen(function* () {
+    const driver = yield* SqlDriverTag;
+    const day = new Date().toISOString().slice(0, 10);
+    const rows = yield* driver.query(
+      "SELECT count FROM daily_counters WHERE day = ? AND counter_key = ?",
+      [day, counterKey],
+    );
+    return Number(rows[0]?.count ?? 0);
+  });
+}
+
 export function incrementDailyCounter(
   counterKey: string,
 ): Effect.Effect<number, DbError, SqlDriverTag> {

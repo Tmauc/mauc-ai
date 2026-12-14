@@ -2,9 +2,14 @@ import type { AdminAuthEnv } from "../auth/adminAuth";
 import type { D1DatabaseLike } from "../db/d1Driver";
 import type { GeminiConfig } from "../agent/gemini";
 import type { OllamaConfig } from "../agent/ollama";
+import type { WorkersAiBinding, WorkersAiConfig } from "../agent/workersAi";
+
+const DEFAULT_WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 export interface AppServerEnv extends AdminAuthEnv {
   readonly DB?: D1DatabaseLike;
+  readonly AI?: WorkersAiBinding;
+  readonly WORKERS_AI_MODEL?: string;
   readonly SITE_URL?: string;
   readonly GEMINI_API_KEY?: string;
   readonly GEMINI_MODEL?: string;
@@ -19,39 +24,54 @@ function readString(source: Record<string, unknown>, key: string): string | unde
   return typeof val === "string" && val.trim().length > 0 ? val.trim() : undefined;
 }
 
+function readWorkersAiBinding(source: Record<string, unknown>): WorkersAiBinding | undefined {
+  const candidate = source.AI as { readonly run?: unknown } | undefined;
+  return candidate && typeof candidate.run === "function"
+    ? (candidate as WorkersAiBinding)
+    : undefined;
+}
+
 export function readServerEnv(locals: App.Locals | undefined): AppServerEnv {
   const runtimeEnv: Record<string, unknown> = locals?.runtime?.env ?? {};
-  const metaEnv = import.meta.env as Record<string, unknown>;
-  const nodeEnv = typeof process !== "undefined" ? (process.env as Record<string, unknown>) : {};
+  const isProd = import.meta.env.PROD;
+  const nodeEnv =
+    !isProd && typeof process !== "undefined" ? (process.env as Record<string, unknown>) : {};
   const pick = (key: string): string | undefined =>
-    readString(runtimeEnv, key) ?? readString(metaEnv, key) ?? readString(nodeEnv, key);
+    readString(runtimeEnv, key) ?? readString(nodeEnv, key);
+  const pickOr = (key: string, fallback: string): string => pick(key) ?? fallback;
 
   return {
     DB: runtimeEnv.DB as D1DatabaseLike | undefined,
-    SITE_URL: pick("SITE_URL") ?? "https://mauc.ai",
+    AI: readWorkersAiBinding(runtimeEnv),
+    WORKERS_AI_MODEL: pickOr("WORKERS_AI_MODEL", DEFAULT_WORKERS_AI_MODEL),
+    SITE_URL: pickOr("SITE_URL", "https://mauc.ai"),
     GEMINI_API_KEY: pick("GEMINI_API_KEY"),
-    GEMINI_MODEL: pick("GEMINI_MODEL") ?? "gemini-2.5-flash",
-    OLLAMA_BASE_URL: pick("OLLAMA_BASE_URL"),
-    OLLAMA_MODEL: pick("OLLAMA_MODEL") ?? "gemma3:4b",
+    GEMINI_MODEL: pickOr("GEMINI_MODEL", "gemini-2.5-flash"),
+    OLLAMA_BASE_URL: isProd ? undefined : pick("OLLAMA_BASE_URL"),
+    OLLAMA_MODEL: isProd ? undefined : pickOr("OLLAMA_MODEL", "gemma3:4b"),
     ADMIN_PASSWORD_HASH: pick("ADMIN_PASSWORD_HASH"),
     ADMIN_SESSION_SECRET: pick("ADMIN_SESSION_SECRET"),
-    ADMIN_SESSION_VERSION: pick("ADMIN_SESSION_VERSION") ?? "1",
+    ADMIN_SESSION_VERSION: pickOr("ADMIN_SESSION_VERSION", "1"),
     CF_ACCESS_TEAM_DOMAIN: pick("CF_ACCESS_TEAM_DOMAIN"),
     CF_ACCESS_AUD: pick("CF_ACCESS_AUD"),
-    RATE_LIMIT_SECRET: pick("RATE_LIMIT_SECRET") ?? "tmauc-lab-daily-pepper",
-    DAILY_LLM_CALL_CAP: pick("DAILY_LLM_CALL_CAP") ?? "1000",
+    RATE_LIMIT_SECRET: pickOr("RATE_LIMIT_SECRET", "tmauc-lab-daily-pepper"),
+    DAILY_LLM_CALL_CAP: pickOr("DAILY_LLM_CALL_CAP", "1000"),
   };
 }
 
 export function buildProviderConfigs(env: AppServerEnv): {
+  readonly workersAi?: WorkersAiConfig;
   readonly gemini?: GeminiConfig;
   readonly ollama?: OllamaConfig;
 } {
   return {
+    ...(env.AI
+      ? { workersAi: { binding: env.AI, model: env.WORKERS_AI_MODEL ?? DEFAULT_WORKERS_AI_MODEL } }
+      : {}),
     ...(env.GEMINI_API_KEY
       ? { gemini: { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL ?? "gemini-2.5-flash" } }
       : {}),
-    ...(env.OLLAMA_BASE_URL
+    ...(!import.meta.env.PROD && env.OLLAMA_BASE_URL
       ? { ollama: { baseUrl: env.OLLAMA_BASE_URL, model: env.OLLAMA_MODEL ?? "gemma3:4b" } }
       : {}),
   };

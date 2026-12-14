@@ -11,6 +11,11 @@ interface DragState {
   moved: boolean;
 }
 
+export interface PointerDragHandle {
+  readonly cancelDrag: () => void;
+  readonly destroy: () => void;
+}
+
 export function attachPointerDrag(options: {
   readonly stage: HTMLElement;
   readonly bodies: Map<string, SpringBody>;
@@ -20,9 +25,34 @@ export function attachPointerDrag(options: {
   readonly onWake: () => void;
   readonly onLayoutDirty: () => void;
   readonly onActivate: (id: string) => void;
-}): () => void {
+}): PointerDragHandle {
   let activeDrag: DragState | null = null;
   let topZ = 10;
+
+  const releaseDrag = (allowActivate: boolean): void => {
+    if (!activeDrag) return;
+    const { id, card, moved } = activeDrag;
+    card.dataset.dragging = "false";
+    const body = options.bodies.get(id);
+    activeDrag = null;
+    if (body) {
+      body.dragging = false;
+      const clamped = clampCardPosition(
+        { x: body.x, y: body.y },
+        options.getBounds(),
+        options.getDrawerReserve(),
+      );
+      body.targetX = clamped.x;
+      body.targetY = clamped.y;
+      if (options.getDrawerReserve() === 0) {
+        body.homeX = clamped.x;
+        body.homeY = clamped.y;
+      }
+    }
+    if (allowActivate && !moved) options.onActivate(id);
+    options.onLayoutDirty();
+    options.onWake();
+  };
 
   const onPointerDown = (ev: PointerEvent): void => {
     if (!options.isDesktop() || ev.button !== 0) return;
@@ -44,7 +74,11 @@ export function attachPointerDrag(options: {
       origY: body.y,
       moved: false,
     };
-    card.setPointerCapture(ev.pointerId);
+    try {
+      card.setPointerCapture(ev.pointerId);
+    } catch {
+      // Ignore synthetic pointer capture failures
+    }
     options.onWake();
   };
 
@@ -67,39 +101,25 @@ export function attachPointerDrag(options: {
   };
 
   const onPointerUp = (): void => {
-    if (!activeDrag) return;
-    const { id, card, moved } = activeDrag;
-    card.dataset.dragging = "false";
-    const body = options.bodies.get(id);
-    activeDrag = null;
-    if (body) {
-      body.dragging = false;
-      const clamped = clampCardPosition(
-        { x: body.x, y: body.y },
-        options.getBounds(),
-        options.getDrawerReserve(),
-      );
-      body.targetX = clamped.x;
-      body.targetY = clamped.y;
-      if (options.getDrawerReserve() === 0) {
-        body.homeX = clamped.x;
-        body.homeY = clamped.y;
-      }
-    }
-    if (!moved) options.onActivate(id);
-    options.onLayoutDirty();
-    options.onWake();
+    releaseDrag(true);
+  };
+  const onPointerCancel = (): void => {
+    releaseDrag(false);
   };
 
   options.stage.addEventListener("pointerdown", onPointerDown);
   options.stage.addEventListener("pointermove", onPointerMove);
   options.stage.addEventListener("pointerup", onPointerUp);
-  options.stage.addEventListener("pointercancel", onPointerUp);
+  options.stage.addEventListener("pointercancel", onPointerCancel);
 
-  return () => {
-    options.stage.removeEventListener("pointerdown", onPointerDown);
-    options.stage.removeEventListener("pointermove", onPointerMove);
-    options.stage.removeEventListener("pointerup", onPointerUp);
-    options.stage.removeEventListener("pointercancel", onPointerUp);
+  return {
+    cancelDrag: onPointerCancel,
+    destroy: () => {
+      onPointerCancel();
+      options.stage.removeEventListener("pointerdown", onPointerDown);
+      options.stage.removeEventListener("pointermove", onPointerMove);
+      options.stage.removeEventListener("pointerup", onPointerUp);
+      options.stage.removeEventListener("pointercancel", onPointerCancel);
+    },
   };
 }

@@ -54,6 +54,27 @@ describe("Zero-mock React 19 UI components & accessibility", () => {
     expect(moves).toEqual([{ id: "prismo", dx: 32, dy: 0 }]);
   });
 
+  it("opens ProjectCard via keyboard Enter on desktop viewports (>= 1024px)", async () => {
+    const user = userEvent.setup();
+    const opened: string[] = [];
+    Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true });
+    render(
+      <ProjectCard
+        project={SAMPLE_PROJECT}
+        messages={getStaticMessages("en")}
+        selected={false}
+        onOpen={(id) => {
+          opened.push(id);
+        }}
+        onNudge={() => undefined}
+      />,
+    );
+    const card = screen.getByRole("button", { name: /Open interactive lab bench for Prismo/i });
+    card.focus();
+    await user.keyboard("{Enter}");
+    expect(opened).toEqual(["prismo"]);
+  });
+
   it("closes DrawerShell on Escape with proper ARIA dialog semantics", async () => {
     const user = userEvent.setup();
     let closed = false;

@@ -47,8 +47,11 @@ function decodeB64UrlBytes(input: string): Uint8Array | null {
   }
 }
 
-async function fetchCfAccessKeys(teamDomain: string): Promise<readonly CfJwk[]> {
-  if (cachedJwks && Date.now() - cachedJwks.fetchedAt < 300_000) {
+async function fetchCfAccessKeys(
+  teamDomain: string,
+  forceRefresh = false,
+): Promise<readonly CfJwk[]> {
+  if (!forceRefresh && cachedJwks && Date.now() - cachedJwks.fetchedAt < 300_000) {
     return cachedJwks.keys;
   }
   const cleanHost = teamDomain.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
@@ -60,6 +63,28 @@ async function fetchCfAccessKeys(teamDomain: string): Promise<readonly CfJwk[]> 
   const keys: readonly CfJwk[] = Array.isArray(data.keys) ? data.keys : [];
   cachedJwks = { fetchedAt: Date.now(), keys };
   return keys;
+}
+
+interface AccessPayload {
+  readonly aud?: string | readonly string[];
+  readonly iss?: string;
+  readonly exp?: number;
+  readonly nbf?: number;
+}
+
+function isValidAccessPayload(
+  payload: AccessPayload,
+  teamDomain: string,
+  expectedAud: string,
+): boolean {
+  const now = Math.floor(Date.now() / 1000);
+  const cleanHost = teamDomain.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const audList = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  const validExp = typeof payload.exp === "number" && payload.exp > now;
+  const validNbf = payload.nbf === undefined || payload.nbf <= now + 30;
+  return (
+    audList.includes(expectedAud) && payload.iss === `https://${cleanHost}` && validExp && validNbf
+  );
 }
 
 async function verifyCloudflareAccessJwt(
@@ -77,17 +102,12 @@ async function verifyCloudflareAccessJwt(
 
   try {
     const header = JSON.parse(new TextDecoder().decode(headBytes)) as { readonly kid?: string };
-    const payload = JSON.parse(new TextDecoder().decode(bodyBytes)) as {
-      readonly aud?: string | readonly string[];
-      readonly exp?: number;
-    };
-    const now = Math.floor(Date.now() / 1000);
-    const audList = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-    if (!audList.includes(expectedAud) || typeof payload.exp !== "number" || payload.exp <= now) {
-      return false;
-    }
+    const payload = JSON.parse(new TextDecoder().decode(bodyBytes)) as AccessPayload;
+    if (!isValidAccessPayload(payload, teamDomain, expectedAud)) return false;
     const keys = await fetchCfAccessKeys(teamDomain);
-    const matching = keys.find((k) => k.kid === header.kid);
+    const matching =
+      keys.find((k) => k.kid === header.kid) ??
+      (await fetchCfAccessKeys(teamDomain, true)).find((k) => k.kid === header.kid);
     if (!matching) return false;
     const cryptoKey = await crypto.subtle.importKey(
       "jwk",

@@ -77,9 +77,26 @@ export function attachMascotFlight(options: {
     }
   };
 
+  const onResize = (): void => {
+    if (!isDesktop()) {
+      options.anchorEl.style.transform = "";
+      getView()?.stopFollowing?.();
+      return;
+    }
+    const rest = getMascotHomePoint();
+    if (!isDrawerOpen() && !returningHome) {
+      curX = rest.x;
+      curY = rest.y;
+    }
+    syncAnchor(curX, curY);
+  };
+
   const tick = (now: number): void => {
     rafId = requestAnimationFrame(tick);
-    if (!isDesktop()) return;
+    if (!isDesktop()) {
+      options.anchorEl.style.transform = "";
+      return;
+    }
     if (isDrawerOpen() && now - lastOrbitSent >= ORBIT_STEP_MS) {
       lastOrbitSent = now;
       const next = computePocketOrbitPoint((now - orbitStartMs) / 1000);
@@ -90,7 +107,8 @@ export function attachMascotFlight(options: {
       updateMascotField(live.x, live.y, live.x - curX, live.y - curY, live.flying);
       curX = live.x;
       curY = live.y;
-      if (returningHome && !live.flying) {
+      const rest = getMascotHomePoint();
+      if (returningHome && !live.flying && Math.hypot(live.x - rest.x, live.y - rest.y) <= 32) {
         returningHome = false;
         getView()?.stopFollowing?.();
       }
@@ -99,13 +117,15 @@ export function attachMascotFlight(options: {
   };
 
   syncAnchor(curX, curY);
-  if (isDrawerOpen()) {
-    syncDrawerMode();
-  } else if (Math.hypot(curX - home.x, curY - home.y) > 28) {
-    returningHome = true;
-    getView()?.follow?.(home.x, home.y);
+  if (isDesktop()) {
+    if (isDrawerOpen()) syncDrawerMode();
+    else if (Math.hypot(curX - home.x, curY - home.y) > 28) {
+      returningHome = true;
+      getView()?.follow?.(home.x, home.y);
+    }
   }
   rafId = requestAnimationFrame(tick);
+  window.addEventListener("resize", onResize, { passive: true });
 
   const unsubProj = $activeProjectId.listen(syncDrawerMode);
   const unsubAbout = $aboutOpen.listen(syncDrawerMode);
@@ -116,6 +136,7 @@ export function attachMascotFlight(options: {
   return () => {
     saveMascotMotion({ x: curX, y: curY, vx: -165, vy: 75, swirl: 1 });
     cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", onResize);
     resetMascotField();
     unsubProj();
     unsubAbout();

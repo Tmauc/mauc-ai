@@ -4,10 +4,12 @@ import type { Locale } from "../../i18n/types";
 import { callGeminiRaw, type GeminiConfig } from "./gemini";
 import { extractJsonObject } from "./llmCodec";
 import { callOllamaRaw, type OllamaConfig } from "./ollama";
+import { callWorkersAiRaw, type WorkersAiConfig } from "./workersAi";
 
 const FORBIDDEN_OUTPUT_RE = /<script|javascript:|on[a-z]+\s*=/i;
 
 export interface TranslationProviderConfig {
+  readonly workersAi?: WorkersAiConfig;
   readonly gemini?: GeminiConfig;
   readonly ollama?: OllamaConfig;
 }
@@ -73,19 +75,28 @@ export function translateEntriesBatch(
   const systemPrompt = buildTranslatorPrompt(sourceLocale, targetLocale);
   const payload = `<source_json>\n${JSON.stringify(entries, null, 2)}\n</source_json>`;
 
+  if (provider.workersAi) {
+    return callWorkersAiRaw(provider.workersAi, systemPrompt, payload, 2048).pipe(
+      Effect.flatMap((raw) => validateTranslatedMap(entries, raw)),
+      Effect.map((translated) => ({
+        translated,
+        provider: `workers-ai:${provider.workersAi?.model}`,
+      })),
+    );
+  }
   if (provider.gemini) {
-    return callGeminiRaw(provider.gemini, systemPrompt, payload).pipe(
+    return callGeminiRaw(provider.gemini, systemPrompt, payload, undefined, 4096).pipe(
       Effect.flatMap((raw) => validateTranslatedMap(entries, raw)),
       Effect.map((translated) => ({ translated, provider: `gemini:${provider.gemini?.model}` })),
     );
   }
-  if (provider.ollama) {
+  if (!import.meta.env.PROD && provider.ollama) {
     return callOllamaRaw(provider.ollama, systemPrompt, payload, "json").pipe(
       Effect.flatMap((raw) => validateTranslatedMap(entries, raw)),
       Effect.map((translated) => ({ translated, provider: `ollama:${provider.ollama?.model}` })),
     );
   }
   return Effect.fail(
-    new Error("No LLM provider configured (set GEMINI_API_KEY or OLLAMA_BASE_URL)"),
+    new Error("No LLM provider configured (bind Cloudflare AI or set GEMINI_API_KEY)"),
   );
 }

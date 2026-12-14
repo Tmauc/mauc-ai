@@ -13,7 +13,6 @@ interface ProjectCardProps {
   readonly minimized?: boolean;
   readonly onOpen: (id: string) => void;
   readonly onNudge: (id: string, dx: number, dy: number) => void;
-  readonly onHover?: (id: string, el: HTMLElement) => void;
 }
 
 export function ProjectCard({
@@ -24,7 +23,6 @@ export function ProjectCard({
   minimized = false,
   onOpen,
   onNudge,
-  onHover,
 }: ProjectCardProps) {
   const theme = resolvePlateTheme(project.accent, project.benchKind);
   const primaryTech = project.stack[0];
@@ -39,11 +37,8 @@ export function ProjectCard({
       data-card-id={project.id}
       data-minimized={minimized ? "true" : "false"}
       data-selected={selected ? "true" : "false"}
-      onClick={() => {
-        if (window.innerWidth < 1024) onOpen(project.id);
-      }}
-      onMouseEnter={(ev) => {
-        onHover?.(project.id, ev.currentTarget);
+      onClick={(ev) => {
+        if (window.innerWidth < 1024 || ev.detail === 0) onOpen(project.id);
       }}
       onKeyDown={(ev) => {
         nudgeFromKey(ev, project.id, onNudge);
@@ -51,7 +46,7 @@ export function ProjectCard({
       aria-label={t(messages, "a11y.cardAction", { title: project.title })}
       title={t(messages, "a11y.cardMoveHint")}
       style={cardStyle}
-      className={`lab-card-enter lab-press-card group flex w-full cursor-grab flex-col overflow-hidden rounded-[8px] border bg-[var(--lab-surface)] text-left lg:absolute lg:top-0 lg:left-0 lg:touch-none lg:select-none ${
+      className={`lab-card-enter lab-press-card group flex w-full cursor-pointer flex-col overflow-hidden rounded-[8px] border bg-[var(--lab-surface)] text-left lg:absolute lg:top-0 lg:left-0 lg:cursor-grab lg:touch-none lg:select-none ${
         minimized
           ? "lg:h-[74px] lg:w-[218px] lg:flex-row lg:opacity-95"
           : "lg:h-[198px] lg:w-[278px] lg:opacity-100"

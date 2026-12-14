@@ -17,7 +17,7 @@ export function PrismoBench({ messages }: { readonly messages: MessageDict }) {
       <div
         role="group"
         aria-label={t(messages, "bench.prismo.preset")}
-        className="grid grid-cols-6 border-b border-[var(--lab-line)] bg-[var(--lab-bg)] p-1"
+        className="grid grid-cols-3 border-b border-[var(--lab-line)] bg-[var(--lab-bg)] p-1 sm:grid-cols-6"
       >
         {PRISMO_PRESETS.map((item) => {
           const active = rarity === item.id;

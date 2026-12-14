@@ -20,7 +20,7 @@ export const NIWA_KATAS: readonly KataRule[] = [
     code: "K003",
     name: "Gitleaks Pre-Commit",
     file: "src/lib/env.ts:8",
-    vulnerable: 'const API_KEY = "sk_live_94f8a2c1e0b7...";',
+    vulnerable: 'const API_KEY = "STRIPE_LIVE_SECRET_EXAMPLE";',
     patched: "const API_KEY = runtimeEnv.STRIPE_SECRET_KEY;",
     finding: "High-entropy live credential detected in diff",
   },

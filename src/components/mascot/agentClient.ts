@@ -2,11 +2,14 @@ import type { Locale, MessageDict } from "../../i18n/types";
 import { t } from "../../i18n/translator";
 import type { AgentResponse, HistoryTurn } from "../../lib/agent/schema";
 import {
+  $aboutOpen,
+  $activeProjectId,
   openAboutDrawer,
   openProjectDrawer,
   setMascotMood,
   triggerCanvasReset,
 } from "../../stores/labStore";
+import { stopLocalVoice } from "../../lib/voice/voiceController";
 
 export interface ChatState {
   readonly reply: string;
@@ -63,8 +66,17 @@ export function bindVoiceShortcut(onTrigger: () => void): () => void {
     }
   };
   window.addEventListener("keydown", onKey);
+  const unsubProj = $activeProjectId.listen((id) => {
+    if (id !== null) stopLocalVoice();
+  });
+  const unsubAbout = $aboutOpen.listen((open) => {
+    if (open) stopLocalVoice();
+  });
   return () => {
     window.removeEventListener("keydown", onKey);
+    unsubProj();
+    unsubAbout();
+    stopLocalVoice();
   };
 }
 

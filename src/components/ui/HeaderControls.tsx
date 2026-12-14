@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { LOCALE_COOKIE_NAME } from "../../i18n/detect";
 import { LOCALE_CONFIGS, LOCALES, localizedPath } from "../../i18n/registry";
 import { t } from "../../i18n/translator";
@@ -16,9 +16,29 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
   const [menuOpen, setMenuOpen] = useState(false);
 
   const selectLocale = (next: Locale): void => {
-    document.cookie = `${LOCALE_COOKIE_NAME}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${LOCALE_COOKIE_NAME}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
     setMenuOpen(false);
   };
+
+  const bindMenuRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el || !menuOpen) return;
+      const onOutside = (ev: MouseEvent): void => {
+        if (!el.contains(ev.target as Node)) setMenuOpen(false);
+      };
+      const onKey = (ev: KeyboardEvent): void => {
+        if (ev.key === "Escape") setMenuOpen(false);
+      };
+      document.addEventListener("mousedown", onOutside);
+      document.addEventListener("keydown", onKey);
+      return () => {
+        document.removeEventListener("mousedown", onOutside);
+        document.removeEventListener("keydown", onKey);
+      };
+    },
+    [menuOpen],
+  );
 
   return (
     <div className="flex items-center gap-1 sm:gap-2">
@@ -42,31 +62,13 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
         </>
       ) : null}
 
-      <div
-        className="relative"
-        ref={(el) => {
-          if (!el || !menuOpen) return;
-          const onOutside = (ev: MouseEvent): void => {
-            if (!el.contains(ev.target as Node)) setMenuOpen(false);
-          };
-          const onKey = (ev: KeyboardEvent): void => {
-            if (ev.key === "Escape") setMenuOpen(false);
-          };
-          document.addEventListener("mousedown", onOutside);
-          document.addEventListener("keydown", onKey);
-          return () => {
-            document.removeEventListener("mousedown", onOutside);
-            document.removeEventListener("keydown", onKey);
-          };
-        }}
-      >
+      <div className="relative" ref={bindMenuRef}>
         <button
           type="button"
           onClick={() => {
             setMenuOpen((prev) => !prev);
           }}
           aria-expanded={menuOpen}
-          aria-haspopup="menu"
           aria-label={t(messages, "a11y.languageSwitcher")}
           className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--lab-line)] bg-[var(--lab-surface)]/80 px-2.5 font-mono text-[11px] font-medium text-[var(--lab-ink)] transition-colors hover:border-[var(--lab-line-strong)] hover:bg-[var(--lab-surface)]"
         >

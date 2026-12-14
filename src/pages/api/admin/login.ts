@@ -19,10 +19,7 @@ const LoginSchema = Schema.Struct({
 export const POST: APIRoute = async ({ request, locals, url, clientAddress }) => {
   const env = readServerEnv(locals);
   if (!env.ADMIN_PASSWORD_HASH || !env.ADMIN_SESSION_SECRET) {
-    return Response.json(
-      { error: "Admin credentials are not configured on server (run pnpm run admin:hash)." },
-      { status: 503 },
-    );
+    return Response.json({ error: "Service unavailable" }, { status: 503 });
   }
 
   let raw: unknown;

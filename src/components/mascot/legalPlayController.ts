@@ -17,6 +17,9 @@ import {
 
 const SEND_INTERVAL_MS = 45;
 const EMOTE_COOLDOWN_MS = 1400;
+const DEFAULT_STAGE_CLASS = "pointer-events-none fixed inset-0 z-30 hidden lg:block";
+const LEGAL_STAGE_CLASS =
+  "pointer-events-none fixed inset-0 z-0 hidden overflow-hidden opacity-85 lg:block";
 
 function createInitialPlayState(view: MascotViewHandle | null): PlayState {
   const live = readLiveMascotScreenPos(view?.instance);
@@ -35,11 +38,13 @@ export function attachLegalMascotPlay(): () => void {
   const stageRoot = getPersistentMascotStage();
   if (!stageRoot) return () => undefined;
   ensureMascotScript();
-  stageRoot.className = "pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-85";
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    stageRoot.className = DEFAULT_STAGE_CLASS;
     return () => undefined;
   }
+
+  stageRoot.className = LEGAL_STAGE_CLASS;
 
   let rafId = 0;
   let lastFrameMs = performance.now();
@@ -65,6 +70,7 @@ export function attachLegalMascotPlay(): () => void {
 
   const tick = (now: number): void => {
     rafId = requestAnimationFrame(tick);
+    if (window.innerWidth < 1024) return;
     const dt = (now - lastFrameMs) / 1000;
     lastFrameMs = now;
 
@@ -96,7 +102,8 @@ export function attachLegalMascotPlay(): () => void {
 
   rafId = requestAnimationFrame(tick);
   return () => {
-    const live = readLiveMascotScreenPos(getView()?.instance);
+    const view = getView();
+    const live = readLiveMascotScreenPos(view?.instance);
     saveMascotMotion({
       x: live?.x ?? state.x,
       y: live?.y ?? state.y,
@@ -104,6 +111,8 @@ export function attachLegalMascotPlay(): () => void {
       vy: state.vy,
       swirl: state.swirl,
     });
+    view?.stopFollowing?.();
+    stageRoot.className = DEFAULT_STAGE_CLASS;
     cancelAnimationFrame(rafId);
     window.removeEventListener("pointermove", onPointerMove);
     document.removeEventListener("pointerleave", onPointerLeave);

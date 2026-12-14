@@ -14,6 +14,7 @@ import {
   closeAllDrawers,
   finishPocketRestore,
   openProjectDrawer,
+  resetTransientLabState,
 } from "../../stores/labStore";
 import { AboutDrawer } from "../drawers/AboutDrawer";
 import { BenchDrawer } from "../drawers/BenchDrawer";
@@ -59,17 +60,20 @@ export function LabCanvas({ locale, messages, projects }: LabCanvasProps) {
       };
       const unsubDrawer = $activeProjectId.listen(syncReserve);
       const unsubAbout = $aboutOpen.listen(syncReserve);
+      window.addEventListener("resize", syncReserve);
       const urlProject = new URLSearchParams(window.location.search).get("project");
       if (urlProject && ids.includes(urlProject)) {
         openProjectDrawer(urlProject);
       }
       syncReserve();
       return () => {
+        window.removeEventListener("resize", syncReserve);
         unsubReset();
         unsubDrawer();
         unsubAbout();
         ctrl.destroy();
         controllerRef.current = null;
+        resetTransientLabState();
       };
     },
     [locale, projectIdsKey],
@@ -82,7 +86,7 @@ export function LabCanvas({ locale, messages, projects }: LabCanvasProps) {
     >
       <div
         ref={attachStage}
-        className="relative grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:block lg:min-h-[580px] lg:flex-1"
+        className="relative isolate grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:block lg:min-h-[580px] lg:flex-1"
       >
         {projects.map((project, index) => (
           <ProjectCard

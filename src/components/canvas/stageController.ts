@@ -1,21 +1,16 @@
-import {
-  applyPocketSizes,
-  kickBodiesIntoPocket,
-  stepGravityPocket,
-} from "../../lib/physics/gravity";
-import { getLocalMascotField } from "../../lib/physics/mascotField";
-import {
-  areBodiesNearHome,
-  restoreBodiesHome,
-  stepSpringBody,
-  triggerExpandBounce,
-  type SpringBody,
-} from "../../lib/physics/spring";
+import type { SpringBody } from "../../lib/physics/spring";
 import { attachPointerDrag } from "./pointerDrag";
+import {
+  applyDrawerState,
+  handleStageBreakpointResize,
+  snapBodiesToTargets,
+  stepStageFrame,
+  type StageModeContext,
+  type StageModeState,
+} from "./stageDrawerMode";
 import {
   applyDeskRepulsion,
   bindChatRepulsion,
-  clampStageHomeBodies,
   nudgeStageBody,
   renderBodyTransform,
   resetStageBodies,
@@ -39,10 +34,13 @@ export function attachStageController(
 ): StageController {
   const bodies = new Map<string, SpringBody>();
   const elements = new Map<string, HTMLElement>();
+  const state: StageModeState = {
+    drawerReservePx: 0,
+    awaitingExpand: false,
+    lastFullId: null,
+    wasDesktop: isDesktop(),
+  };
   let rafId = 0;
-  let drawerReservePx = 0;
-  let awaitingExpand = false;
-  let lastFullId: string | null = null;
 
   const getBounds = () => ({ width: stage.clientWidth || 1100, height: stage.clientHeight || 580 });
   const renderAll = (): void => {
@@ -53,34 +51,15 @@ export function attachStageController(
     if (!rafId && isDesktop()) rafId = requestAnimationFrame(tick);
   };
   const syncDeskTargets = (): void => {
-    if (!isDesktop() || drawerReservePx > 0 || awaitingExpand) return;
+    if (!isDesktop() || state.drawerReservePx > 0 || state.awaitingExpand) return;
     applyDeskRepulsion(stage, bodies.values(), getBounds());
+    if (isReduced()) {
+      snapBodiesToTargets(bodies.values());
+      renderAll();
+      return;
+    }
     wake();
   };
-
-  const tick = (): void => {
-    rafId = 0;
-    if (!isDesktop()) return;
-    let active = false;
-    if (drawerReservePx > 0 && !isReduced()) {
-      const list = Array.from(bodies.values());
-      stepGravityPocket(list, getBounds(), drawerReservePx, getLocalMascotField(stage));
-      renderAll();
-      active = true;
-    } else {
-      for (const b of bodies.values()) if (stepSpringBody(b)) active = true;
-      renderAll();
-      if (awaitingExpand && areBodiesNearHome(bodies.values())) {
-        awaitingExpand = false;
-        triggerExpandBounce(bodies, lastFullId);
-        onRestoredHome();
-        syncDeskTargets();
-        active = true;
-      }
-    }
-    if (active) rafId = requestAnimationFrame(tick);
-  };
-
   const resetLayout = (): void => {
     if (!isDesktop()) return;
     resetStageBodies(ids, bodies, elements, getBounds(), isReduced());
@@ -91,23 +70,44 @@ export function attachStageController(
     const el = stage.querySelector<HTMLElement>(`[data-card-id="${id}"]`);
     if (el) elements.set(id, el);
   }
-  resetLayout();
 
-  const detachDrag = attachPointerDrag({
+  const drag = attachPointerDrag({
     stage,
     bodies,
     isDesktop,
     getBounds,
-    getDrawerReserve: () => drawerReservePx,
+    getDrawerReserve: () => state.drawerReservePx,
     onWake: wake,
     onLayoutDirty: syncDeskTargets,
     onActivate,
   });
-  const ro = new ResizeObserver(() => {
+
+  const modeCtx: StageModeContext = {
+    stage,
+    bodies,
+    elements,
+    state,
+    getBounds,
+    isDesktop,
+    isReduced,
+    cancelDrag: drag.cancelDrag,
+    resetLayout,
+    renderAll,
+    syncDeskTargets,
+    onRestoredHome,
+    wake,
+  };
+
+  function tick(): void {
+    rafId = 0;
     if (!isDesktop()) return;
-    if (drawerReservePx === 0) clampStageHomeBodies(bodies.values(), getBounds());
-    if (drawerReservePx === 0) syncDeskTargets();
-    else wake();
+    if (stepStageFrame(modeCtx)) rafId = requestAnimationFrame(tick);
+  }
+
+  resetLayout();
+
+  const ro = new ResizeObserver(() => {
+    handleStageBreakpointResize(modeCtx);
   });
   ro.observe(stage);
   const detachChat = bindChatRepulsion(syncDeskTargets);
@@ -117,30 +117,17 @@ export function attachStageController(
     nudgeCard: (id, dx, dy) => {
       const b = bodies.get(id);
       if (!b || !isDesktop()) return;
-      nudgeStageBody(b, dx, dy, getBounds(), drawerReservePx);
+      nudgeStageBody(b, dx, dy, getBounds(), state.drawerReservePx);
       syncDeskTargets();
     },
     setDrawerState: (reservePx, activeId) => {
-      const prev = drawerReservePx;
-      drawerReservePx = reservePx;
-      if (!isDesktop()) return;
-      if (reservePx > 0) {
-        awaitingExpand = false;
-        lastFullId = activeId;
-        applyPocketSizes(bodies, activeId);
-        if (prev === 0 && !isReduced()) kickBodiesIntoPocket(Array.from(bodies.values()));
-      } else if (prev > 0) {
-        restoreBodiesHome(bodies.values());
-        if (isReduced()) onRestoredHome();
-        else awaitingExpand = true;
-      }
-      wake();
+      applyDrawerState(modeCtx, reservePx, activeId);
     },
     destroy: () => {
       if (rafId) cancelAnimationFrame(rafId);
       ro.disconnect();
       detachChat();
-      detachDrag();
+      drag.destroy();
     },
   };
 }

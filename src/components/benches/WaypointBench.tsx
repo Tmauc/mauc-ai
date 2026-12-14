@@ -7,7 +7,7 @@ function nodeTone(status: NodeStatus): string {
   if (status === "pass") return "border-[#046c42] bg-[#ecfdf5] text-[#046c42]";
   if (status === "stop") return "border-[#b91c1c] bg-[#fef2f2] text-[#991b1b]";
   if (status === "redact") return "border-[#111110] bg-[#ffe14d] text-[#111110]";
-  return "border-[var(--lab-line)] bg-[var(--lab-bg)] text-[var(--lab-muted)] opacity-60";
+  return "border-dashed border-[var(--lab-line-strong)] bg-[var(--lab-bg)] text-[var(--lab-muted)]";
 }
 
 export function WaypointBench({ messages }: { readonly messages: MessageDict }) {
@@ -63,7 +63,7 @@ export function WaypointBench({ messages }: { readonly messages: MessageDict }) 
             >
               <span className="text-[9px] font-bold tracking-[0.02em]">{stage.id}</span>
               <span className="mt-0.5 text-[8px] uppercase">{stage.status}</span>
-              <span className="mt-1 text-[9px] opacity-85">{stage.ms}</span>
+              <span className="mt-1 text-[9px]">{stage.ms}</span>
             </li>
           ))}
         </ol>

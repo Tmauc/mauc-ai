@@ -65,5 +65,5 @@ export function buildPortfolioJsonLd(input: {
     ],
   };
 
-  return JSON.stringify(graph);
+  return JSON.stringify(graph).replace(/</g, "\\u003c");
 }
