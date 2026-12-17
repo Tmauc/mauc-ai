@@ -8,9 +8,11 @@ blockExoticSubdeps: true
 
 strictDepBuilds: true
 dangerouslyAllowAllBuilds: false
+# No install script is needed: lint, tests, build and `wrangler dev` all work from the prebuilt binaries
+# that these packages ship as optional dependencies.
 allowBuilds:
-  esbuild: true
-  sharp: true
-  workerd: true
-  onnxruntime-node: false
-  protobufjs: false
+  esbuild: false # only replaces its JS launcher with the native binary
+  sharp: false # only builds from source when a global libvips is present; the prebuilt binary is used
+  workerd: false # only replaces its JS launcher with the native binary
+  onnxruntime-node: false # downloads GPU binaries; inference runs in the browser
+  protobufjs: false # only prints a version range warning
