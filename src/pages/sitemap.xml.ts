@@ -1,8 +1,9 @@
 import type { APIRoute } from "astro";
 import { buildAlternateLinks, LOCALES, localizedPath } from "../i18n/registry";
+import type { SiteSubPath } from "../i18n/types";
 import { readServerEnv } from "../lib/server/env";
 
-const ROUTES: readonly ("" | "legal" | "privacy")[] = ["", "legal", "privacy"];
+const ROUTES: readonly SiteSubPath[] = ["", "cv", "legal", "privacy"];
 
 export const GET: APIRoute = ({ locals }) => {
   const origin = (readServerEnv(locals).SITE_URL ?? "https://mauc.ai").replace(/\/$/, "");
@@ -18,7 +19,8 @@ export const GET: APIRoute = ({ locals }) => {
 
     for (const locale of LOCALES) {
       const loc = `${origin}${localizedPath(locale, subPath)}`;
-      const priority = subPath === "" ? (locale === "en" ? "1.0" : "0.9") : "0.4";
+      const priority =
+        subPath === "" ? (locale === "en" ? "1.0" : "0.9") : subPath === "cv" ? "0.8" : "0.4";
       entries.push(
         `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n${alternates}\n  </url>`,
       );

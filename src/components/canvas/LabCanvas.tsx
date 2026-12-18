@@ -105,7 +105,7 @@ export function LabCanvas({ locale, messages, projects }: LabCanvasProps) {
       </div>
 
       <BenchDrawer project={activeProject} messages={messages} onClose={closeAllDrawers} />
-      <AboutDrawer open={aboutOpen} messages={messages} onClose={closeAllDrawers} />
+      <AboutDrawer open={aboutOpen} locale={locale} messages={messages} onClose={closeAllDrawers} />
     </section>
   );
 }

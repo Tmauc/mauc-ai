@@ -2,7 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import { buildAlternateLinks, LOCALE_CONFIGS, localizedPath } from "../i18n/registry";
 import { t } from "../i18n/translator";
-import type { Locale, MessageDict } from "../i18n/types";
+import type { Locale, MessageDict, SiteSubPath } from "../i18n/types";
 import { HeaderControls } from "../components/ui/HeaderControls";
 import "../styles/global.css";
 
@@ -12,7 +12,7 @@ interface Props {
   title: string;
   description: string;
   siteUrl: string;
-  subPath: "" | "legal" | "privacy";
+  subPath: SiteSubPath;
   showLabActions?: boolean;
   noindex?: boolean;
   jsonLd?: string;
@@ -29,6 +29,8 @@ const {
   noindex = false,
   jsonLd,
 } = Astro.props;
+
+const showMascot = !noindex && subPath !== "cv";
 
 const origin = siteUrl.replace(/\/$/, "");
 const canonicalUrl = `${origin}${localizedPath(locale, subPath)}`;
@@ -78,7 +80,7 @@ const bcp47 = LOCALE_CONFIGS[locale].bcp47;
     <a href="#main-content" class="lab-skip-link">{t(messages, "a11y.skipToMain")}</a>
 
     <header
-      class="sticky top-0 z-20 border-b border-[var(--lab-line)] bg-[var(--lab-bg)]/85 backdrop-blur-md"
+      class="sticky top-0 z-20 border-b border-[var(--lab-line)] bg-[var(--lab-bg)]/85 backdrop-blur-md print:hidden"
     >
       <div
         class="mx-auto flex h-12 w-full max-w-[1360px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
@@ -115,12 +117,12 @@ const bcp47 = LOCALE_CONFIGS[locale].bcp47;
     </main>
 
     {
-      !noindex ? (
+      showMascot ? (
         <div
           id="neko-persistent-stage"
           transition:persist="neko-stage"
           aria-hidden="true"
-          class="pointer-events-none fixed inset-0 z-30 hidden lg:block"
+          class="pointer-events-none fixed inset-0 z-30 hidden lg:block print:hidden"
         >
           <mascot-stage>
             <mascot-view
@@ -136,12 +138,20 @@ const bcp47 = LOCALE_CONFIGS[locale].bcp47;
       ) : null
     }
 
-    <footer class="relative z-10 border-t border-[var(--lab-line)] bg-[var(--lab-bg)]/85 py-4">
+    <footer
+      class="relative z-10 border-t border-[var(--lab-line)] bg-[var(--lab-bg)]/85 py-4 print:hidden"
+    >
       <div
         class="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[var(--lab-muted)] sm:px-6 lg:px-8"
       >
         <p>© {new Date().getFullYear()} Thomas Mauconduit · mauc.ai</p>
         <nav aria-label={t(messages, "a11y.footerNav")} class="flex flex-wrap items-center gap-4">
+          <a
+            href={localizedPath(locale, "cv")}
+            class="transition-colors hover:text-[var(--lab-ink)] hover:underline"
+          >
+            {t(messages, "nav.cv")}
+          </a>
           <a
             href={localizedPath(locale, "legal")}
             class="transition-colors hover:text-[var(--lab-ink)] hover:underline"

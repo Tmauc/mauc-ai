@@ -1,0 +1,247 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { localizedPath } from "../../i18n/registry";
+import { t } from "../../i18n/translator";
+import { getCvContent } from "../../lib/cv";
+import type { PublicPageData } from "../../lib/server/pageData";
+import { CvToolbar } from "./CvToolbar";
+
+interface Props {
+  data: PublicPageData;
+}
+
+const { data } = Astro.props;
+const cv = getCvContent(data.locale);
+const title = t(data.messages, "meta.cvTitle");
+const description = t(data.messages, "meta.cvDescription");
+const shareUrl = `${data.siteUrl.replace(/\/$/, "")}${localizedPath(data.locale, "cv")}`;
+---
+
+<Layout
+  locale={data.locale}
+  messages={data.messages}
+  title={title}
+  description={description}
+  siteUrl={data.siteUrl}
+  subPath="cv"
+>
+  <div class="w-full px-4 py-7 sm:px-6 lg:py-10 print:p-0">
+    <CvToolbar client:load locale={data.locale} messages={data.messages} shareUrl={shareUrl} />
+
+    <article
+      class="cv-sheet mx-auto w-full max-w-[820px] overflow-hidden rounded-[6px] border border-[var(--lab-line-strong)] bg-[var(--lab-surface)] shadow-[0_12px_36px_rgba(17,17,16,0.06)] print:max-w-none print:rounded-none print:border-0 print:shadow-none"
+    >
+      <div aria-hidden="true" class="cv-riso-bar grid h-1 grid-cols-[3fr_2fr_2fr_1.5fr]">
+        <span class="bg-[#ff6b35]"></span>
+        <span class="bg-[#ffe14d]"></span>
+        <span class="bg-[#00a95c]"></span>
+        <span class="bg-[#6c3bff]"></span>
+      </div>
+
+      <div class="cv-sheet-body px-6 py-7 sm:px-9 sm:py-8 print:px-0 print:py-3">
+        <header>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h1
+              class="text-[26px] font-bold tracking-[-0.03em] text-[var(--lab-ink)] print:text-[22px]"
+            >
+              Thomas Mauconduit
+            </h1>
+            <span class="font-mono text-[11px] tracking-[0.08em] text-[var(--lab-muted)] uppercase">
+              {cv.location}
+            </span>
+          </div>
+
+          <p
+            class="mt-1.5 flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--lab-ink)] print:text-[12.5px]"
+          >
+            <span>{cv.rolePrimary}</span>
+            <span aria-hidden="true" class="text-[var(--lab-line-strong)]">·</span>
+            <span class="text-[#26428e]">{cv.roleSecondary}</span>
+          </p>
+
+          <div
+            class="mt-3.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-y border-t-[1.5px] border-[var(--lab-line)] border-t-[var(--lab-ink)] bg-[#faf9f6] px-3 py-1.5 font-mono text-[11px] text-[var(--lab-ink)] print:bg-white print:px-0 print:py-1.5 print:text-[10px]"
+          >
+            <a
+              href="mailto:contact@mauc.ai"
+              class="inline-flex min-h-7 items-center hover:underline print:min-h-0"
+            >
+              contact@mauc.ai
+            </a>
+            <a
+              href="https://mauc.ai"
+              class="inline-flex min-h-7 items-center hover:underline print:min-h-0"
+            >
+              mauc.ai
+            </a>
+            <a
+              href="https://github.com/Tmauc"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-7 items-center hover:underline print:min-h-0"
+            >
+              github.com/Tmauc
+            </a>
+            <a
+              href="https://www.linkedin.com/in/tmauc"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-7 items-center hover:underline print:min-h-0"
+            >
+              linkedin.com/in/tmauc
+            </a>
+          </div>
+
+          <p
+            class="mt-3.5 text-[12.5px] leading-[1.55] text-pretty text-[#242320] print:mt-2.5 print:text-[11px] print:leading-[1.45]"
+          >
+            {cv.summary}
+          </p>
+        </header>
+
+        <section class="mt-5 print:mt-3.5">
+          <h2 class="cv-section-title">
+            <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-[#ff6b35]"></span>
+            {cv.headings.experience}
+          </h2>
+          <div class="space-y-3 print:space-y-2">
+            {
+              cv.experiences.map((exp) => (
+                <div class="break-inside-avoid">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="text-[13px] font-semibold text-[var(--lab-ink)] print:text-[11.5px]">
+                      {exp.role}{" "}
+                      <span class="font-medium text-[var(--lab-muted)]">
+                        · {exp.company} · {exp.location}
+                      </span>
+                    </h3>
+                    <span class="shrink-0 font-mono text-[11px] text-[var(--lab-muted)] tabular-nums print:text-[10px]">
+                      {exp.period}
+                    </span>
+                  </div>
+                  <ul class="mt-1 list-disc space-y-0.5 pl-4 text-[12.5px] leading-[1.48] text-pretty text-[#282724] sm:pr-32 print:pr-28 print:text-[10.5px] print:leading-[1.4]">
+                    {exp.bullets.map((bullet) => (
+                      <li>{bullet}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <section class="mt-5 print:mt-3.5">
+          <h2 class="cv-section-title">
+            <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-[#00a95c]"></span>
+            {cv.headings.products}
+          </h2>
+          <div class="space-y-2.5 print:space-y-1.5">
+            {
+              cv.products.map((item) => (
+                <div class="break-inside-avoid">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <div class="text-[12.5px] print:text-[11px]">
+                      <strong class="font-semibold text-[var(--lab-ink)]">{item.name}</strong>
+                      <span class="mx-1.5 text-[var(--lab-line-strong)]">·</span>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-mono text-[11px] text-[#26428e] hover:underline print:text-[10px]"
+                      >
+                        {item.urlLabel}
+                      </a>
+                    </div>
+                    <span class="shrink-0 font-mono text-[10.5px] whitespace-nowrap text-[var(--lab-muted)] print:text-[9.5px]">
+                      {item.stack}
+                    </span>
+                  </div>
+                  <p class="mt-0.5 text-[12px] leading-[1.45] text-pretty text-[#282724] sm:pr-44 print:pr-40 print:text-[10.5px] print:leading-[1.38]">
+                    {item.description}
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <section class="mt-5 print:mt-3.5">
+          <h2 class="cv-section-title">
+            <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-[#6c3bff]"></span>
+            {cv.headings.openSource}
+          </h2>
+          <div class="space-y-2 print:space-y-1.5">
+            {
+              cv.openSource.map((repo) => (
+                <div class="break-inside-avoid">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <div class="text-[12.5px] print:text-[11px]">
+                      <strong class="font-semibold text-[var(--lab-ink)]">{repo.name}</strong>
+                      <span class="mx-1.5 text-[var(--lab-line-strong)]">·</span>
+                      <a
+                        href={repo.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-mono text-[11px] text-[#26428e] hover:underline print:text-[10px]"
+                      >
+                        {repo.urlLabel}
+                      </a>
+                    </div>
+                    <span class="shrink-0 font-mono text-[10.5px] whitespace-nowrap text-[var(--lab-muted)] print:text-[9.5px]">
+                      {repo.stack}
+                    </span>
+                  </div>
+                  <p class="mt-0.5 text-[12px] leading-[1.45] text-pretty text-[#282724] sm:pr-44 print:pr-40 print:text-[10.5px] print:leading-[1.38]">
+                    {repo.description}
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <section class="mt-5 print:mt-3.5">
+          <h2 class="cv-section-title">
+            <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-[#26428e]"></span>
+            {cv.headings.skills}
+          </h2>
+          <dl class="space-y-1 text-[12px] leading-[1.45] print:space-y-0.5 print:text-[10.5px]">
+            {
+              cv.skills.map((row) => (
+                <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
+                  <dt class="shrink-0 font-mono text-[11px] font-semibold text-[var(--lab-ink)] sm:w-36 print:w-32 print:text-[10px]">
+                    {row.category}
+                  </dt>
+                  <dd class="text-[#282724]">{row.items}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </section>
+
+        <section class="mt-5 print:mt-3.5">
+          <h2 class="cv-section-title">
+            <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-[#111110]"></span>
+            {cv.headings.education}
+          </h2>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 text-[12.5px] print:text-[10.5px]"
+          >
+            <div>
+              <strong class="font-semibold text-[var(--lab-ink)]">{cv.education.degree}</strong>
+              <span class="font-medium text-[var(--lab-muted)]"> · {cv.education.school}</span>
+            </div>
+            <span
+              class="shrink-0 font-mono text-[11px] text-[var(--lab-muted)] tabular-nums print:text-[10px]"
+            >
+              {cv.education.period}
+            </span>
+          </div>
+          <p class="mt-1 text-[12px] text-[var(--lab-muted)] print:text-[10.5px]">
+            {cv.education.languages}
+          </p>
+        </section>
+      </div>
+    </article>
+  </div>
+</Layout>

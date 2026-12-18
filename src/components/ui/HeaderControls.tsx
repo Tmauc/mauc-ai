@@ -2,14 +2,14 @@ import { useCallback, useState } from "react";
 import { LOCALE_COOKIE_NAME } from "../../i18n/detect";
 import { LOCALE_CONFIGS, LOCALES, localizedPath } from "../../i18n/registry";
 import { t } from "../../i18n/translator";
-import type { Locale, MessageDict } from "../../i18n/types";
+import type { Locale, MessageDict, SiteSubPath } from "../../i18n/types";
 import { openAboutDrawer, triggerCanvasReset } from "../../stores/labStore";
 
 interface HeaderControlsProps {
   readonly locale: Locale;
   readonly messages: MessageDict;
   readonly showLabActions: boolean;
-  readonly subPath: "" | "legal" | "privacy";
+  readonly subPath: SiteSubPath;
 }
 
 export function HeaderControls({ locale, messages, showLabActions, subPath }: HeaderControlsProps) {
@@ -51,6 +51,12 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
           >
             {t(messages, "nav.about")}
           </button>
+          <a
+            href={localizedPath(locale, "cv")}
+            className="inline-flex h-8 items-center rounded-md px-2.5 font-mono text-xs text-[var(--lab-muted)] transition-colors hover:bg-[var(--lab-surface)] hover:text-[var(--lab-ink)]"
+          >
+            {t(messages, "nav.cv")}
+          </a>
           <button
             type="button"
             onClick={triggerCanvasReset}

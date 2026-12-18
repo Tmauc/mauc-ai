@@ -1,5 +1,7 @@
 export type Locale = "en" | "fr" | "es" | "ja";
 
+export type SiteSubPath = "" | "legal" | "privacy" | "cv";
+
 export interface LocaleConfig {
   readonly code: Locale;
   readonly bcp47: string;
@@ -11,6 +13,7 @@ export interface LocaleConfig {
   readonly pathPrefix: string;
   readonly legalPath: string;
   readonly privacyPath: string;
+  readonly cvPath: string;
   readonly minDeflectionChars: number;
 }
 

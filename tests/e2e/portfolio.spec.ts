@@ -40,9 +40,21 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     page,
     request,
   }) => {
-    for (const path of ["/fr/", "/es/", "/ja/", "/legal", "/privacy", "/fr/legal"]) {
+    for (const path of [
+      "/fr/",
+      "/es/",
+      "/ja/",
+      "/legal",
+      "/privacy",
+      "/fr/legal",
+      "/cv",
+      "/fr/cv",
+    ]) {
       const res = await page.goto(path, { waitUntil: "networkidle" });
       expect(res?.status()).toBe(200);
+      if (path.endsWith("/cv")) {
+        await expect(page.locator("#neko-persistent-stage")).toHaveCount(0);
+      }
       const axe = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
@@ -58,7 +70,9 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
 
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.status()).toBe(200);
-    expect(await sitemap.text()).toContain("https://mauc.ai/ja/");
+    const sitemapText = await sitemap.text();
+    expect(sitemapText).toContain("https://mauc.ai/ja/");
+    expect(sitemapText).toContain("https://mauc.ai/cv");
 
     const unauthAdminApi = await request.get("/api/admin/projects");
     expect(unauthAdminApi.status()).toBe(401);

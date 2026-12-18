@@ -1,19 +1,21 @@
 import { useCallback, useRef, useState } from "react";
+import { localizedPath } from "../../i18n/registry";
 import { t } from "../../i18n/translator";
-import type { MessageDict } from "../../i18n/types";
+import type { Locale, MessageDict } from "../../i18n/types";
 import { DrawerShell } from "../ui/DrawerShell";
 import { AboutEmblem } from "./AboutEmblem";
 import { AboutStackTabs, AboutTimeline } from "./AboutSections";
 
 interface AboutDrawerProps {
   readonly open: boolean;
+  readonly locale: Locale;
   readonly messages: MessageDict;
   readonly onClose: () => void;
 }
 
 const PRINCIPLE_KEYS = ["about.principle1", "about.principle2", "about.principle3"] as const;
 
-export function AboutDrawer({ open, messages, onClose }: AboutDrawerProps) {
+export function AboutDrawer({ open, locale, messages, onClose }: AboutDrawerProps) {
   const [activeStopId, setActiveStopId] = useState<string>("nalo");
   const [domainId, setDomainId] = useState<string>("frontend");
   const [copied, setCopied] = useState(false);
@@ -98,6 +100,12 @@ export function AboutDrawer({ open, messages, onClose }: AboutDrawerProps) {
         </section>
 
         <div className="flex flex-wrap gap-2.5 border-t border-[var(--lab-line)] pt-5">
+          <a
+            href={localizedPath(locale, "cv")}
+            className="inline-flex min-h-11 items-center rounded-[6px] border border-[#111110] bg-[#111110] px-4 text-sm font-semibold text-white shadow-[3px_3px_0_#ff6b35] transition-transform hover:-translate-y-0.5"
+          >
+            {t(messages, "nav.cv")} ↗
+          </a>
           <a
             href="https://github.com/Tmauc"
             target="_blank"

@@ -1,4 +1,4 @@
-import type { Locale, LocaleConfig } from "./types";
+import type { Locale, LocaleConfig, SiteSubPath } from "./types";
 
 export const DEFAULT_LOCALE: Locale = "en";
 
@@ -16,6 +16,7 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     pathPrefix: "",
     legalPath: "/legal",
     privacyPath: "/privacy",
+    cvPath: "/cv",
     minDeflectionChars: 16,
   },
   fr: {
@@ -29,6 +30,7 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     pathPrefix: "/fr",
     legalPath: "/fr/legal",
     privacyPath: "/fr/privacy",
+    cvPath: "/fr/cv",
     minDeflectionChars: 16,
   },
   es: {
@@ -42,6 +44,7 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     pathPrefix: "/es",
     legalPath: "/es/legal",
     privacyPath: "/es/privacy",
+    cvPath: "/es/cv",
     minDeflectionChars: 16,
   },
   ja: {
@@ -55,6 +58,7 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     pathPrefix: "/ja",
     legalPath: "/ja/legal",
     privacyPath: "/ja/privacy",
+    cvPath: "/ja/cv",
     minDeflectionChars: 8,
   },
 };
@@ -73,11 +77,11 @@ export function homePath(locale: Locale): string {
   return locale === DEFAULT_LOCALE ? "/" : `${LOCALE_CONFIGS[locale].pathPrefix}/`;
 }
 
-export function localizedPath(locale: Locale, subPath: "" | "legal" | "privacy"): string {
+export function localizedPath(locale: Locale, subPath: SiteSubPath): string {
   if (subPath === "") return homePath(locale);
-  return subPath === "legal"
-    ? LOCALE_CONFIGS[locale].legalPath
-    : LOCALE_CONFIGS[locale].privacyPath;
+  if (subPath === "legal") return LOCALE_CONFIGS[locale].legalPath;
+  if (subPath === "privacy") return LOCALE_CONFIGS[locale].privacyPath;
+  return LOCALE_CONFIGS[locale].cvPath;
 }
 
 export interface AlternateHref {
@@ -85,10 +89,7 @@ export interface AlternateHref {
   readonly href: string;
 }
 
-export function buildAlternateLinks(
-  siteOrigin: string,
-  subPath: "" | "legal" | "privacy",
-): AlternateHref[] {
+export function buildAlternateLinks(siteOrigin: string, subPath: SiteSubPath): AlternateHref[] {
   const origin = siteOrigin.replace(/\/$/, "");
   const links: AlternateHref[] = LOCALES.map((code) => ({
     hreflang: code,

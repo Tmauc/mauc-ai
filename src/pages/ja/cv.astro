@@ -1,0 +1,8 @@
+---
+import CvPage from "../../components/cv/CvPage.astro";
+import { loadPublicPageData } from "../../lib/server/pageData";
+
+const data = await loadPublicPageData("ja", Astro.locals);
+---
+
+<CvPage data={data} />

@@ -229,6 +229,48 @@
   animation-timing-function: var(--ease-expo);
 }
 
+.cv-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--lab-line);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--lab-muted);
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm 12mm;
+}
+
+@media print {
+  html,
+  body,
+  .lab-grid-surface {
+    background: #ffffff !important;
+    background-image: none !important;
+    min-height: auto !important;
+  }
+
+  .cv-riso-bar,
+  .cv-section-title span {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .cv-section-title {
+    margin-bottom: 0.35rem;
+    padding-bottom: 0.18rem;
+    font-size: 9.5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

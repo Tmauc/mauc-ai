@@ -9,6 +9,7 @@ export default defineConfig({
   adapter: cloudflare({
     platformProxy: {
       enabled: true,
+      remoteBindings: false,
     },
     imageService: "compile",
   }),
