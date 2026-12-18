@@ -76,7 +76,16 @@ export function translateEntriesBatch(
   const payload = `<source_json>\n${JSON.stringify(entries, null, 2)}\n</source_json>`;
 
   if (provider.workersAi) {
-    return callWorkersAiRaw(provider.workersAi, systemPrompt, payload, 2048).pipe(
+    const jsonSchema = {
+      type: "object",
+      properties: Object.fromEntries(keys.map((k) => [k, { type: "string" }])),
+      required: keys,
+    };
+    return callWorkersAiRaw(provider.workersAi, systemPrompt, payload, {
+      maxTokens: 2048,
+      timeoutMs: 28_000,
+      jsonSchema,
+    }).pipe(
       Effect.flatMap((raw) => validateTranslatedMap(entries, raw)),
       Effect.map((translated) => ({
         translated,

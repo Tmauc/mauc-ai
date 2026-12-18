@@ -1,48 +1,131 @@
 import { LOCALES } from "../../i18n/registry";
 import type { Locale } from "../../i18n/types";
-import type { AdminI18nRow } from "./I18nPanel";
+import {
+  estimateRows,
+  getNamespaceColor,
+  type AdminI18nCell,
+  type AdminI18nRow,
+} from "./i18nHelpers";
 
 interface I18nRowCardProps {
   readonly row: AdminI18nRow;
+  readonly targetLocale: Locale;
+  readonly dirty: boolean;
+  readonly busy: boolean;
   readonly onUpdate: (key: string, locale: Locale, value: string) => void;
   readonly onSave: (row: AdminI18nRow) => void;
+  readonly onTranslateOne: (row: AdminI18nRow) => void;
 }
 
-export function I18nRowCard({ row, onUpdate, onSave }: I18nRowCardProps) {
+const EMPTY_CELL: AdminI18nCell = { value: "", stale: false, overridden: false };
+
+export function I18nRowCard({
+  row,
+  targetLocale,
+  dirty,
+  busy,
+  onUpdate,
+  onSave,
+  onTranslateOne,
+}: I18nRowCardProps) {
+  const hasStale = LOCALES.some((l) => row.values[l]?.stale);
+  const hasOverride = LOCALES.some((l) => row.values[l]?.overridden);
+  const enLen = row.values.en?.value.length ?? 0;
+  const maxLen = Math.max(enLen, ...LOCALES.map((l) => row.values[l]?.value.length ?? 0));
+  const areaRows = estimateRows("x".repeat(maxLen));
+
   return (
-    <div className="rounded-xl border border-[var(--lab-line)] bg-[var(--lab-surface)] p-3.5">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="font-mono text-xs font-semibold text-[var(--lab-ink)]">{row.key}</span>
-        <button
-          type="button"
-          onClick={() => {
-            onSave(row);
-          }}
-          className="min-h-8 rounded border border-[var(--lab-line-strong)] px-2.5 font-mono text-[11px]"
-        >
-          Save Row
-        </button>
+    <article
+      className={`rounded-xl border bg-[var(--lab-surface)] p-4 transition-colors ${
+        dirty ? "border-[#111110]" : "border-[var(--lab-line)]"
+      }`}
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--lab-line)] pb-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: getNamespaceColor(row.key) }}
+          />
+          <code className="font-mono text-xs font-semibold text-[var(--lab-ink)]">{row.key}</code>
+          {dirty ? (
+            <span className="rounded bg-[#fff3e6] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#9a3d10]">
+              Unsaved
+            </span>
+          ) : null}
+          {hasStale ? (
+            <span className="rounded bg-[#fde8e8] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#9b1c1c]">
+              Stale
+            </span>
+          ) : null}
+          {hasOverride && !dirty ? (
+            <span className="rounded bg-[var(--lab-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--lab-muted)]">
+              Custom
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              onTranslateOne(row);
+            }}
+            className="min-h-8 cursor-pointer rounded-[6px] border border-[var(--lab-line-strong)] bg-[var(--lab-bg)] px-2.5 font-mono text-[11px] font-medium text-[var(--lab-ink)] transition-colors hover:border-[var(--lab-ink)] disabled:opacity-45"
+          >
+            AI → {targetLocale.toUpperCase()}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              onSave(row);
+            }}
+            className={`min-h-8 cursor-pointer rounded-[6px] border px-3 font-mono text-[11px] font-semibold transition-all disabled:opacity-45 ${
+              dirty
+                ? "border-[#111110] bg-[#111110] text-white shadow-[2px_2px_0_#ff6b35]"
+                : "border-[var(--lab-line-strong)] bg-[var(--lab-surface)] text-[var(--lab-ink)] hover:border-[var(--lab-ink)]"
+            }`}
+          >
+            Save
+          </button>
+        </div>
       </div>
-      <div className="grid gap-2 md:grid-cols-2">
+
+      <div className="grid gap-2.5 md:grid-cols-2">
         {LOCALES.map((loc) => {
-          const cell = row.values[loc] ?? { value: "", stale: false, overridden: false };
+          const cell = row.values[loc] ?? EMPTY_CELL;
+          const isSource = loc === "en";
+          const isTarget = loc === targetLocale;
           return (
             <label key={loc} className="block space-y-1">
-              <span className="font-mono text-[10px] text-[var(--lab-muted)] uppercase">
-                {loc} {cell.stale ? "· STALE" : ""}
+              <span className="flex items-center justify-between font-mono text-[10px] tracking-wider uppercase">
+                <span
+                  className={isTarget ? "font-semibold text-[#26428e]" : "text-[var(--lab-muted)]"}
+                >
+                  {loc} {isSource ? "· Source" : isTarget ? "· Target" : ""}
+                </span>
+                {cell.stale ? <span className="text-[#9b1c1c]">Stale</span> : null}
               </span>
-              <input
-                type="text"
+              <textarea
+                rows={areaRows}
                 value={cell.value}
                 onChange={(e) => {
                   onUpdate(row.key, loc, e.target.value);
                 }}
-                className="min-h-9 w-full rounded border border-[var(--lab-line)] px-2.5 text-xs text-[var(--lab-ink)]"
+                className={`w-full resize-y rounded-lg border px-2.5 py-2 text-xs leading-relaxed text-[var(--lab-ink)] focus:outline-none ${
+                  isSource
+                    ? "border-[var(--lab-line)] bg-[#faf9f6] focus:border-[var(--lab-ink)]"
+                    : isTarget
+                      ? "border-[#26428e]/45 bg-white focus:border-[#26428e]"
+                      : "border-[var(--lab-line)] bg-white focus:border-[var(--lab-ink)]"
+                }`}
               />
             </label>
           );
         })}
       </div>
-    </div>
+    </article>
   );
 }

@@ -11,7 +11,13 @@ export interface WorkersAiConfig {
   readonly model: string;
 }
 
-const TIMEOUT_MS = 7000;
+const DEFAULT_TIMEOUT_MS = 7000;
+
+export interface WorkersAiCallOptions {
+  readonly maxTokens?: number;
+  readonly timeoutMs?: number;
+  readonly jsonSchema?: Record<string, unknown>;
+}
 
 function extractWorkersAiText(payload: unknown): string {
   if (typeof payload === "string") return payload;
@@ -33,9 +39,10 @@ export function callWorkersAiRaw(
   config: WorkersAiConfig,
   systemPrompt: string,
   userPayload: string,
-  maxTokens = 420,
-  jsonSchema?: Record<string, unknown>,
+  options: WorkersAiCallOptions = {},
 ): Effect.Effect<string, Error> {
+  const maxTokens = options.maxTokens ?? 420;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   return Effect.tryPromise({
     try: async () => {
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -43,10 +50,10 @@ export function callWorkersAiRaw(
         const timeoutPromise = new Promise<never>((_, reject) => {
           timer = setTimeout(() => {
             reject(new Error("Workers AI request timed out"));
-          }, TIMEOUT_MS);
+          }, timeoutMs);
         });
-        const responseFormat = jsonSchema
-          ? { type: "json_schema", json_schema: jsonSchema }
+        const responseFormat = options.jsonSchema
+          ? { type: "json_schema", json_schema: options.jsonSchema }
           : { type: "json_object" };
         const raw = await Promise.race([
           config.binding.run(config.model, {
@@ -76,7 +83,9 @@ export function callWorkersAiDecision(
   systemPrompt: string,
   userPayload: string,
 ): Effect.Effect<LlmDecision, Error> {
-  return callWorkersAiRaw(config, systemPrompt, userPayload, 420, LLM_DECISION_JSON_SCHEMA).pipe(
-    Effect.flatMap(decodeLlmDecision),
-  );
+  return callWorkersAiRaw(config, systemPrompt, userPayload, {
+    maxTokens: 420,
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+    jsonSchema: LLM_DECISION_JSON_SCHEMA,
+  }).pipe(Effect.flatMap(decodeLlmDecision));
 }
