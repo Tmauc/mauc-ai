@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
-import { DEFAULT_LOCALE, homePath } from "./i18n/registry";
 import { detectPreferredLocale, LOCALE_COOKIE_NAME, readCookieValue } from "./i18n/detect";
+import { DEFAULT_LOCALE, homePath, isLocale, localizedPath } from "./i18n/registry";
+import type { SiteSubPath } from "./i18n/types";
 import { isAdminAuthenticated } from "./lib/auth/adminAuth";
 import { applySecurityHeaders } from "./lib/security/headers";
 import { verifySameOriginMutation } from "./lib/security/requestGuard";
@@ -26,10 +27,47 @@ function finalizeResponse(response: Response, flags: SecFlags): Response {
   return cloned;
 }
 
-function maybeRedirectLocale(request: Request, url: URL): Response | null {
+function buildSafeSameOriginUrl(origin: string, rawPath: string, search: string): URL {
+  const normalizedPath = `/${rawPath.replace(/^[/\\]+/, "")}`;
+  const target = new URL(origin);
+  target.pathname = normalizedPath;
+  target.search = search;
+  return target;
+}
+
+function extractSubPath(pathname: string): SiteSubPath {
+  if (pathname.endsWith("/cv")) return "cv";
+  if (pathname.endsWith("/legal")) return "legal";
+  if (pathname.endsWith("/privacy")) return "privacy";
+  return "";
+}
+
+function maybeHandleLocaleSwitch(url: URL, isHttps: boolean): Response | null {
+  const requested = url.searchParams.get("lang");
+  if (!isLocale(requested)) return null;
+  const clean = new URL(url.origin);
+  clean.pathname = localizedPath(requested, extractSubPath(url.pathname));
+  const attrs = [
+    `${LOCALE_COOKIE_NAME}=${requested}`,
+    "Path=/",
+    "Max-Age=31536000",
+    "SameSite=Lax",
+  ];
+  if (isHttps) attrs.push("Secure");
+  return new Response(null, {
+    status: 302,
+    headers: { Location: clean.toString(), "Set-Cookie": attrs.join("; ") },
+  });
+}
+
+function maybeRedirectLocale(request: Request, url: URL, isHttps: boolean): Response | null {
+  if (request.method === "GET") {
+    const switched = maybeHandleLocaleSwitch(url, isHttps);
+    if (switched) return switched;
+  }
   if (url.pathname === "/en" || url.pathname.startsWith("/en/")) {
     const rest = url.pathname.slice(3) || "/";
-    return Response.redirect(new URL(`${rest}${url.search}`, url.origin), 301);
+    return Response.redirect(buildSafeSameOriginUrl(url.origin, rest, url.search), 301);
   }
   if (url.pathname !== "/" || request.method !== "GET") return null;
 
@@ -42,7 +80,7 @@ function maybeRedirectLocale(request: Request, url: URL): Response | null {
   });
   if (preferred === DEFAULT_LOCALE || explicitCookie === DEFAULT_LOCALE) return null;
 
-  const target = new URL(`${homePath(preferred)}${url.search}`, url.origin);
+  const target = buildSafeSameOriginUrl(url.origin, homePath(preferred), url.search);
   return new Response(null, {
     status: 302,
     headers: { Location: target.toString(), Vary: "Accept-Language, Cookie" },
@@ -59,22 +97,26 @@ async function checkAdminGate(
   const authed = await isAdminAuthenticated(request, readServerEnv(locals), flags.isHttps);
   if (authed) return null;
   if (flags.isApi) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  return Response.redirect(new URL("/admin/login", url.origin), 302);
+  return Response.redirect(buildSafeSameOriginUrl(url.origin, "/admin/login", ""), 302);
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { request, url, locals } = context;
+  const isAdminPath =
+    url.pathname === "/admin" ||
+    url.pathname.startsWith("/admin/") ||
+    url.pathname.startsWith("/api/admin/");
   const flags: SecFlags = {
     isHttps: url.protocol === "https:",
     isApi: url.pathname.startsWith("/api/"),
-    isAdmin: url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/admin/"),
+    isAdmin: isAdminPath,
   };
 
   if (BLOCKED_PUBLIC_PATHS.has(url.pathname)) {
     return finalizeResponse(new Response("Not Found", { status: 404 }), flags);
   }
 
-  const localeRedirect = maybeRedirectLocale(request, url);
+  const localeRedirect = maybeRedirectLocale(request, url, flags.isHttps);
   if (localeRedirect) return finalizeResponse(localeRedirect, flags);
 
   if (flags.isApi && MUTATING_METHODS.has(request.method)) {
@@ -87,8 +129,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const adminDeny = await checkAdminGate(request, url, locals, flags);
   if (adminDeny) return finalizeResponse(adminDeny, flags);
 
-  const response = await next();
-  const secured = finalizeResponse(response, flags);
-  if (url.pathname === "/") secured.headers.append("Vary", "Accept-Language, Cookie");
-  return secured;
+  try {
+    const response = await next();
+    const secured = finalizeResponse(response, flags);
+    if (url.pathname === "/") secured.headers.append("Vary", "Accept-Language, Cookie");
+    return secured;
+  } catch (err) {
+    console.error("Unhandled request error", err);
+    const fallback = flags.isApi
+      ? Response.json({ error: "Internal server error" }, { status: 500 })
+      : new Response("Internal Server Error", { status: 500 });
+    return finalizeResponse(fallback, flags);
+  }
 });

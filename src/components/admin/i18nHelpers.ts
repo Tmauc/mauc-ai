@@ -75,10 +75,11 @@ export function patchRowCell(
   key: string,
   locale: Locale,
   value: string,
+  overridden = true,
 ): AdminI18nRow[] {
   return rows.map((row) =>
     row.key === key
-      ? { ...row, values: { ...row.values, [locale]: { value, stale: false, overridden: true } } }
+      ? { ...row, values: { ...row.values, [locale]: { value, stale: false, overridden } } }
       : row,
   );
 }
@@ -97,43 +98,4 @@ export function patchTranslatedRows(
         }
       : row;
   });
-}
-
-export async function saveI18nRowApi(row: AdminI18nRow): Promise<boolean> {
-  const entries = LOCALES.map((locale) => ({
-    key: row.key,
-    locale,
-    value: row.values[locale]?.value ?? "",
-  })).filter((entry) => entry.value.length > 0);
-  const res = await fetch("/api/admin/i18n", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ entries }),
-  });
-  return res.ok;
-}
-
-export async function translateI18nChunkApi(
-  entries: Readonly<Record<string, string>>,
-  targetLocale: Locale,
-): Promise<{
-  readonly ok: boolean;
-  readonly provider?: string;
-  readonly translated?: Record<string, string>;
-  readonly error?: string;
-}> {
-  const res = await fetch("/api/admin/translate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sourceLocale: "en", targetLocale, entries, persist: true }),
-  });
-  if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { readonly error?: string };
-    return { ok: false, error: err.error ?? "Translation failed." };
-  }
-  const data = (await res.json()) as {
-    readonly provider: string;
-    readonly translated: Record<string, string>;
-  };
-  return { ok: true, provider: data.provider, translated: data.translated };
 }

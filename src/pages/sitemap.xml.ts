@@ -1,24 +1,34 @@
 import type { APIRoute } from "astro";
 import { buildAlternateLinks, LOCALES, localizedPath } from "../i18n/registry";
 import type { SiteSubPath } from "../i18n/types";
-import { readServerEnv } from "../lib/server/env";
+import { normalizeSiteOrigin, readServerEnv } from "../lib/server/env";
 
 const ROUTES: readonly SiteSubPath[] = ["", "cv", "legal", "privacy"];
 
-export const GET: APIRoute = ({ locals }) => {
-  const origin = (readServerEnv(locals).SITE_URL ?? "https://mauc.ai").replace(/\/$/, "");
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+export const GET: APIRoute = ({ locals, url }) => {
+  const origin = normalizeSiteOrigin(readServerEnv(locals).SITE_URL, url.origin);
   const lastmod = new Date().toISOString().slice(0, 10);
 
   const entries: string[] = [];
   for (const subPath of ROUTES) {
     const alternates = buildAlternateLinks(origin, subPath)
       .map(
-        (alt) => `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,
+        (alt) =>
+          `    <xhtml:link rel="alternate" hreflang="${escapeXml(alt.hreflang)}" href="${escapeXml(alt.href)}" />`,
       )
       .join("\n");
 
     for (const locale of LOCALES) {
-      const loc = `${origin}${localizedPath(locale, subPath)}`;
+      const loc = escapeXml(`${origin}${localizedPath(locale, subPath)}`);
       const priority =
         subPath === "" ? (locale === "en" ? "1.0" : "0.9") : subPath === "cv" ? "0.8" : "0.4";
       entries.push(

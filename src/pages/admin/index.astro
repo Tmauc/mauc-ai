@@ -2,12 +2,11 @@
 import { Effect, Layer } from "effect";
 import Layout from "../../layouts/Layout.astro";
 import { AdminWorkbench } from "../../components/admin/AdminWorkbench";
-import { LOCALES } from "../../i18n/registry";
-import { getAllMessageKeys, getStaticMessages, hashSourceText } from "../../i18n/translator";
-import { getAnalyticsSummary } from "../../lib/db/analyticsRepo";
+import { getStaticMessages } from "../../i18n/translator";
+import { getAnalyticsSummary, purgeExpiredTelemetry } from "../../lib/db/analyticsRepo";
 import { listAgentLogs } from "../../lib/db/auditRepo";
 import { SqlDriverTag } from "../../lib/db/driver";
-import { listAllI18nOverrides } from "../../lib/db/i18nRepo";
+import { buildAdminI18nRows, listAllI18nOverrides } from "../../lib/db/i18nRepo";
 import { listProjects } from "../../lib/db/projectsRepo";
 import { resolveSqlDriver } from "../../lib/db/runtime";
 import { readServerEnv } from "../../lib/server/env";
@@ -17,29 +16,19 @@ const driver = await resolveSqlDriver(env);
 const layer = Layer.succeed(SqlDriverTag, driver);
 
 const [projects, overrides, summary, logs] = await Effect.runPromise(
-  Effect.all([
-    listProjects("en", { includeHidden: true }),
-    listAllI18nOverrides(),
-    getAnalyticsSummary(30),
-    listAgentLogs({ limit: 80 }),
-  ]).pipe(Effect.provide(layer)),
+  Effect.gen(function* () {
+    yield* purgeExpiredTelemetry(30);
+    return yield* Effect.all([
+      listProjects("en", { includeHidden: true }),
+      listAllI18nOverrides(),
+      getAnalyticsSummary(30),
+      listAgentLogs({ limit: 80 }),
+    ]);
+  }).pipe(Effect.provide(layer)),
 );
 
-const overrideMap = new Map(overrides.map((o) => [`${o.locale}:${o.key}`, o]));
 const enBase = getStaticMessages("en");
-const i18nRows = getAllMessageKeys().map((key) => {
-  const enVal = overrideMap.get(`en:${key}`)?.value ?? enBase[key] ?? "";
-  const enHash = hashSourceText(enVal);
-  const values: Record<string, { value: string; stale: boolean; overridden: boolean }> = {};
-  for (const loc of LOCALES) {
-    const ov = overrideMap.get(`${loc}:${key}`);
-    const staticVal = getStaticMessages(loc)[key] ?? "";
-    const stale =
-      loc !== "en" && ov !== undefined && ov.sourceHash !== "" && ov.sourceHash !== enHash;
-    values[loc] = { value: ov?.value ?? staticVal, stale, overridden: ov !== undefined };
-  }
-  return { key, values };
-});
+const i18nRows = buildAdminI18nRows(overrides);
 ---
 
 <Layout

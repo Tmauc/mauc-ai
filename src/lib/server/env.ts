@@ -31,6 +31,28 @@ function readWorkersAiBinding(source: Record<string, unknown>): WorkersAiBinding
     : undefined;
 }
 
+export function normalizeSiteOrigin(raw: string | undefined, fallbackOrigin?: string): string {
+  const candidate = raw ?? fallbackOrigin ?? "https://mauc.ai";
+  try {
+    const parsed = new URL(candidate);
+    if ((parsed.protocol === "https:" || parsed.protocol === "http:") && !parsed.username) {
+      return parsed.origin;
+    }
+  } catch {
+    // Fall through to safe default
+  }
+  return "https://mauc.ai";
+}
+
+export function parseDailyCap(raw: string | undefined, fallback = 1000): number {
+  if (raw === undefined) return fallback;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 100_000) {
+    return 0;
+  }
+  return parsed;
+}
+
 export function readServerEnv(locals: App.Locals | undefined): AppServerEnv {
   const runtimeEnv: Record<string, unknown> = locals?.runtime?.env ?? {};
   const isProd = import.meta.env.PROD;
@@ -54,8 +76,8 @@ export function readServerEnv(locals: App.Locals | undefined): AppServerEnv {
     ADMIN_SESSION_VERSION: pickOr("ADMIN_SESSION_VERSION", "1"),
     CF_ACCESS_TEAM_DOMAIN: pick("CF_ACCESS_TEAM_DOMAIN"),
     CF_ACCESS_AUD: pick("CF_ACCESS_AUD"),
-    RATE_LIMIT_SECRET: pickOr("RATE_LIMIT_SECRET", "mauc-ai-daily-pepper"),
-    DAILY_LLM_CALL_CAP: pickOr("DAILY_LLM_CALL_CAP", "1000"),
+    RATE_LIMIT_SECRET: pick("RATE_LIMIT_SECRET") ?? (isProd ? undefined : "mauc-ai-daily-pepper"),
+    DAILY_LLM_CALL_CAP: pick("DAILY_LLM_CALL_CAP"),
   };
 }
 

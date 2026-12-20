@@ -11,6 +11,7 @@ const PUBLIC_CSP = [
   "connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net",
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
+  "upgrade-insecure-requests",
 ].join("; ");
 
 const API_CSP = "default-src 'none'; frame-ancestors 'none'";
@@ -26,7 +27,7 @@ export function applySecurityHeaders(
   headers.set("Cross-Origin-Resource-Policy", "same-origin");
   headers.set(
     "Permissions-Policy",
-    "microphone=(self), camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), interest-cohort=()",
+    "microphone=(self), camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), interest-cohort=()",
   );
   if (options.isHttps) {
     headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");

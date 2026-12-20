@@ -59,7 +59,8 @@ export function getAnalyticsSummary(
 ): Effect.Effect<AnalyticsSummary, DbError, SqlDriverTag> {
   return Effect.gen(function* () {
     const driver = yield* SqlDriverTag;
-    const sinceDay = isoDayOffset(Math.max(1, Math.min(90, days)));
+    const clamped = Math.max(1, Math.min(90, days));
+    const sinceDay = isoDayOffset(clamped - 1);
 
     const totals = yield* driver.query(
       `SELECT COUNT(*) AS views, COUNT(DISTINCT day || ':' || visitor_hash) AS uniques
@@ -118,9 +119,14 @@ export function purgeExpiredTelemetry(
 ): Effect.Effect<void, DbError, SqlDriverTag> {
   return Effect.gen(function* () {
     const driver = yield* SqlDriverTag;
-    const cutoffDay = isoDayOffset(retentionDays);
+    const auditCutoff = isoDayOffset(retentionDays);
+    const analyticsCutoff = isoDayOffset(90);
     const cutoffMs = Date.now() - 86_400_000;
-    yield* driver.execute("DELETE FROM agent_audit_logs WHERE day < ?", [cutoffDay]);
-    yield* driver.execute("DELETE FROM rate_limit_hits WHERE hit_at < ?", [cutoffMs]);
+    yield* driver.batch([
+      { sql: "DELETE FROM agent_audit_logs WHERE day < ?", params: [auditCutoff] },
+      { sql: "DELETE FROM rate_limit_hits WHERE hit_at < ?", params: [cutoffMs] },
+      { sql: "DELETE FROM analytics_events WHERE day < ?", params: [analyticsCutoff] },
+      { sql: "DELETE FROM daily_counters WHERE day < ?", params: [analyticsCutoff] },
+    ]);
   });
 }

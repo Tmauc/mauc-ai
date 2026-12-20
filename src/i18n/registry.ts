@@ -84,6 +84,17 @@ export function localizedPath(locale: Locale, subPath: SiteSubPath): string {
   return LOCALE_CONFIGS[locale].cvPath;
 }
 
+const PUBLIC_SUB_PATHS: readonly SiteSubPath[] = ["", "cv", "legal", "privacy"];
+
+export function isKnownPublicPath(pathname: string): boolean {
+  for (const locale of LOCALES) {
+    for (const subPath of PUBLIC_SUB_PATHS) {
+      if (localizedPath(locale, subPath) === pathname) return true;
+    }
+  }
+  return false;
+}
+
 export interface AlternateHref {
   readonly hreflang: string;
   readonly href: string;
