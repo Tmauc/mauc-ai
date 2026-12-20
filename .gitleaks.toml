@@ -1,12 +1,13 @@
-title = "tmauc-lab gitleaks configuration"
+title = "mauc-ai gitleaks configuration"
 
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Allow immutable mascot bundle hash filenames and test fixtures"
+description = "Allow immutable mascot bundle hash filenames, Niwa demo fixtures, and example env files"
 paths = [
   '''public/mascot/.*''',
+  '''src/components/benches/niwaData\.ts$''',
   '''\.env\.example$''',
   '''\.dev\.vars\.example$''',
 ]

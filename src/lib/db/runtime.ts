@@ -28,7 +28,7 @@ export async function resolveSqlDriver(env?: RuntimeDbEnv): Promise<SqlDriver> {
   }
   localFallbackPromise ??= (async () => {
     const { createNodeSqliteDriver } = await import("./nodeSqliteDriver");
-    const { driver } = await createNodeSqliteDriver(".data/tmauc-lab.sqlite");
+    const { driver } = await createNodeSqliteDriver(".data/mauc-ai.sqlite");
     await Effect.runPromise(ensureDatabaseReady(driver));
     return driver;
   })();

@@ -89,7 +89,7 @@ export async function hashDailyIdentifier(
   const day = dayIso ?? new Date().toISOString().slice(0, 10);
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(secret || "tmauc-lab-default-daily-pepper"),
+    encoder.encode(secret || "mauc-ai-default-daily-pepper"),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],

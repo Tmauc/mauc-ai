@@ -14,7 +14,7 @@ export interface SqlDriver {
   readonly execScript: (script: string) => Effect.Effect<void, DbError>;
 }
 
-export class SqlDriverTag extends Context.Tag("tmauc-lab/SqlDriver")<SqlDriverTag, SqlDriver>() {}
+export class SqlDriverTag extends Context.Tag("mauc-ai/SqlDriver")<SqlDriverTag, SqlDriver>() {}
 
 export const SCHEMA_STATEMENTS: readonly string[] = [
   `CREATE TABLE IF NOT EXISTS projects (

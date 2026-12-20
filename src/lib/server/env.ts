@@ -54,7 +54,7 @@ export function readServerEnv(locals: App.Locals | undefined): AppServerEnv {
     ADMIN_SESSION_VERSION: pickOr("ADMIN_SESSION_VERSION", "1"),
     CF_ACCESS_TEAM_DOMAIN: pick("CF_ACCESS_TEAM_DOMAIN"),
     CF_ACCESS_AUD: pick("CF_ACCESS_AUD"),
-    RATE_LIMIT_SECRET: pickOr("RATE_LIMIT_SECRET", "tmauc-lab-daily-pepper"),
+    RATE_LIMIT_SECRET: pickOr("RATE_LIMIT_SECRET", "mauc-ai-daily-pepper"),
     DAILY_LLM_CALL_CAP: pickOr("DAILY_LLM_CALL_CAP", "1000"),
   };
 }
