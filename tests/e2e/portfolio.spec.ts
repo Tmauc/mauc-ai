@@ -79,6 +79,19 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     await expect(backdrop).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -70)");
   });
 
+  test("home offers a way back to the top once past the first screen", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const link = page.getByRole("link", { name: "Back to top" });
+    await expect(link).not.toBeInViewport();
+    // Twice: the URL already ends with #top the second time.
+    for (let round = 0; round < 2; round++) {
+      await page.locator("#contact").scrollIntoViewIfNeeded();
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await link.click();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    }
+  });
+
   test("opens project bench drawer in /lab and closes cleanly on Escape", async ({ page }) => {
     await page.goto("/lab", { waitUntil: "networkidle" });
     const btn = page.getByRole("button", { name: /Open interactive lab bench for Qui dit quoi/i });

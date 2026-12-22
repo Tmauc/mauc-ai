@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { t } from "../i18n/translator";
 import type { PublicPageData } from "../lib/server/pageData";
 import { buildPortfolioJsonLd } from "../lib/seo/jsonLd";
+import BackToTop from "./home/BackToTop.astro";
 import HomeBackdrop from "./home/HomeBackdrop.astro";
 import { HomeHero } from "./home/HomeHero";
 import HomeServices from "./home/HomeServices.astro";
@@ -46,6 +47,7 @@ const jsonLd = buildPortfolioJsonLd({
     <HomeProof locale={data.locale} messages={data.messages} />
     <HomeLabPreview locale={data.locale} messages={data.messages} projects={data.projects} />
     <HomeContact locale={data.locale} messages={data.messages} />
+    <BackToTop messages={data.messages} />
   </div>
 
   <script>

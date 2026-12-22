@@ -1,0 +1,16 @@
+---
+import { t } from "../../i18n/translator";
+import type { MessageDict } from "../../i18n/types";
+
+interface Props {
+  messages: MessageDict;
+}
+
+const { messages } = Astro.props;
+---
+
+<div class="home-top-rail">
+  <a href="#top" class="home-top-link" aria-label={t(messages, "nav.backToTop")}>
+    <span aria-hidden="true">↑</span>
+  </a>
+</div>

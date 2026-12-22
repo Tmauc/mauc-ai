@@ -184,3 +184,38 @@
     font-size: clamp(1.9rem, 9vw, 2.4rem);
   }
 }
+
+/* Back to top: the rail starts below the first screen, so the link only shows once it is useful */
+html:has(.home) {
+  scroll-behavior: smooth;
+}
+.home-top-rail {
+  position: absolute;
+  inset: 150svh clamp(0.75rem, 2vw, 1.5rem) 1rem auto;
+  z-index: 5;
+  pointer-events: none;
+}
+.home-top-link {
+  position: sticky;
+  top: calc(100svh - 4.25rem);
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1.5px solid var(--lab-ink);
+  border-radius: 0.75rem;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font-size: 1.35rem;
+  font-weight: 650;
+  pointer-events: auto;
+  transition: background-color 200ms var(--ease-expo);
+}
+.home-top-link:hover {
+  background: var(--ink-yellow);
+}
+@media print {
+  .home-top-rail {
+    display: none;
+  }
+}

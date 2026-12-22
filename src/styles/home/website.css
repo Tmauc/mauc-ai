@@ -94,8 +94,24 @@
   isolation: isolate;
   overflow: clip;
 }
+.arch-stone {
+  background:
+    radial-gradient(circle at 18% 14%, rgb(217 78 42 / 0.14), transparent 52%),
+    linear-gradient(180deg, #f6f0e6 0%, #ebe1d0 100%);
+  color: #161513;
+}
 .arch-blueprint {
-  background: #123266;
+  background-color: #123266;
+  background-image:
+    linear-gradient(to right, rgb(207 227 255 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(207 227 255 / 0.1) 1px, transparent 1px),
+    linear-gradient(to right, rgb(207 227 255 / 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(207 227 255 / 0.22) 1px, transparent 1px);
+  background-size:
+    24px 24px,
+    24px 24px,
+    120px 120px,
+    120px 120px;
   color: #f2f7ff;
   clip-path: inset(0 0 0 calc(var(--x) * 100%));
 }
