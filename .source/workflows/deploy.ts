@@ -1,7 +1,7 @@
-import { defineWorkflow, push, setup } from '@tanstack-source/ci'
+import { defineWorkflow, manual, push, setup } from '@tanstack-source/ci'
 
 export default defineWorkflow('deploy', {
-  on: [push({ branches: ['main'] })],
+  on: [push({ branches: ['main'] }), manual()],
   cancelOlderRuns: false,
 }).job('deploy', {
   environment: 'production',
