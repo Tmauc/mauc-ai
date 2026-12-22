@@ -1,0 +1,57 @@
+---
+import { t } from "../../i18n/translator";
+import type { MessageDict } from "../../i18n/types";
+
+interface Props {
+  messages: MessageDict;
+}
+
+const { messages } = Astro.props;
+const columns = [1, 2, 3] as const;
+const papers = [
+  { kind: 1, code: "#041" },
+  { kind: 2, code: "#118" },
+  { kind: 3, code: "#204" },
+  { kind: 1, code: "#042" },
+  { kind: 2, code: "#119" },
+  { kind: 3, code: "#205" },
+  { kind: 1, code: "#043" },
+  { kind: 2, code: "#120" },
+  { kind: 3, code: "#206" },
+] as const;
+---
+
+<div class="demo-sorting">
+  <div class="home-band-copy">
+    <slot />
+    <label class="home-switch demo-sort-switch">
+      <input type="checkbox" role="switch" name="demo-sorting" />
+      <span>{t(messages, "home.sort.toggle")}</span>
+    </label>
+  </div>
+
+  <div class="demo-sorting-board" aria-hidden="true">
+    <div class="demo-sort-trays">
+      {
+        columns.map((kind) => (
+          <span class="demo-sort-tray" data-kind={kind}>
+            <i class="demo-sort-dot" />
+            <span>{t(messages, `home.sort.${kind}`)}</span>
+          </span>
+        ))
+      }
+    </div>
+    <div class="demo-papers">
+      {
+        papers.map(({ kind, code }) => (
+          <div class="demo-paper" data-kind={kind}>
+            <span class="demo-paper-head">
+              <span>{t(messages, `home.sort.${kind}`)}</span>
+              <span class="demo-paper-code">{code}</span>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+---
+import { localizedPath } from "../../i18n/registry";
+import { t } from "../../i18n/translator";
+import type { Locale, MessageDict } from "../../i18n/types";
+
+interface Props {
+  locale: Locale;
+  messages: MessageDict;
+}
+
+const { locale, messages } = Astro.props;
+const steps = [
+  { id: 1, num: "01", color: "#b8401a" },
+  { id: 2, num: "02", color: "#2e4fa8" },
+  { id: 3, num: "03", color: "#0b7a4b" },
+] as const;
+---
+
+<section aria-labelledby="proof-heading" class="home-proof">
+  <div class="home-wrap">
+    <div class="home-proof-head">
+      <h2 id="proof-heading" class="home-h2">{t(messages, "home.proof.title")}</h2>
+      <div class="home-proof-intro">
+        <p class="home-body">{t(messages, "home.proof.lead")}</p>
+        <a href={localizedPath(locale, "cv")} class="home-proof-link">
+          {t(messages, "home.proof.cv")} →
+        </a>
+      </div>
+    </div>
+
+    <ol class="home-proof-steps">
+      {
+        steps.map((step) => (
+          <li class="home-proof-step">
+            <span class="home-proof-num" style={`color:${step.color}`} aria-hidden="true">
+              {step.num}
+            </span>
+            <h3 class="home-proof-step-title">{t(messages, `home.proof.${step.id}.metric`)}</h3>
+            <p class="home-body">{t(messages, `home.proof.${step.id}.label`)}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,49 @@
+---
+import { t } from "../../i18n/translator";
+import type { MessageDict } from "../../i18n/types";
+import DemoAssistant from "./DemoAssistant.astro";
+import DemoPrivacy from "./DemoPrivacy.astro";
+import DemoSorting from "./DemoSorting.astro";
+import { HomeSite } from "./HomeSite";
+import { HOME_NEEDS } from "./homeNeeds";
+
+interface Props {
+  messages: MessageDict;
+}
+
+const { messages } = Astro.props;
+---
+
+<section id="services" aria-labelledby="services-heading" class="home-services">
+  <h2 id="services-heading" class="sr-only">
+    {t(messages, "home.services.title")}
+  </h2>
+  {
+    HOME_NEEDS.map(({ id, ink }) => (
+      <article id={`service-${id}`} data-ink={ink} class="home-band">
+        <div class="home-wrap home-band-inner">
+          {ink === "blue" ? (
+            <DemoAssistant messages={messages}>
+              <h3 class="home-h3">{t(messages, `home.service.${id}.title`)}</h3>
+              <p class="home-body">{t(messages, `home.service.${id}.desc`)}</p>
+            </DemoAssistant>
+          ) : ink === "yellow" ? (
+            <DemoSorting messages={messages}>
+              <h3 class="home-h3">{t(messages, `home.service.${id}.title`)}</h3>
+              <p class="home-body">{t(messages, `home.service.${id}.desc`)}</p>
+            </DemoSorting>
+          ) : (
+            <>
+              <div class="home-band-copy">
+                <h3 class="home-h3">{t(messages, `home.service.${id}.title`)}</h3>
+                <p class="home-body">{t(messages, `home.service.${id}.desc`)}</p>
+              </div>
+              {ink === "green" ? <DemoPrivacy messages={messages} /> : null}
+            </>
+          )}
+        </div>
+        {ink === "orange" ? <HomeSite client:visible messages={messages} /> : null}
+      </article>
+    ))
+  }
+</section>

@@ -27,8 +27,36 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("opens project bench drawer and closes cleanly on Escape", async ({ page }) => {
+  test("home fits narrow phones in every locale and strikes a need with a tap", async ({
+    page,
+  }) => {
+    for (const width of [320, 375, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const path of ["/", "/fr/", "/es/", "/ja/"]) {
+        await page.goto(path);
+        const { content, viewport } = await page.evaluate(() => {
+          const edges = Array.from(
+            document.querySelectorAll(".home :is(h1, h2, h3, p, a, button, label)"),
+          )
+            .filter((el) => !el.closest('[aria-hidden="true"], .site-look, .demo-papers'))
+            .map((el) => el.getBoundingClientRect().right);
+          return {
+            content: Math.max(document.documentElement.scrollWidth, ...edges),
+            viewport: document.documentElement.clientWidth,
+          };
+        });
+        expect(content, `${path} at ${String(width)}px`).toBeLessThanOrEqual(viewport + 1);
+      }
+    }
     await page.goto("/", { waitUntil: "networkidle" });
+    const need = page.getByRole("button", { name: "a website" });
+    expect((await need.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await need.click();
+    await expect(need).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("opens project bench drawer in /lab and closes cleanly on Escape", async ({ page }) => {
+    await page.goto("/lab", { waitUntil: "networkidle" });
     const btn = page.getByRole("button", { name: /Open interactive lab bench for Qui dit quoi/i });
     await btn.click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -36,7 +64,7 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
-  test("multilingual pages, legal pages, sitemap & security headers work", async ({
+  test("multilingual pages, lab, legal pages, sitemap & security headers work", async ({
     page,
     request,
   }) => {
@@ -44,6 +72,8 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
       "/fr/",
       "/es/",
       "/ja/",
+      "/lab",
+      "/fr/lab",
       "/legal",
       "/privacy",
       "/fr/legal",
@@ -72,6 +102,7 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     expect(sitemap.status()).toBe(200);
     const sitemapText = await sitemap.text();
     expect(sitemapText).toContain("https://mauc.ai/ja/");
+    expect(sitemapText).toContain("https://mauc.ai/lab");
     expect(sitemapText).toContain("https://mauc.ai/cv");
 
     const unauthAdminApi = await request.get("/api/admin/projects");

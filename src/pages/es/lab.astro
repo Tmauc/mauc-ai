@@ -1,0 +1,8 @@
+---
+import LabPage from "../../components/LabPage.astro";
+import { loadPublicPageData } from "../../lib/server/pageData";
+
+const data = await loadPublicPageData("es", Astro.locals);
+---
+
+<LabPage data={data} />

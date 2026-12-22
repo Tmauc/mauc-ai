@@ -14,6 +14,7 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     whisperIso: "en",
     whisperName: "english",
     pathPrefix: "",
+    labPath: "/lab",
     legalPath: "/legal",
     privacyPath: "/privacy",
     cvPath: "/cv",
@@ -28,6 +29,7 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     whisperIso: "fr",
     whisperName: "french",
     pathPrefix: "/fr",
+    labPath: "/fr/lab",
     legalPath: "/fr/legal",
     privacyPath: "/fr/privacy",
     cvPath: "/fr/cv",
@@ -42,6 +44,7 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     whisperIso: "es",
     whisperName: "spanish",
     pathPrefix: "/es",
+    labPath: "/es/lab",
     legalPath: "/es/legal",
     privacyPath: "/es/privacy",
     cvPath: "/es/cv",
@@ -56,6 +59,7 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     whisperIso: "ja",
     whisperName: "japanese",
     pathPrefix: "/ja",
+    labPath: "/ja/lab",
     legalPath: "/ja/legal",
     privacyPath: "/ja/privacy",
     cvPath: "/ja/cv",
@@ -79,12 +83,13 @@ export function homePath(locale: Locale): string {
 
 export function localizedPath(locale: Locale, subPath: SiteSubPath): string {
   if (subPath === "") return homePath(locale);
+  if (subPath === "lab") return LOCALE_CONFIGS[locale].labPath;
   if (subPath === "legal") return LOCALE_CONFIGS[locale].legalPath;
   if (subPath === "privacy") return LOCALE_CONFIGS[locale].privacyPath;
   return LOCALE_CONFIGS[locale].cvPath;
 }
 
-const PUBLIC_SUB_PATHS: readonly SiteSubPath[] = ["", "cv", "legal", "privacy"];
+const PUBLIC_SUB_PATHS: readonly SiteSubPath[] = ["", "lab", "cv", "legal", "privacy"];
 
 export function isKnownPublicPath(pathname: string): boolean {
   for (const locale of LOCALES) {

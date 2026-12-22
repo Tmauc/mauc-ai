@@ -12,6 +12,9 @@ interface HeaderControlsProps {
   readonly subPath: SiteSubPath;
 }
 
+const NAV_LINK_CLS =
+  "inline-flex h-8 items-center rounded-md px-2.5 font-mono text-xs text-[var(--lab-muted)] transition-colors hover:bg-[var(--lab-surface)] hover:text-[var(--lab-ink)]";
+
 export function HeaderControls({ locale, messages, showLabActions, subPath }: HeaderControlsProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -47,26 +50,47 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
           <button
             type="button"
             onClick={openAboutDrawer}
-            className="inline-flex h-8 cursor-pointer items-center rounded-md px-2.5 font-mono text-xs text-[var(--lab-muted)] transition-colors hover:bg-[var(--lab-surface)] hover:text-[var(--lab-ink)]"
+            className={`${NAV_LINK_CLS} cursor-pointer`}
           >
             {t(messages, "nav.about")}
           </button>
-          <a
-            href={localizedPath(locale, "cv")}
-            className="inline-flex h-8 items-center rounded-md px-2.5 font-mono text-xs text-[var(--lab-muted)] transition-colors hover:bg-[var(--lab-surface)] hover:text-[var(--lab-ink)]"
-          >
+          <a href={localizedPath(locale, "cv")} className={NAV_LINK_CLS}>
             {t(messages, "nav.cv")}
           </a>
           <button
             type="button"
             onClick={triggerCanvasReset}
-            className="hidden h-8 cursor-pointer items-center rounded-md px-2.5 font-mono text-xs text-[var(--lab-muted)] transition-colors hover:bg-[var(--lab-surface)] hover:text-[var(--lab-ink)] lg:inline-flex"
+            className={`hidden cursor-pointer lg:inline-flex ${NAV_LINK_CLS}`}
           >
             {t(messages, "nav.reset")}
           </button>
           <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-[var(--lab-line)]" />
         </>
-      ) : null}
+      ) : (
+        <nav
+          aria-label={t(messages, "a11y.primaryNav")}
+          className="flex items-center gap-0.5 sm:gap-1"
+        >
+          {subPath === "" ? (
+            <a href="#services" className={`max-sm:hidden ${NAV_LINK_CLS}`}>
+              {t(messages, "nav.services")}
+            </a>
+          ) : null}
+          <a href={localizedPath(locale, "lab")} className={NAV_LINK_CLS}>
+            {t(messages, "nav.lab")}
+          </a>
+          <a href={localizedPath(locale, "cv")} className={NAV_LINK_CLS}>
+            {t(messages, "nav.cv")}
+          </a>
+          <a
+            href={subPath === "" ? "#contact" : "mailto:contact@mauc.ai"}
+            className="hidden h-8 items-center rounded-md px-2.5 font-mono text-xs font-medium text-[var(--lab-ink)] transition-colors hover:bg-[var(--lab-surface)] sm:inline-flex"
+          >
+            {t(messages, "nav.contact")}
+          </a>
+          <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-[var(--lab-line)]" />
+        </nav>
+      )}
 
       <div className="relative" ref={bindMenuRef}>
         <button
@@ -79,12 +103,6 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
           className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--lab-line)] bg-[var(--lab-surface)]/80 px-2.5 font-mono text-[11px] font-medium text-[var(--lab-ink)] transition-colors hover:border-[var(--lab-line-strong)] hover:bg-[var(--lab-surface)]"
         >
           <span>{LOCALE_CONFIGS[locale].shortLabel}</span>
-          <span
-            aria-hidden="true"
-            className={`text-[9px] text-[var(--lab-muted)] transition-transform duration-200 ${menuOpen ? "rotate-180" : ""}`}
-          >
-            ▾
-          </span>
         </button>
 
         {menuOpen ? (
@@ -104,11 +122,7 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
                   onClick={() => {
                     selectLocale(code);
                   }}
-                  className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition-colors ${
-                    active
-                      ? "bg-[var(--lab-ink)] font-medium text-[var(--lab-surface)]"
-                      : "text-[var(--lab-ink)] hover:bg-[var(--lab-bg)]"
-                  }`}
+                  className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition-colors ${active ? "bg-[var(--lab-ink)] font-medium text-[var(--lab-surface)]" : "text-[var(--lab-ink)] hover:bg-[var(--lab-bg)]"}`}
                 >
                   <span>{cfg.nativeLabel}</span>
                   <span

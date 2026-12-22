@@ -3,7 +3,7 @@ import { buildAlternateLinks, LOCALES, localizedPath } from "../i18n/registry";
 import type { SiteSubPath } from "../i18n/types";
 import { normalizeSiteOrigin, readServerEnv } from "../lib/server/env";
 
-const ROUTES: readonly SiteSubPath[] = ["", "cv", "legal", "privacy"];
+const ROUTES: readonly SiteSubPath[] = ["", "lab", "cv", "legal", "privacy"];
 
 function escapeXml(value: string): string {
   return value
@@ -30,7 +30,15 @@ export const GET: APIRoute = ({ locals, url }) => {
     for (const locale of LOCALES) {
       const loc = escapeXml(`${origin}${localizedPath(locale, subPath)}`);
       const priority =
-        subPath === "" ? (locale === "en" ? "1.0" : "0.9") : subPath === "cv" ? "0.8" : "0.4";
+        subPath === ""
+          ? locale === "en"
+            ? "1.0"
+            : "0.9"
+          : subPath === "lab"
+            ? "0.85"
+            : subPath === "cv"
+              ? "0.8"
+              : "0.4";
       entries.push(
         `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n${alternates}\n  </url>`,
       );

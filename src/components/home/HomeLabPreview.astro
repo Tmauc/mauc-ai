@@ -1,0 +1,56 @@
+---
+import { localizedPath } from "../../i18n/registry";
+import { t } from "../../i18n/translator";
+import type { Locale, MessageDict } from "../../i18n/types";
+import type { ProjectItem } from "../../lib/db/projectsRepo";
+import { resolvePlateTheme } from "../../lib/ui/plateInk";
+import { ProjectEmblem } from "../canvas/emblems";
+
+interface Props {
+  locale: Locale;
+  messages: MessageDict;
+  projects: readonly ProjectItem[];
+}
+
+const { locale, messages, projects } = Astro.props;
+const labHref = localizedPath(locale, "lab");
+const tiles = projects.slice(0, 6).map((project) => ({
+  project,
+  theme: resolvePlateTheme(project.accent, project.benchKind),
+  // Projects added from the admin have no plain-language line yet.
+  pitch: messages[`home.project.${project.id}`] ?? project.tagline,
+}));
+---
+
+<section aria-labelledby="lab-preview-heading">
+  <div class="home-wrap home-lab-head">
+    <div class="home-lab-title">
+      <h2 id="lab-preview-heading" class="home-h2">{t(messages, "home.lab.title")}</h2>
+      <p class="home-body">{t(messages, "home.lab.lead")}</p>
+    </div>
+    <a href={labHref} class="home-button">{t(messages, "home.lab.cta")} →</a>
+  </div>
+
+  <ul class="home-tiles">
+    {
+      tiles.map(({ project, theme, pitch }) => (
+        <li>
+          <a
+            href={`${labHref}?project=${encodeURIComponent(project.id)}`}
+            class="home-tile group"
+            style={`background-color:${theme.plate};color:${theme.ink}`}
+          >
+            <div class="home-tile-art">
+              <ProjectEmblem kind={project.benchKind} />
+            </div>
+            <div class="home-tile-copy">
+              <h3 class="home-tile-title">{project.title}</h3>
+              <p class="home-tile-pitch">{pitch}</p>
+              <span class="home-tile-cta">{t(messages, "home.lab.openBench")}</span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

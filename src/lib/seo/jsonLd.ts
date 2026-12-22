@@ -1,5 +1,5 @@
 import { LOCALE_CONFIGS, localizedPath } from "../../i18n/registry";
-import type { Locale } from "../../i18n/types";
+import type { Locale, SiteSubPath } from "../../i18n/types";
 import type { ProjectItem } from "../db/projectsRepo";
 
 export function buildPortfolioJsonLd(input: {
@@ -8,9 +8,10 @@ export function buildPortfolioJsonLd(input: {
   readonly title: string;
   readonly description: string;
   readonly projects: readonly ProjectItem[];
+  readonly subPath?: SiteSubPath;
 }): string {
   const origin = input.siteUrl.replace(/\/$/, "");
-  const pageUrl = `${origin}${localizedPath(input.locale, "")}`;
+  const pageUrl = `${origin}${localizedPath(input.locale, input.subPath ?? "")}`;
   const bcp47 = LOCALE_CONFIGS[input.locale].bcp47;
 
   const graph = {

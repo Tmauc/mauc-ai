@@ -36,6 +36,7 @@ function buildSafeSameOriginUrl(origin: string, rawPath: string, search: string)
 }
 
 function extractSubPath(pathname: string): SiteSubPath {
+  if (pathname.endsWith("/lab")) return "lab";
   if (pathname.endsWith("/cv")) return "cv";
   if (pathname.endsWith("/legal")) return "legal";
   if (pathname.endsWith("/privacy")) return "privacy";

@@ -99,7 +99,11 @@ const bcp47 = LOCALE_CONFIGS[locale].bcp47;
             <span class="rounded-[1px] bg-[#2e4fa8]"></span>
           </span>
           <span>mauc.ai</span>
-          <span class="hidden font-normal text-[var(--lab-muted)] sm:inline">/ lab</span>
+          {
+            subPath !== "" ? (
+              <span class="hidden font-normal text-[var(--lab-muted)] sm:inline">/ {subPath}</span>
+            ) : null
+          }
         </a>
 
         <HeaderControls
@@ -146,6 +150,12 @@ const bcp47 = LOCALE_CONFIGS[locale].bcp47;
       >
         <p>© {new Date().getFullYear()} Thomas Mauconduit · mauc.ai</p>
         <nav aria-label={t(messages, "a11y.footerNav")} class="flex flex-wrap items-center gap-4">
+          <a
+            href={localizedPath(locale, "lab")}
+            class="transition-colors hover:text-[var(--lab-ink)] hover:underline"
+          >
+            {t(messages, "nav.lab")}
+          </a>
           <a
             href={localizedPath(locale, "cv")}
             class="transition-colors hover:text-[var(--lab-ink)] hover:underline"

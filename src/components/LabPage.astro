@@ -11,14 +11,15 @@ interface Props {
 }
 
 const { data } = Astro.props;
-const title = t(data.messages, "meta.title");
-const description = t(data.messages, "meta.description");
+const title = t(data.messages, "meta.labTitle");
+const description = t(data.messages, "meta.labDescription");
 const jsonLd = buildPortfolioJsonLd({
   siteUrl: data.siteUrl,
   locale: data.locale,
   title,
   description,
   projects: data.projects,
+  subPath: "lab",
 });
 ---
 
@@ -28,7 +29,7 @@ const jsonLd = buildPortfolioJsonLd({
   title={title}
   description={description}
   siteUrl={data.siteUrl}
-  subPath=""
+  subPath="lab"
   showLabActions={true}
   jsonLd={jsonLd}
 >
