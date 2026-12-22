@@ -8,12 +8,9 @@ import HomeServices from "./home/HomeServices.astro";
 import HomeProof from "./home/HomeProof.astro";
 import HomeLabPreview from "./home/HomeLabPreview.astro";
 import HomeContact from "./home/HomeContact.astro";
-import { MascotAgent } from "./mascot/MascotAgent";
 import "@fontsource-variable/bodoni-moda";
 import "@fontsource/bagel-fat-one/latin-400.css";
-import "../styles/home.css";
-import "../styles/home-site.css";
-import "../styles/home-mobile.css";
+import "../styles/home/index.css";
 
 interface Props {
   data: PublicPageData;
@@ -42,7 +39,6 @@ const jsonLd = buildPortfolioJsonLd({
   jsonLd={jsonLd}
 >
   <div class="home">
-    <div aria-hidden="true" class="home-grid-bg" data-home-parallax></div>
     <HomeHero client:load locale={data.locale} messages={data.messages} />
     <HomeServices messages={data.messages} />
     <HomeProof locale={data.locale} messages={data.messages} />
@@ -51,37 +47,13 @@ const jsonLd = buildPortfolioJsonLd({
   </div>
 
   <script>
-    function initGridParallax() {
-      const bg = document.querySelector<HTMLElement>("[data-home-parallax]");
-      if (!bg || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      let raf = 0;
-      const sync = () => {
-        raf = 0;
-        const offset = -((window.scrollY * 0.35) % 160);
-        bg.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
-      };
-      const onScroll = () => {
-        if (!raf) raf = requestAnimationFrame(sync);
-      };
-      sync();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      document.addEventListener(
-        "astro:before-swap",
-        () => {
-          window.removeEventListener("scroll", onScroll);
-          if (raf) cancelAnimationFrame(raf);
-        },
-        { once: true },
-      );
-    }
-    document.addEventListener("astro:page-load", initGridParallax);
-  </script>
+    import { normalizeLocale } from "../i18n/registry";
+    import { trackPageViewOnce } from "../lib/dom/analyticsBeacon";
 
-  <MascotAgent
-    client:idle
-    locale={data.locale}
-    messages={data.messages}
-    projects={data.projects}
-    projectActionMode="navigate"
-  />
+    // The listener outlives client-side navigations: only count the page it belongs to.
+    document.addEventListener("astro:page-load", () => {
+      if (!document.querySelector(".home")) return;
+      trackPageViewOnce(normalizeLocale(document.documentElement.lang));
+    });
+  </script>
 </Layout>

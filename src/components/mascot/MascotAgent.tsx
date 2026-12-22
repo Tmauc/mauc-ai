@@ -4,7 +4,12 @@ import { t } from "../../i18n/translator";
 import type { Locale, MessageDict } from "../../i18n/types";
 import type { ProjectItem } from "../../lib/db/projectsRepo";
 import { getVoiceSnapshot, subscribeVoice } from "../../lib/voice/voiceController";
-import { $aboutOpen, $activeProjectId, $mascotChatOpen } from "../../stores/labStore";
+import {
+  $aboutOpen,
+  $activeProjectId,
+  $mascotChatOpen,
+  openProjectDrawer,
+} from "../../stores/labStore";
 import {
   bindVoiceShortcut,
   createInitialChatState,
@@ -14,7 +19,6 @@ import {
 import { MascotBubble } from "./MascotBubble";
 import {
   attachPersistentMascotFlight,
-  openMascotProject,
   toggleMascotChat,
   toggleMascotVoice,
 } from "./mascotControls";
@@ -25,15 +29,9 @@ interface MascotAgentProps {
   readonly locale: Locale;
   readonly messages: MessageDict;
   readonly projects: readonly ProjectItem[];
-  readonly projectActionMode?: "drawer" | "navigate";
 }
 
-export function MascotAgent({
-  locale,
-  messages,
-  projects,
-  projectActionMode = "drawer",
-}: MascotAgentProps) {
+export function MascotAgent({ locale, messages, projects }: MascotAgentProps) {
   const chatOpen = useStore($mascotChatOpen);
   const activeProjectId = useStore($activeProjectId);
   const aboutOpen = useStore($aboutOpen);
@@ -85,13 +83,17 @@ export function MascotAgent({
     [],
   );
 
-  const bubblePos = `${placement.h === "left" ? "left-0" : "right-0"} ${placement.v === "below" ? "top-[122px]" : "bottom-[118px]"}`;
+  const bubblePos = `${placement.h === "left" ? "left-0" : "right-0"} ${
+    placement.v === "below" ? "top-[122px]" : "bottom-[118px]"
+  }`;
 
   return (
     <aside
       aria-label={t(messages, "a11y.nekoRegion")}
       ref={bindFlight}
-      className={`fixed right-3 bottom-3 z-30 transition-opacity duration-200 lg:top-0 lg:right-auto lg:bottom-auto lg:left-0 lg:will-change-transform ${drawerOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      className={`fixed right-3 bottom-3 z-30 transition-opacity duration-200 lg:top-0 lg:right-auto lg:bottom-auto lg:left-0 lg:will-change-transform ${
+        drawerOpen ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
     >
       <span className="sr-only" ref={bindVoiceKey} />
       {chatOpen && !drawerOpen ? (
@@ -118,9 +120,7 @@ export function MascotAgent({
               void sendMessage(input);
             }}
             onQuickPrompt={(prompt) => void sendMessage(prompt)}
-            onOpenProject={(id) => {
-              openMascotProject(id, locale, projectActionMode);
-            }}
+            onOpenProject={openProjectDrawer}
             onMinimize={() => {
               $mascotChatOpen.set(false);
             }}

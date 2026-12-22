@@ -1,9 +1,9 @@
-import { useCallback, useState } from "react";
-import { LOCALE_COOKIE_NAME } from "../../i18n/detect";
-import { LOCALE_CONFIGS, LOCALES, localizedPath } from "../../i18n/registry";
+import { localizedPath } from "../../i18n/registry";
 import { t } from "../../i18n/translator";
 import type { Locale, MessageDict, SiteSubPath } from "../../i18n/types";
+import { CONTACT_MAILTO } from "../../lib/contact";
 import { openAboutDrawer, triggerCanvasReset } from "../../stores/labStore";
+import { LocaleMenu } from "./LocaleMenu";
 
 interface HeaderControlsProps {
   readonly locale: Locale;
@@ -12,46 +12,16 @@ interface HeaderControlsProps {
   readonly subPath: SiteSubPath;
 }
 
-const NAV_LINK_CLS =
-  "inline-flex h-8 items-center rounded-md px-2.5 font-mono text-xs text-[var(--lab-muted)] transition-colors hover:bg-[var(--lab-surface)] hover:text-[var(--lab-ink)]";
+const NAV_ITEM_CLS =
+  "inline-flex h-8 cursor-pointer items-center justify-center rounded-md px-2.5 font-mono text-xs transition-colors hover:bg-[var(--lab-surface)] max-sm:h-11 max-sm:min-w-11 max-sm:text-sm";
+const NAV_LINK_CLS = `${NAV_ITEM_CLS} text-[var(--lab-muted)] hover:text-[var(--lab-ink)]`;
 
 export function HeaderControls({ locale, messages, showLabActions, subPath }: HeaderControlsProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const selectLocale = (next: Locale): void => {
-    const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${LOCALE_COOKIE_NAME}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
-    setMenuOpen(false);
-  };
-
-  const bindMenuRef = useCallback(
-    (el: HTMLDivElement | null) => {
-      if (!el || !menuOpen) return;
-      const onOutside = (ev: MouseEvent): void => {
-        if (!el.contains(ev.target as Node)) setMenuOpen(false);
-      };
-      const onKey = (ev: KeyboardEvent): void => {
-        if (ev.key === "Escape") setMenuOpen(false);
-      };
-      document.addEventListener("mousedown", onOutside);
-      document.addEventListener("keydown", onKey);
-      return () => {
-        document.removeEventListener("mousedown", onOutside);
-        document.removeEventListener("keydown", onKey);
-      };
-    },
-    [menuOpen],
-  );
-
   return (
     <div className="flex items-center gap-1 sm:gap-2">
       {showLabActions ? (
         <>
-          <button
-            type="button"
-            onClick={openAboutDrawer}
-            className={`${NAV_LINK_CLS} cursor-pointer`}
-          >
+          <button type="button" onClick={openAboutDrawer} className={NAV_LINK_CLS}>
             {t(messages, "nav.about")}
           </button>
           <a href={localizedPath(locale, "cv")} className={NAV_LINK_CLS}>
@@ -60,7 +30,7 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
           <button
             type="button"
             onClick={triggerCanvasReset}
-            className={`hidden cursor-pointer lg:inline-flex ${NAV_LINK_CLS}`}
+            className={`max-lg:hidden ${NAV_LINK_CLS}`}
           >
             {t(messages, "nav.reset")}
           </button>
@@ -83,8 +53,8 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
             {t(messages, "nav.cv")}
           </a>
           <a
-            href={subPath === "" ? "#contact" : "mailto:contact@mauc.ai"}
-            className="hidden h-8 items-center rounded-md px-2.5 font-mono text-xs font-medium text-[var(--lab-ink)] transition-colors hover:bg-[var(--lab-surface)] sm:inline-flex"
+            href={subPath === "" ? "#contact" : CONTACT_MAILTO}
+            className={`max-sm:hidden ${NAV_ITEM_CLS} font-medium text-[var(--lab-ink)]`}
           >
             {t(messages, "nav.contact")}
           </a>
@@ -92,50 +62,7 @@ export function HeaderControls({ locale, messages, showLabActions, subPath }: He
         </nav>
       )}
 
-      <div className="relative" ref={bindMenuRef}>
-        <button
-          type="button"
-          onClick={() => {
-            setMenuOpen((prev) => !prev);
-          }}
-          aria-expanded={menuOpen}
-          aria-label={t(messages, "a11y.languageSwitcher")}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--lab-line)] bg-[var(--lab-surface)]/80 px-2.5 font-mono text-[11px] font-medium text-[var(--lab-ink)] transition-colors hover:border-[var(--lab-line-strong)] hover:bg-[var(--lab-surface)]"
-        >
-          <span>{LOCALE_CONFIGS[locale].shortLabel}</span>
-        </button>
-
-        {menuOpen ? (
-          <nav
-            aria-label={t(messages, "a11y.languageSwitcher")}
-            className="lab-popover-in absolute right-0 z-40 mt-1.5 w-36 overflow-hidden rounded-xl border border-[var(--lab-line)] bg-[var(--lab-surface)] p-1 shadow-[0_12px_32px_rgba(17,17,16,0.12)]"
-          >
-            {LOCALES.map((code) => {
-              const active = code === locale;
-              const cfg = LOCALE_CONFIGS[code];
-              return (
-                <a
-                  key={code}
-                  href={localizedPath(code, subPath)}
-                  hrefLang={code}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => {
-                    selectLocale(code);
-                  }}
-                  className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition-colors ${active ? "bg-[var(--lab-ink)] font-medium text-[var(--lab-surface)]" : "text-[var(--lab-ink)] hover:bg-[var(--lab-bg)]"}`}
-                >
-                  <span>{cfg.nativeLabel}</span>
-                  <span
-                    className={`font-mono text-[10px] ${active ? "text-white/75" : "text-[var(--lab-muted)]"}`}
-                  >
-                    {cfg.shortLabel}
-                  </span>
-                </a>
-              );
-            })}
-          </nav>
-        ) : null}
-      </div>
+      <LocaleMenu locale={locale} messages={messages} subPath={subPath} />
     </div>
   );
 }

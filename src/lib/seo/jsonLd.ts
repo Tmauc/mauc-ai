@@ -1,5 +1,6 @@
 import { LOCALE_CONFIGS, localizedPath } from "../../i18n/registry";
 import type { Locale, SiteSubPath } from "../../i18n/types";
+import { CONTACT_MAILTO, GITHUB_URL, LINKEDIN_URL } from "../contact";
 import type { ProjectItem } from "../db/projectsRepo";
 
 export function buildPortfolioJsonLd(input: {
@@ -33,9 +34,9 @@ export function buildPortfolioJsonLd(input: {
         worksFor: { "@type": "Organization", name: "Nalo" },
         alumniOf: { "@type": "CollegeOrUniversity", name: "EPITECH" },
         address: { "@type": "PostalAddress", addressLocality: "Paris", addressCountry: "FR" },
-        email: "mailto:contact@mauc.ai",
+        email: CONTACT_MAILTO,
         url: origin,
-        sameAs: ["https://github.com/Tmauc", "https://www.linkedin.com/in/tmauc"],
+        sameAs: [GITHUB_URL, LINKEDIN_URL],
       },
       {
         "@type": "ProfilePage",

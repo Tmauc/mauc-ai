@@ -13,7 +13,7 @@ describe("HomeSite", () => {
   it("puts the visitor's name on the chosen site and falls back when it is empty", async () => {
     const user = userEvent.setup();
     const { container } = render(<HomeSite messages={getStaticMessages("en")} />);
-    const shown = () => container.querySelector('[data-on="true"]');
+    const shown = () => container.querySelector(".site-look");
     const field = screen.getByRole("textbox", { name: "It’s called" });
 
     expect(shown()?.getAttribute("data-look")).toBe("gelato");
@@ -24,7 +24,7 @@ describe("HomeSite", () => {
 
     await user.type(field, "Studio Lune");
     await user.click(screen.getByRole("radio", { name: "a restaurant" }));
-    expect(shown()?.getAttribute("data-look")).toBe("table");
+    expect(shown()?.getAttribute("data-look")).toBe("restaurant");
     expect(shown()?.textContent).toContain("Studio Lune");
   });
 

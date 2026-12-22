@@ -2,7 +2,7 @@ import { Fragment, useState, type PointerEvent } from "react";
 import { localizedPath } from "../../i18n/registry";
 import { t } from "../../i18n/translator";
 import type { Locale, MessageDict } from "../../i18n/types";
-import { buildBriefHref, HOME_NEEDS, type HomeInk } from "./homeNeeds";
+import { buildBriefHref, HOME_INKS, HOME_NEEDS, type HomeNeedId } from "./homeNeeds";
 import { HomePrint } from "./HomePrint";
 
 interface HomeHeroProps {
@@ -18,15 +18,13 @@ function shiftSheets(ev: PointerEvent<HTMLElement>): void {
 }
 
 export function HomeHero({ locale, messages }: HomeHeroProps) {
-  const [wanted, setWanted] = useState<ReadonlySet<HomeInk>>(
-    () => new Set(HOME_NEEDS.map((need) => need.ink)),
-  );
+  const [wanted, setWanted] = useState<ReadonlySet<HomeNeedId>>(() => new Set(HOME_NEEDS));
   const empty = wanted.size === 0;
 
-  const toggle = (ink: HomeInk): void => {
+  const toggle = (need: HomeNeedId): void => {
     setWanted((prev) => {
       const next = new Set(prev);
-      if (!next.delete(ink)) next.add(ink);
+      if (!next.delete(need)) next.add(need);
       return next;
     });
   };
@@ -36,22 +34,22 @@ export function HomeHero({ locale, messages }: HomeHeroProps) {
       <div className="home-wrap home-hero-copy">
         <h1 id="home-hero-heading" className="home-sentence">
           {t(messages, "home.need.lead")}{" "}
-          {HOME_NEEDS.map(({ id, ink }) => (
-            <Fragment key={ink}>
+          {HOME_NEEDS.map((need) => (
+            <Fragment key={need}>
               <span className="home-need-unit">
                 <button
                   type="button"
-                  data-ink={ink}
-                  aria-pressed={wanted.has(ink)}
+                  data-ink={HOME_INKS[need]}
+                  aria-pressed={wanted.has(need)}
                   aria-describedby="home-need-hint"
                   onClick={() => {
-                    toggle(ink);
+                    toggle(need);
                   }}
                   className="home-need"
                 >
-                  {t(messages, `home.need.${id}`)}
+                  {t(messages, `home.need.${need}`)}
                 </button>
-                {t(messages, id === 4 ? "home.need.tail" : `home.need.after.${id}`)}
+                {t(messages, `home.need.after.${need}`)}
               </span>{" "}
             </Fragment>
           ))}

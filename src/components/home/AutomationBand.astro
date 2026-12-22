@@ -1,39 +1,32 @@
 ---
 import { t } from "../../i18n/translator";
 import type { MessageDict } from "../../i18n/types";
+import HomeBand from "./HomeBand.astro";
 
 interface Props {
   messages: MessageDict;
 }
 
 const { messages } = Astro.props;
-const columns = [1, 2, 3] as const;
+const kinds = ["invoices", "quotes", "contracts"] as const;
+// Three rows of one paper per kind, so the sorted pile lines up under its trays.
 const papers = [
-  { kind: 1, code: "#041" },
-  { kind: 2, code: "#118" },
-  { kind: 3, code: "#204" },
-  { kind: 1, code: "#042" },
-  { kind: 2, code: "#119" },
-  { kind: 3, code: "#205" },
-  { kind: 1, code: "#043" },
-  { kind: 2, code: "#120" },
-  { kind: 3, code: "#206" },
-] as const;
+  ["#041", "#118", "#204"],
+  ["#042", "#119", "#205"],
+  ["#043", "#120", "#206"],
+].flatMap((row) => kinds.map((kind, idx) => ({ kind, code: row[idx] })));
 ---
 
-<div class="demo-sorting">
-  <div class="home-band-copy">
-    <slot />
-    <label class="home-switch demo-sort-switch">
-      <input type="checkbox" role="switch" name="demo-sorting" />
-      <span>{t(messages, "home.sort.toggle")}</span>
-    </label>
-  </div>
+<HomeBand need="automation" messages={messages}>
+  <label slot="controls" class="home-switch demo-sort-switch">
+    <input type="checkbox" role="switch" name="demo-sorting" />
+    <span>{t(messages, "home.sort.toggle")}</span>
+  </label>
 
   <div class="demo-sorting-board" aria-hidden="true">
     <div class="demo-sort-trays">
       {
-        columns.map((kind) => (
+        kinds.map((kind) => (
           <span class="demo-sort-tray" data-kind={kind}>
             <i class="demo-sort-dot" />
             <span>{t(messages, `home.sort.${kind}`)}</span>
@@ -54,4 +47,4 @@ const papers = [
       }
     </div>
   </div>
-</div>
+</HomeBand>

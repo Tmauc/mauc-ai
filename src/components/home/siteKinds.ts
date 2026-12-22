@@ -1,4 +1,4 @@
-export const SITE_KINDS = ["gelato", "table", "inn"] as const;
+export const SITE_KINDS = ["gelato", "restaurant", "architect"] as const;
 export type SiteKind = (typeof SITE_KINDS)[number];
 
 const FULL_WIDTH = /[\u2e80-\u9fff\uac00-\ud7af\uff01-\uff60]/;

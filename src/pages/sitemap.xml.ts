@@ -1,9 +1,21 @@
 import type { APIRoute } from "astro";
-import { buildAlternateLinks, LOCALES, localizedPath } from "../i18n/registry";
+import {
+  buildAlternateLinks,
+  DEFAULT_LOCALE,
+  LOCALES,
+  localizedPath,
+  SITE_SUB_PATHS,
+} from "../i18n/registry";
 import type { SiteSubPath } from "../i18n/types";
 import { normalizeSiteOrigin, readServerEnv } from "../lib/server/env";
 
-const ROUTES: readonly SiteSubPath[] = ["", "lab", "cv", "legal", "privacy"];
+const PRIORITIES: Readonly<Record<SiteSubPath, string>> = {
+  "": "0.9",
+  lab: "0.85",
+  cv: "0.8",
+  legal: "0.4",
+  privacy: "0.4",
+};
 
 function escapeXml(value: string): string {
   return value
@@ -19,7 +31,7 @@ export const GET: APIRoute = ({ locals, url }) => {
   const lastmod = new Date().toISOString().slice(0, 10);
 
   const entries: string[] = [];
-  for (const subPath of ROUTES) {
+  for (const subPath of SITE_SUB_PATHS) {
     const alternates = buildAlternateLinks(origin, subPath)
       .map(
         (alt) =>
@@ -29,16 +41,7 @@ export const GET: APIRoute = ({ locals, url }) => {
 
     for (const locale of LOCALES) {
       const loc = escapeXml(`${origin}${localizedPath(locale, subPath)}`);
-      const priority =
-        subPath === ""
-          ? locale === "en"
-            ? "1.0"
-            : "0.9"
-          : subPath === "lab"
-            ? "0.85"
-            : subPath === "cv"
-              ? "0.8"
-              : "0.4";
+      const priority = subPath === "" && locale === DEFAULT_LOCALE ? "1.0" : PRIORITIES[subPath];
       entries.push(
         `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n${alternates}\n  </url>`,
       );

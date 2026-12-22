@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { localizedPath } from "../../i18n/registry";
 import { t } from "../../i18n/translator";
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../../lib/contact";
 import type { Locale, MessageDict } from "../../i18n/types";
 import { DrawerShell } from "../ui/DrawerShell";
 import { AboutEmblem } from "./AboutEmblem";
@@ -30,7 +31,7 @@ export function AboutDrawer({ open, locale, messages, onClose }: AboutDrawerProp
 
   const handleCopyEmail = (): void => {
     void navigator.clipboard
-      .writeText("contact@mauc.ai")
+      .writeText(CONTACT_EMAIL)
       .then(() => {
         if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
         setCopied(true);
@@ -107,7 +108,7 @@ export function AboutDrawer({ open, locale, messages, onClose }: AboutDrawerProp
             {t(messages, "nav.cv")} ↗
           </a>
           <a
-            href="https://github.com/Tmauc"
+            href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center rounded-[6px] border border-[#111110] bg-[#ffe14d] px-4 text-sm font-semibold text-[#111110] shadow-[3px_3px_0_#111110] transition-transform hover:-translate-y-0.5"
@@ -115,7 +116,7 @@ export function AboutDrawer({ open, locale, messages, onClose }: AboutDrawerProp
             GitHub ↗
           </a>
           <a
-            href="https://www.linkedin.com/in/tmauc"
+            href={LINKEDIN_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--lab-line-strong)] bg-[var(--lab-surface)] px-4 text-sm font-medium text-[var(--lab-ink)] hover:bg-[var(--lab-bg)]"
@@ -127,7 +128,7 @@ export function AboutDrawer({ open, locale, messages, onClose }: AboutDrawerProp
             onClick={handleCopyEmail}
             className="inline-flex min-h-11 cursor-pointer items-center rounded-[6px] border border-[var(--lab-line-strong)] bg-[var(--lab-bg)] px-3.5 font-mono text-xs font-medium text-[var(--lab-ink)] hover:border-[var(--lab-ink)]"
           >
-            {copied ? "Copied ✓" : "contact@mauc.ai"}
+            {copied ? "Copied ✓" : CONTACT_EMAIL}
           </button>
         </div>
       </div>

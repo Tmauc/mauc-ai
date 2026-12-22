@@ -1,6 +1,7 @@
 ---
 import { localizedPath } from "../../i18n/registry";
 import { t } from "../../i18n/translator";
+import { CONTACT_EMAIL, CONTACT_MAILTO, LINKEDIN_URL } from "../../lib/contact";
 import type { Locale, MessageDict } from "../../i18n/types";
 
 interface Props {
@@ -15,13 +16,10 @@ const { locale, messages } = Astro.props;
   <div class="home-wrap">
     <h2 id="contact-heading" class="home-h2">{t(messages, "home.contact.title")}</h2>
     <p class="home-body">{t(messages, "home.contact.lead")}</p>
-    <a href="mailto:contact@mauc.ai" class="home-email">{t(messages, "home.contact.email")}</a>
+    <a href={CONTACT_MAILTO} class="home-email">{CONTACT_EMAIL}</a>
     <div class="home-actions">
-      <a
-        href="https://www.linkedin.com/in/tmauc"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="home-link">{t(messages, "home.contact.linkedin")}</a
+      <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" class="home-link"
+        >{t(messages, "home.contact.linkedin")}</a
       >
       <a href={localizedPath(locale, "cv")} class="home-link">{t(messages, "home.contact.cv")}</a>
     </div>

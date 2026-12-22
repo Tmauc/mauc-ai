@@ -10,9 +10,9 @@ interface Props {
 
 const { locale, messages } = Astro.props;
 const steps = [
-  { id: 1, num: "01", color: "#b8401a" },
-  { id: 2, num: "02", color: "#2e4fa8" },
-  { id: 3, num: "03", color: "#0b7a4b" },
+  { id: "scope", color: "var(--ink-orange-text)" },
+  { id: "test", color: "var(--ink-blue)" },
+  { id: "own", color: "var(--ink-green-text)" },
 ] as const;
 ---
 
@@ -30,13 +30,13 @@ const steps = [
 
     <ol class="home-proof-steps">
       {
-        steps.map((step) => (
+        steps.map((step, idx) => (
           <li class="home-proof-step">
             <span class="home-proof-num" style={`color:${step.color}`} aria-hidden="true">
-              {step.num}
+              {`0${idx + 1}`}
             </span>
-            <h3 class="home-proof-step-title">{t(messages, `home.proof.${step.id}.metric`)}</h3>
-            <p class="home-body">{t(messages, `home.proof.${step.id}.label`)}</p>
+            <h3 class="home-proof-step-title">{t(messages, `home.proof.${step.id}.title`)}</h3>
+            <p class="home-body">{t(messages, `home.proof.${step.id}.desc`)}</p>
           </li>
         ))
       }

@@ -11,10 +11,6 @@ export interface LocaleConfig {
   readonly whisperIso: string;
   readonly whisperName: string;
   readonly pathPrefix: string;
-  readonly labPath: string;
-  readonly legalPath: string;
-  readonly privacyPath: string;
-  readonly cvPath: string;
   readonly minDeflectionChars: number;
 }
 

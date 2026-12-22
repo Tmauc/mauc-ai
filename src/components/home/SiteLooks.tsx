@@ -41,21 +41,21 @@ function GelatoLook({ name, line, note }: LookProps) {
   );
 }
 
-function TableText({ name, line, note }: LookProps) {
+function RestaurantText({ name, line, note }: LookProps) {
   return (
-    <div className="table-text">
-      <p className="look-name table-name">{name}</p>
+    <div className="restaurant-text">
+      <p className="look-name restaurant-name">{name}</p>
       <p className="look-line">{line}</p>
       <p>{note}</p>
     </div>
   );
 }
 
-function TableLook(props: LookProps) {
+function RestaurantLook(props: LookProps) {
   return (
     <>
-      <TableText {...props} />
-      <div aria-hidden="true" className="table-lit">
+      <RestaurantText {...props} />
+      <div aria-hidden="true" className="restaurant-lit">
         <svg viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice">
           <circle cx="250" cy="150" r="190" fill="#fffaf0" />
           <circle cx="250" cy="150" r="132" fill="#f0c33c" />
@@ -80,14 +80,14 @@ function TableLook(props: LookProps) {
           <circle cx="1330" cy="110" r="86" fill="#fffaf0" />
           <circle cx="1330" cy="110" r="66" fill="#8f1230" />
         </svg>
-        <TableText {...props} />
+        <RestaurantText {...props} />
       </div>
     </>
   );
 }
 
 export const SITE_LOOKS: Readonly<Record<SiteKind, (props: LookProps) => ReactNode>> = {
-  inn: ArchLook,
+  architect: ArchLook,
   gelato: GelatoLook,
-  table: TableLook,
+  restaurant: RestaurantLook,
 };

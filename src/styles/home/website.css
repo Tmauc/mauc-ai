@@ -82,8 +82,8 @@
   text-wrap: balance;
 }
 
-/* Architect: sunlit travertine facade split against a live Prussian blueprint */
-.site-look[data-look="inn"] {
+/* Architect: sunlit travertine facade split against a live blueprint */
+.site-look[data-look="architect"] {
   background: #f3ece0;
   color: #161513;
   font-family: "Bodoni Moda Variable", Georgia, serif;
@@ -94,24 +94,8 @@
   isolation: isolate;
   overflow: clip;
 }
-.arch-stone {
-  background:
-    radial-gradient(circle at 18% 14%, rgb(217 78 42 / 0.14), transparent 52%),
-    linear-gradient(180deg, #f6f0e6 0%, #ebe1d0 100%);
-  color: #161513;
-}
 .arch-blueprint {
-  background-color: #123266;
-  background-image:
-    linear-gradient(to right, rgb(207 227 255 / 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(207 227 255 / 0.1) 1px, transparent 1px),
-    linear-gradient(to right, rgb(207 227 255 / 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(207 227 255 / 0.22) 1px, transparent 1px);
-  background-size:
-    24px 24px,
-    24px 24px,
-    120px 120px,
-    120px 120px;
+  background: #123266;
   color: #f2f7ff;
   clip-path: inset(0 0 0 calc(var(--x) * 100%));
 }
@@ -211,7 +195,7 @@
   transform-origin: 50% 90%;
   transition: transform 900ms var(--ease-spring);
 }
-.site-look[data-on="true"] .gelato-name > span {
+.gelato-name > span {
   animation: gelatoPlop 700ms var(--ease-spring) backwards;
 }
 .gelato-name > span[data-squashed="true"] {
@@ -250,12 +234,12 @@
 }
 
 /* Restaurant: a lamp over a laid table */
-.site-look[data-look="table"] {
+.site-look[data-look="restaurant"] {
   background: #2c0a14;
   color: #f8e6c8;
   font-family: "Bodoni Moda Variable", serif;
 }
-.table-text {
+.restaurant-text {
   position: absolute;
   inset: 0;
   display: grid;
@@ -265,27 +249,79 @@
   font-size: clamp(1.05rem, 1.5cqw, 1.35rem);
   font-weight: 500;
 }
-.table-name {
+.restaurant-name {
   font-size: min(15cqw, 38cqh, calc(168cqw / var(--name-length)));
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
-.table-text .look-line {
+.restaurant-text .look-line {
   margin-block: 0.4em 0.5em;
   font-size: clamp(1.4rem, 3cqw, 2.8rem);
   line-height: 1.15;
 }
-.table-lit {
+.restaurant-lit {
   position: absolute;
   inset: 0;
   background: #f8e6c8;
   color: #5c0d22;
   clip-path: circle(clamp(8rem, 17cqw, 17rem) at calc(var(--x) * 100%) calc(var(--y) * 100%));
 }
-.table-lit > svg {
+.restaurant-lit > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Phones */
+@media (max-width: 39.99rem) {
+  .site-form {
+    display: grid;
+    gap: 1.1rem;
+    padding-bottom: 1.75rem;
+    font-size: 1.15rem;
+  }
+  .site-field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .site-field > input {
+    width: 100%;
+    min-height: 3.1rem;
+    padding-inline: 0.9rem;
+    font-size: 1.25rem;
+  }
+  .site-kinds {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .site-kinds > legend {
+    float: none;
+    margin: 0 0 0.4rem;
+  }
+  .site-kinds > .home-choice {
+    justify-content: center;
+    min-height: 2.85rem;
+    padding: 0.4rem 0.35rem;
+    font-size: 0.88rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .site-stage {
+    --x: 0.62;
+    height: 27rem;
+  }
+  .arch-name {
+    top: 7%;
+  }
+  .arch-copy {
+    top: 25%;
+    bottom: auto;
+  }
+  .arch-svg {
+    right: 0;
+    width: 92cqw;
+  }
 }

@@ -13,6 +13,7 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
 
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("#neko-persistent-stage, main aside")).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://mauc.ai/");
     await expect(page.locator('link[rel="alternate"][hreflang="ja"]')).toHaveAttribute(
       "href",
@@ -53,6 +54,16 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     expect((await need.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await need.click();
     await expect(need).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("home counts its visits and forwards project links shared before /lab", async ({ page }) => {
+    const beacon = page.waitForRequest("**/api/t");
+    await page.goto("/fr/");
+    expect((await beacon).postDataJSON()).toMatchObject({ path: "/fr/", locale: "fr" });
+
+    await page.goto("/fr/?project=prismo", { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/\/fr\/lab\?project=prismo$/);
+    await expect(page.getByRole("dialog")).toBeVisible();
   });
 
   test("opens project bench drawer in /lab and closes cleanly on Escape", async ({ page }) => {

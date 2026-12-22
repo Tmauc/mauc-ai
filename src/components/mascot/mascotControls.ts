@@ -1,7 +1,6 @@
-import { localizedPath } from "../../i18n/registry";
 import type { Locale } from "../../i18n/types";
 import { startLocalVoice, stopLocalVoice, type VoicePhase } from "../../lib/voice/voiceController";
-import { $mascotChatOpen, openProjectDrawer, setMascotMood } from "../../stores/labStore";
+import { $mascotChatOpen, setMascotMood } from "../../stores/labStore";
 import { attachMascotFlight, type MascotPlacement } from "./mascotFlight";
 import { getPersistentMascotStage } from "./mascotTargets";
 
@@ -21,20 +20,6 @@ export function toggleMascotVoice(
 export function toggleMascotChat(currentlyOpen: boolean): void {
   $mascotChatOpen.set(!currentlyOpen);
   setMascotMood("tap");
-}
-
-export function openMascotProject(
-  projectId: string,
-  locale: Locale,
-  mode: "drawer" | "navigate",
-): void {
-  if (mode === "navigate") {
-    window.location.assign(
-      `${localizedPath(locale, "lab")}?project=${encodeURIComponent(projectId)}`,
-    );
-    return;
-  }
-  openProjectDrawer(projectId);
 }
 
 export function attachPersistentMascotFlight(

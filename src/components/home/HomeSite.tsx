@@ -26,6 +26,7 @@ export function HomeSite({ messages }: { readonly messages: MessageDict }) {
   const [typed, setTyped] = useState(sample);
   const [kind, setKind] = useState<SiteKind>("gelato");
   const name = typed.trim() || sample;
+  const Look = SITE_LOOKS[kind];
   const stageStyle: StageStyle = { "--name-length": measureName(name) };
 
   return (
@@ -70,18 +71,13 @@ export function HomeSite({ messages }: { readonly messages: MessageDict }) {
         onPointerDown={startTouch}
         onPointerMove={trackPointer}
       >
-        {(() => {
-          const Look = SITE_LOOKS[kind];
-          return (
-            <div key={kind} data-look={kind} data-on="true" className="site-look">
-              <Look
-                name={name}
-                line={t(messages, `home.site.${kind}.line`)}
-                note={t(messages, `home.site.${kind}.note`)}
-              />
-            </div>
-          );
-        })()}
+        <div key={kind} data-look={kind} className="site-look">
+          <Look
+            name={name}
+            line={t(messages, `home.site.${kind}.line`)}
+            note={t(messages, `home.site.${kind}.note`)}
+          />
+        </div>
       </div>
     </div>
   );

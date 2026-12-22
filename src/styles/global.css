@@ -11,6 +11,13 @@
   --lab-muted: #52524d;
   --lab-line: #e5e5e0;
   --lab-line-strong: #c8c8c0;
+  --ink-orange: #ff6b35;
+  --ink-blue: #2e4fa8;
+  --ink-green: #00a95c;
+  --ink-yellow: #ffe14d;
+  /* Darker inks, readable as text on paper */
+  --ink-orange-text: #b8401a;
+  --ink-green-text: #0b7a4b;
   --shadow-press: 3px 3px 0 var(--lab-ink);
   --lab-dark-bg: #111110;
   --lab-dark-surface: #1b1b19;

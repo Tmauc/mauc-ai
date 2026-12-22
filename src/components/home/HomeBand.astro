@@ -1,0 +1,25 @@
+---
+import { t } from "../../i18n/translator";
+import type { MessageDict } from "../../i18n/types";
+import { HOME_INKS, type HomeNeedId } from "./homeNeeds";
+
+interface Props {
+  need: HomeNeedId;
+  messages: MessageDict;
+}
+
+const { need, messages } = Astro.props;
+---
+
+{/* Slots: "controls" sits under the copy, default beside it, "stage" runs edge to edge. */}
+<article data-need={need} data-ink={HOME_INKS[need]} class="home-band">
+  <div class="home-wrap home-band-inner">
+    <div class="home-band-copy">
+      <h3 class="home-h3">{t(messages, `home.service.${need}.title`)}</h3>
+      <p class="home-body">{t(messages, `home.service.${need}.desc`)}</p>
+      <slot name="controls" />
+    </div>
+    <slot />
+  </div>
+  <slot name="stage" />
+</article>

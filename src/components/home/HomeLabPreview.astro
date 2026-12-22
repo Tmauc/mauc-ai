@@ -1,5 +1,5 @@
 ---
-import { localizedPath } from "../../i18n/registry";
+import { labProjectPath, localizedPath } from "../../i18n/registry";
 import { t } from "../../i18n/translator";
 import type { Locale, MessageDict } from "../../i18n/types";
 import type { ProjectItem } from "../../lib/db/projectsRepo";
@@ -13,7 +13,6 @@ interface Props {
 }
 
 const { locale, messages, projects } = Astro.props;
-const labHref = localizedPath(locale, "lab");
 const tiles = projects.slice(0, 6).map((project) => ({
   project,
   theme: resolvePlateTheme(project.accent, project.benchKind),
@@ -28,7 +27,7 @@ const tiles = projects.slice(0, 6).map((project) => ({
       <h2 id="lab-preview-heading" class="home-h2">{t(messages, "home.lab.title")}</h2>
       <p class="home-body">{t(messages, "home.lab.lead")}</p>
     </div>
-    <a href={labHref} class="home-button">{t(messages, "home.lab.cta")} →</a>
+    <a href={localizedPath(locale, "lab")} class="home-button">{t(messages, "home.lab.cta")} →</a>
   </div>
 
   <ul class="home-tiles">
@@ -36,7 +35,7 @@ const tiles = projects.slice(0, 6).map((project) => ({
       tiles.map(({ project, theme, pitch }) => (
         <li>
           <a
-            href={`${labHref}?project=${encodeURIComponent(project.id)}`}
+            href={labProjectPath(locale, project.id)}
             class="home-tile group"
             style={`background-color:${theme.plate};color:${theme.ink}`}
           >
