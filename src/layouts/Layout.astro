@@ -85,7 +85,7 @@ const footerLinks = [
     }
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   </head>
-  <body class:list={["flex min-h-dvh flex-col", subPath !== "" && "lab-grid-surface"]}>
+  <body class="lab-grid-surface flex min-h-dvh flex-col">
     <a href="#main-content" class="lab-skip-link">{t(messages, "a11y.skipToMain")}</a>
 
     <header

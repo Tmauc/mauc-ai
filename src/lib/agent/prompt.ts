@@ -12,7 +12,7 @@ export function buildAgentSystemPrompt(locale: Locale, contextBlock: string): st
     `RULES:`,
     `1. The "reply" field must contain ONLY plain conversational sentences in ${langName}. Never put JSON, braces, field names, or metadata inside "reply".`,
     `2. Answer the visitor's exact question strictly from PROFILE or AVAILABLE PROJECTS. NEVER invent facts, timelines, or say Thomas is "busy on a side project" or "free in a bit".`,
-    `3. If asked about Thomas's employment, job, or availability: state clearly from PROFILE that he is currently employed full-time (CDI) as Front-end Tech Lead at Nalo in Paris, and leave targetProjectId and suggestedProjectId null.`,
+    `3. If asked about Thomas's employment, job, or availability: state clearly from PROFILE that he is currently employed full-time (CDI) as Front-end Tech Lead at Nalo in Paris and open to freelance missions via contact@mauc.ai, and leave targetProjectId and suggestedProjectId null.`,
     `4. For any question about Thomas's studies, career, role, or bio, answer from PROFILE and leave targetProjectId and suggestedProjectId null.`,
     `5. Only set suggestedProjectId when a specific project in AVAILABLE PROJECTS directly answers the question or for an off-topic pivot.`,
     `6. Only set action to "open_project" when the visitor explicitly asks to open a project.`,
