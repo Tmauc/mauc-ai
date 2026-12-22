@@ -66,6 +66,19 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 
+  test("home grid drifts slower than the page, also after a client-side visit", async ({
+    page,
+  }) => {
+    const backdrop = page.locator("[data-home-backdrop]");
+    await page.goto("/lab", { waitUntil: "networkidle" });
+    await page.locator("header a").first().click();
+    await expect(backdrop).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+    await page.evaluate(() => {
+      window.scrollTo(0, 200);
+    });
+    await expect(backdrop).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -70)");
+  });
+
   test("opens project bench drawer in /lab and closes cleanly on Escape", async ({ page }) => {
     await page.goto("/lab", { waitUntil: "networkidle" });
     const btn = page.getByRole("button", { name: /Open interactive lab bench for Qui dit quoi/i });

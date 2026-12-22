@@ -3,6 +3,15 @@
   isolation: isolate;
   line-break: strict;
 }
+/* Overflows by one large grid cell so the parallax never shows an edge */
+.home-backdrop {
+  position: fixed;
+  inset: -160px 0;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .home [data-ink="orange"] {
   --ink: var(--ink-orange);
   --on-ink: var(--lab-ink);
