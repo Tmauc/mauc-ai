@@ -10,16 +10,18 @@ export function isProfileQuery(text: string): boolean {
   return PROFILE_QUERY_RE.test(text) && !PROJECT_TOPIC_RE.test(text);
 }
 
+/** Words spelled the same in several languages ("disponible") must stay out of these lists. */
 export function detectMessageLocale(text: string, fallback: Locale): Locale {
   if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(text)) return "ja";
+  if (/[¿¡ñ]/i.test(text)) return "es";
   if (
-    /[¿¡ñ]|\b(hola|quien|proyectos?|trabaja|disponible|estudios|donde|sobre)\b/i.test(text) &&
+    /\b(hola|quien|proyectos?|trabaja|estudios|donde|sobre)\b/i.test(text) &&
     !/\b(est|fait|travaille|actuellement|parle|chez|études?)\b/i.test(text)
   ) {
     return "es";
   }
   if (
-    /[éèêëàâçùûôîïœ]|\b(salut|bonjour|qui|est|fait|fais|travaille\w*|actuellement|disponible|dispo|etudes?|parle|moi|chez|poste|emploi|projets?|securite)\b/i.test(
+    /[éèêëàâçùûôîïœ]|\b(salut|bonjour|qui|est|fait|fais|travaille\w*|actuellement|dispo|pour|une|etudes?|parle|moi|chez|poste|emploi|projets?|securite)\b/i.test(
       text,
     )
   ) {

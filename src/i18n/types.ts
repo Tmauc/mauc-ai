@@ -1,6 +1,6 @@
 export type Locale = "en" | "fr" | "es" | "ja";
 
-export type SiteSubPath = "" | "legal" | "privacy" | "cv";
+export type SiteSubPath = "" | "lab" | "legal" | "privacy" | "cv";
 
 export interface LocaleConfig {
   readonly code: Locale;
@@ -11,9 +11,6 @@ export interface LocaleConfig {
   readonly whisperIso: string;
   readonly whisperName: string;
   readonly pathPrefix: string;
-  readonly legalPath: string;
-  readonly privacyPath: string;
-  readonly cvPath: string;
   readonly minDeflectionChars: number;
 }
 

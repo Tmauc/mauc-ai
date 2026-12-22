@@ -1,0 +1,32 @@
+<div aria-hidden="true" class="home-backdrop lab-grid-surface" data-home-backdrop></div>
+
+<script>
+  const SCROLL_RATIO = 0.35;
+  /** One large grid cell: wrapping there keeps the loop seamless. */
+  const GRID_PERIOD = 160;
+
+  function initParallax(): void {
+    const backdrop = document.querySelector<HTMLElement>("[data-home-backdrop]");
+    if (!backdrop || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const sync = (): void => {
+      frame = 0;
+      const offset = -((window.scrollY * SCROLL_RATIO) % GRID_PERIOD);
+      backdrop.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+    };
+    const onScroll = (): void => {
+      if (!frame) frame = requestAnimationFrame(sync);
+    };
+    sync();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        window.removeEventListener("scroll", onScroll);
+        cancelAnimationFrame(frame);
+      },
+      { once: true },
+    );
+  }
+  document.addEventListener("astro:page-load", initParallax);
+</script>

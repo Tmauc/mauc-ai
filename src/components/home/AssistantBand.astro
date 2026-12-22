@@ -1,0 +1,60 @@
+---
+import { t } from "../../i18n/translator";
+import type { MessageDict } from "../../i18n/types";
+import HomeBand from "./HomeBand.astro";
+import { splitMarkedText } from "./markedText";
+
+interface Props {
+  messages: MessageDict;
+}
+
+const { messages } = Astro.props;
+// Pure CSS demo: a new topic also needs its line in the :has() selector of services.css.
+const topics = [
+  { id: "notice", code: "§ 4.2" },
+  { id: "hosting", code: "§ 2.1" },
+  { id: "release", code: "§ 6.3" },
+] as const;
+---
+
+<HomeBand need="assistant" messages={messages}>
+  <fieldset slot="controls" class="demo-questions">
+    <legend class="demo-legend">{t(messages, "home.doc.legend")}</legend>
+    {
+      topics.map(({ id }, idx) => (
+        <label class="demo-question">
+          <input type="radio" name="demo-question" value={id} checked={idx === 0} />
+          <span>{t(messages, `home.doc.q.${id}`)}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <div class="demo-assistant-panel">
+    <div class="demo-answers" aria-live="polite">
+      {
+        topics.map(({ id, code }) => (
+          <p class="demo-answer" data-topic={id}>
+            <span class="demo-cite">{code}</span>
+            <span>{t(messages, `home.doc.a.${id}`)}</span>
+          </p>
+        ))
+      }
+    </div>
+    <div class="demo-doc">
+      <p class="demo-doc-head">{t(messages, "home.doc.title")}</p>
+      {
+        topics.map(({ id, code }) => (
+          <div class="demo-doc-clause" data-topic={id}>
+            <span class="demo-doc-code">{code}</span>
+            <p class="demo-doc-line">
+              {splitMarkedText(t(messages, `home.doc.line.${id}`)).map(({ text, marked }) =>
+                marked ? <span class="demo-doc-hit">{text}</span> : text,
+              )}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</HomeBand>

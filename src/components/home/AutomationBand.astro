@@ -1,0 +1,50 @@
+---
+import { t } from "../../i18n/translator";
+import type { MessageDict } from "../../i18n/types";
+import HomeBand from "./HomeBand.astro";
+
+interface Props {
+  messages: MessageDict;
+}
+
+const { messages } = Astro.props;
+const kinds = ["invoices", "quotes", "contracts"] as const;
+// Three rows of one paper per kind, so the sorted pile lines up under its trays.
+const papers = [
+  ["#041", "#118", "#204"],
+  ["#042", "#119", "#205"],
+  ["#043", "#120", "#206"],
+].flatMap((row) => kinds.map((kind, idx) => ({ kind, code: row[idx] })));
+---
+
+<HomeBand need="automation" messages={messages}>
+  <label slot="controls" class="home-switch demo-sort-switch">
+    <input type="checkbox" role="switch" name="demo-sorting" />
+    <span>{t(messages, "home.sort.toggle")}</span>
+  </label>
+
+  <div class="demo-sorting-board" aria-hidden="true">
+    <div class="demo-sort-trays">
+      {
+        kinds.map((kind) => (
+          <span class="demo-sort-tray" data-kind={kind}>
+            <i class="demo-sort-dot" />
+            <span>{t(messages, `home.sort.${kind}`)}</span>
+          </span>
+        ))
+      }
+    </div>
+    <div class="demo-papers">
+      {
+        papers.map(({ kind, code }) => (
+          <div class="demo-paper" data-kind={kind}>
+            <span class="demo-paper-head">
+              <span>{t(messages, `home.sort.${kind}`)}</span>
+              <span class="demo-paper-code">{code}</span>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</HomeBand>

@@ -13,6 +13,7 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
 
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("#neko-persistent-stage, main aside")).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://mauc.ai/");
     await expect(page.locator('link[rel="alternate"][hreflang="ja"]')).toHaveAttribute(
       "href",
@@ -27,8 +28,72 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("opens project bench drawer and closes cleanly on Escape", async ({ page }) => {
+  test("home fits narrow phones in every locale and strikes a need with a tap", async ({
+    page,
+  }) => {
+    for (const width of [320, 375, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const path of ["/", "/fr/", "/es/", "/ja/"]) {
+        await page.goto(path);
+        const { content, viewport } = await page.evaluate(() => {
+          const edges = Array.from(
+            document.querySelectorAll(".home :is(h1, h2, h3, p, a, button, label)"),
+          )
+            .filter((el) => !el.closest('[aria-hidden="true"], .site-look, .demo-papers'))
+            .map((el) => el.getBoundingClientRect().right);
+          return {
+            content: Math.max(document.documentElement.scrollWidth, ...edges),
+            viewport: document.documentElement.clientWidth,
+          };
+        });
+        expect(content, `${path} at ${String(width)}px`).toBeLessThanOrEqual(viewport + 1);
+      }
+    }
     await page.goto("/", { waitUntil: "networkidle" });
+    const need = page.getByRole("button", { name: "a website" });
+    expect((await need.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await need.click();
+    await expect(need).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("home counts its visits and forwards project links shared before /lab", async ({ page }) => {
+    const beacon = page.waitForRequest("**/api/t");
+    await page.goto("/fr/");
+    expect((await beacon).postDataJSON()).toMatchObject({ path: "/fr/", locale: "fr" });
+
+    await page.goto("/fr/?project=prismo", { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/\/fr\/lab\?project=prismo$/);
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+
+  test("home grid drifts slower than the page, also after a client-side visit", async ({
+    page,
+  }) => {
+    const backdrop = page.locator("[data-home-backdrop]");
+    await page.goto("/lab", { waitUntil: "networkidle" });
+    await page.locator("header a").first().click();
+    await expect(backdrop).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+    await page.evaluate(() => {
+      window.scrollTo(0, 200);
+    });
+    await expect(backdrop).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -70)");
+  });
+
+  test("home offers a way back to the top once past the first screen", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const link = page.getByRole("link", { name: "Back to top" });
+    await expect(link).not.toBeInViewport();
+    // Twice: the URL already ends with #top the second time.
+    for (let round = 0; round < 2; round++) {
+      await page.locator("#contact").scrollIntoViewIfNeeded();
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await link.click();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    }
+  });
+
+  test("opens project bench drawer in /lab and closes cleanly on Escape", async ({ page }) => {
+    await page.goto("/lab", { waitUntil: "networkidle" });
     const btn = page.getByRole("button", { name: /Open interactive lab bench for Qui dit quoi/i });
     await btn.click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -36,7 +101,7 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
-  test("multilingual pages, legal pages, sitemap & security headers work", async ({
+  test("multilingual pages, lab, legal pages, sitemap & security headers work", async ({
     page,
     request,
   }) => {
@@ -44,6 +109,8 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
       "/fr/",
       "/es/",
       "/ja/",
+      "/lab",
+      "/fr/lab",
       "/legal",
       "/privacy",
       "/fr/legal",
@@ -72,6 +139,7 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     expect(sitemap.status()).toBe(200);
     const sitemapText = await sitemap.text();
     expect(sitemapText).toContain("https://mauc.ai/ja/");
+    expect(sitemapText).toContain("https://mauc.ai/lab");
     expect(sitemapText).toContain("https://mauc.ai/cv");
 
     const unauthAdminApi = await request.get("/api/admin/projects");

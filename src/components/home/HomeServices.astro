@@ -1,0 +1,25 @@
+---
+import { t } from "../../i18n/translator";
+import type { MessageDict } from "../../i18n/types";
+import AssistantBand from "./AssistantBand.astro";
+import AutomationBand from "./AutomationBand.astro";
+import HomeBand from "./HomeBand.astro";
+import { HomeSite } from "./HomeSite";
+import PrivacyBand from "./PrivacyBand.astro";
+
+interface Props {
+  messages: MessageDict;
+}
+
+const { messages } = Astro.props;
+---
+
+<section id="services" aria-labelledby="services-heading" class="home-services">
+  <h2 id="services-heading" class="sr-only">{t(messages, "home.services.title")}</h2>
+  <HomeBand need="website" messages={messages}>
+    <HomeSite slot="stage" client:visible messages={messages} />
+  </HomeBand>
+  <AssistantBand messages={messages} />
+  <PrivacyBand messages={messages} />
+  <AutomationBand messages={messages} />
+</section>

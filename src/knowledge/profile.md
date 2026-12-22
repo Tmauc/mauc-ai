@@ -1,6 +1,6 @@
 # Thomas Mauconduit (Tmauc)
 
-- Current Status & Availability: Currently employed full-time (CDI) as Front-end Tech Lead at Nalo in Paris (joined 2024, promoted Tech Lead in January 2026). He is NOT actively looking for a new job or freelance missions right now, though he is always open to great tech conversations or interesting collaborations via contact@mauc.ai.
+- Current Status & Availability: Currently employed full-time (CDI) as Front-end Tech Lead at Nalo in Paris (joined 2024, promoted Tech Lead in January 2026). He is NOT looking for a new full-time job, but he IS open to freelance missions (websites, AI assistants, security, automation): describe the project to contact@mauc.ai.
 - Role: Front-end Tech Lead at Nalo (Paris) & AI Systems Engineer.
 - Education: EPITECH Lyon, Master 2 in Software Engineering (2017 - 2022).
 - Experience:

@@ -1,0 +1,63 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { t } from "../i18n/translator";
+import type { PublicPageData } from "../lib/server/pageData";
+import { buildPortfolioJsonLd } from "../lib/seo/jsonLd";
+import BackToTop from "./home/BackToTop.astro";
+import HomeBackdrop from "./home/HomeBackdrop.astro";
+import { HomeHero } from "./home/HomeHero";
+import HomeServices from "./home/HomeServices.astro";
+import HomeProof from "./home/HomeProof.astro";
+import HomeLabPreview from "./home/HomeLabPreview.astro";
+import HomeContact from "./home/HomeContact.astro";
+import "@fontsource-variable/bodoni-moda";
+import "@fontsource/bagel-fat-one/latin-400.css";
+import "../styles/home/index.css";
+
+interface Props {
+  data: PublicPageData;
+}
+
+const { data } = Astro.props;
+const title = t(data.messages, "meta.title");
+const description = t(data.messages, "meta.description");
+const jsonLd = buildPortfolioJsonLd({
+  siteUrl: data.siteUrl,
+  locale: data.locale,
+  title,
+  description,
+  projects: data.projects,
+});
+---
+
+<Layout
+  locale={data.locale}
+  messages={data.messages}
+  title={title}
+  description={description}
+  siteUrl={data.siteUrl}
+  subPath=""
+  showLabActions={false}
+  jsonLd={jsonLd}
+>
+  <div class="home">
+    <HomeBackdrop />
+    <HomeHero client:load locale={data.locale} messages={data.messages} />
+    <HomeServices messages={data.messages} />
+    <HomeProof locale={data.locale} messages={data.messages} />
+    <HomeLabPreview locale={data.locale} messages={data.messages} projects={data.projects} />
+    <HomeContact locale={data.locale} messages={data.messages} />
+    <BackToTop messages={data.messages} />
+  </div>
+
+  <script>
+    import { normalizeLocale } from "../i18n/registry";
+    import { trackPageViewOnce } from "../lib/dom/analyticsBeacon";
+
+    // The listener outlives client-side navigations: only count the page it belongs to.
+    document.addEventListener("astro:page-load", () => {
+      if (!document.querySelector(".home")) return;
+      trackPageViewOnce(normalizeLocale(document.documentElement.lang));
+    });
+  </script>
+</Layout>

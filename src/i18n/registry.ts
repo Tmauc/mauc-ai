@@ -14,9 +14,6 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     whisperIso: "en",
     whisperName: "english",
     pathPrefix: "",
-    legalPath: "/legal",
-    privacyPath: "/privacy",
-    cvPath: "/cv",
     minDeflectionChars: 16,
   },
   fr: {
@@ -28,9 +25,6 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     whisperIso: "fr",
     whisperName: "french",
     pathPrefix: "/fr",
-    legalPath: "/fr/legal",
-    privacyPath: "/fr/privacy",
-    cvPath: "/fr/cv",
     minDeflectionChars: 16,
   },
   es: {
@@ -42,9 +36,6 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     whisperIso: "es",
     whisperName: "spanish",
     pathPrefix: "/es",
-    legalPath: "/es/legal",
-    privacyPath: "/es/privacy",
-    cvPath: "/es/cv",
     minDeflectionChars: 16,
   },
   ja: {
@@ -56,9 +47,6 @@ export const LOCALE_CONFIGS: Record<Locale, LocaleConfig> = {
     whisperIso: "ja",
     whisperName: "japanese",
     pathPrefix: "/ja",
-    legalPath: "/ja/legal",
-    privacyPath: "/ja/privacy",
-    cvPath: "/ja/cv",
     minDeflectionChars: 8,
   },
 };
@@ -79,16 +67,18 @@ export function homePath(locale: Locale): string {
 
 export function localizedPath(locale: Locale, subPath: SiteSubPath): string {
   if (subPath === "") return homePath(locale);
-  if (subPath === "legal") return LOCALE_CONFIGS[locale].legalPath;
-  if (subPath === "privacy") return LOCALE_CONFIGS[locale].privacyPath;
-  return LOCALE_CONFIGS[locale].cvPath;
+  return `${LOCALE_CONFIGS[locale].pathPrefix}/${subPath}`;
 }
 
-const PUBLIC_SUB_PATHS: readonly SiteSubPath[] = ["", "cv", "legal", "privacy"];
+export function labProjectPath(locale: Locale, projectId: string): string {
+  return `${localizedPath(locale, "lab")}?project=${encodeURIComponent(projectId)}`;
+}
+
+export const SITE_SUB_PATHS: readonly SiteSubPath[] = ["", "lab", "cv", "legal", "privacy"];
 
 export function isKnownPublicPath(pathname: string): boolean {
   for (const locale of LOCALES) {
-    for (const subPath of PUBLIC_SUB_PATHS) {
+    for (const subPath of SITE_SUB_PATHS) {
       if (localizedPath(locale, subPath) === pathname) return true;
     }
   }

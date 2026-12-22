@@ -4,6 +4,7 @@ import { buildAlternateLinks, LOCALE_CONFIGS, localizedPath } from "../i18n/regi
 import { t } from "../i18n/translator";
 import type { Locale, MessageDict, SiteSubPath } from "../i18n/types";
 import { HeaderControls } from "../components/ui/HeaderControls";
+import { GITHUB_URL, LINKEDIN_URL } from "../lib/contact";
 import "../styles/global.css";
 
 interface Props {
@@ -30,13 +31,21 @@ const {
   jsonLd,
 } = Astro.props;
 
-const showMascot = !noindex && subPath !== "cv";
+const showMascot = !noindex && subPath !== "" && subPath !== "cv";
 
 const origin = siteUrl.replace(/\/$/, "");
 const canonicalUrl = `${origin}${localizedPath(locale, subPath)}`;
 const alternates = buildAlternateLinks(origin, subPath);
 const ogImage = `${origin}/og/${locale}.png`;
 const bcp47 = LOCALE_CONFIGS[locale].bcp47;
+const footerLinks = [
+  { href: localizedPath(locale, "lab"), label: t(messages, "nav.lab") },
+  { href: localizedPath(locale, "cv"), label: t(messages, "nav.cv") },
+  { href: localizedPath(locale, "legal"), label: t(messages, "nav.legal") },
+  { href: localizedPath(locale, "privacy"), label: t(messages, "nav.privacy") },
+  { href: GITHUB_URL, label: "GitHub" },
+  { href: LINKEDIN_URL, label: "LinkedIn" },
+];
 ---
 
 <!doctype html>
@@ -87,19 +96,23 @@ const bcp47 = LOCALE_CONFIGS[locale].bcp47;
       >
         <a
           href={localizedPath(locale, "")}
-          class="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-tight text-[var(--lab-ink)]"
+          class="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-tight text-[var(--lab-ink)] max-sm:min-h-11 max-sm:text-sm"
         >
           <span
             aria-hidden="true"
             class="grid h-3 w-3 grid-cols-2 grid-rows-2 gap-[1.5px] rounded-[2px]"
           >
-            <span class="rounded-[1px] bg-[#ff6b35]"></span>
-            <span class="rounded-[1px] bg-[#ffe14d]"></span>
-            <span class="rounded-[1px] bg-[#00a95c]"></span>
-            <span class="rounded-[1px] bg-[#2e4fa8]"></span>
+            <span class="rounded-[1px] bg-[var(--ink-orange)]"></span>
+            <span class="rounded-[1px] bg-[var(--ink-yellow)]"></span>
+            <span class="rounded-[1px] bg-[var(--ink-green)]"></span>
+            <span class="rounded-[1px] bg-[var(--ink-blue)]"></span>
           </span>
           <span>mauc.ai</span>
-          <span class="hidden font-normal text-[var(--lab-muted)] sm:inline">/ lab</span>
+          {
+            subPath !== "" ? (
+              <span class="hidden font-normal text-[var(--lab-muted)] sm:inline">/ {subPath}</span>
+            ) : null
+          }
         </a>
 
         <HeaderControls
@@ -146,40 +159,19 @@ const bcp47 = LOCALE_CONFIGS[locale].bcp47;
       >
         <p>© {new Date().getFullYear()} Thomas Mauconduit · mauc.ai</p>
         <nav aria-label={t(messages, "a11y.footerNav")} class="flex flex-wrap items-center gap-4">
-          <a
-            href={localizedPath(locale, "cv")}
-            class="transition-colors hover:text-[var(--lab-ink)] hover:underline"
-          >
-            {t(messages, "nav.cv")}
-          </a>
-          <a
-            href={localizedPath(locale, "legal")}
-            class="transition-colors hover:text-[var(--lab-ink)] hover:underline"
-          >
-            {t(messages, "nav.legal")}
-          </a>
-          <a
-            href={localizedPath(locale, "privacy")}
-            class="transition-colors hover:text-[var(--lab-ink)] hover:underline"
-          >
-            {t(messages, "nav.privacy")}
-          </a>
-          <a
-            href="https://github.com/Tmauc"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition-colors hover:text-[var(--lab-ink)] hover:underline"
-          >
-            GitHub
-          </a>
-          <a
-            href="https://www.linkedin.com/in/tmauc"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition-colors hover:text-[var(--lab-ink)] hover:underline"
-          >
-            LinkedIn
-          </a>
+          {
+            footerLinks.map(({ href, label }) => (
+              <a
+                href={href}
+                {...(href.startsWith("https:")
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+                class="inline-flex items-center transition-colors hover:text-[var(--lab-ink)] hover:underline max-sm:min-h-11 max-sm:min-w-11 max-sm:text-[0.8rem]"
+              >
+                {label}
+              </a>
+            ))
+          }
         </nav>
       </div>
     </footer>

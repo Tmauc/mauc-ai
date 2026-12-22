@@ -99,10 +99,10 @@ export function runDeterministicDecision(
 
   if (ABOUT_RE.test(trimmed)) {
     const bio: Record<Locale, string> = {
-      en: "Thomas Mauconduit is Front-end Tech Lead at Nalo in Paris (EPITECH Master 2), focused on optical UI craft, Effect-TS AI tooling, and zero-trust developer systems.",
-      fr: "Thomas Mauconduit est Tech Lead Front-end chez Nalo à Paris (Master 2 EPITECH), spécialisé en interfaces optiques, outillage IA Effect-TS et sécurité zero-trust.",
-      es: "Thomas Mauconduit es Tech Lead Front-end en Nalo en París (Máster 2 EPITECH), enfocado en UI óptica, agentes Effect-TS y seguridad zero-trust.",
-      ja: "Thomas Mauconduitはパリ在住・Naloのフロントエンドテックリード（EPITECH修士）で、光学UI・Effect-TS AI基盤・ゼロトラスト開発を得意としています。",
+      en: "Thomas Mauconduit is Front-end Tech Lead at Nalo in Paris (EPITECH Master 2), focused on optical UI craft, Effect-TS AI tooling, and zero-trust developer systems. He is open to freelance missions: contact@mauc.ai.",
+      fr: "Thomas Mauconduit est Tech Lead Front-end chez Nalo à Paris (Master 2 EPITECH), spécialisé en interfaces optiques, outillage IA Effect-TS et sécurité zero-trust. Il est ouvert aux missions freelance : contact@mauc.ai.",
+      es: "Thomas Mauconduit es Tech Lead Front-end en Nalo en París (Máster 2 EPITECH), enfocado en UI óptica, agentes Effect-TS y seguridad zero-trust. Está abierto a proyectos freelance: contact@mauc.ai.",
+      ja: "Thomas Mauconduitはパリ在住・Naloのフロントエンドテックリード（EPITECH修士）で、光学UI・Effect-TS AI基盤・ゼロトラスト開発を得意としています。フリーランス案件も受け付けています：contact@mauc.ai。",
     };
     return {
       inScope: true,
