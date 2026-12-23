@@ -10,6 +10,8 @@ export default defineConfig({
     remoteBindings: false,
     imageService: "compile",
   }),
+  // The site has no Astro session: without this the adapter would create a KV namespace at the next deploy.
+  session: false,
   integrations: [react()],
   devToolbar: {
     enabled: false,

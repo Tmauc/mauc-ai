@@ -32,7 +32,8 @@ export default defineWorkflow('deploy', {
     },
     {
       name: 'Deploy to Cloudflare Workers (tmauc-lab)',
-      run: 'pnpm dlx wrangler@4 deploy',
+      // The build writes the deployed config in dist; naming it keeps this true when dist comes from the cache.
+      run: 'pnpm dlx wrangler@4 deploy --config dist/server/wrangler.json',
     },
   ],
 })
