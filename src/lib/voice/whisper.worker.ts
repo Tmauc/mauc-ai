@@ -22,7 +22,11 @@ let transcriberPromise: Promise<AsrCallable> | null = null;
 
 async function getTranscriber(): Promise<AsrCallable> {
   transcriberPromise ??= (async () => {
-    const hasWebGpu = typeof navigator !== "undefined" && "gpu" in navigator;
+    // The API may be there without any usable GPU: only an adapter tells.
+    const { gpu } = navigator as {
+      readonly gpu?: { readonly requestAdapter: () => Promise<unknown> };
+    };
+    const hasWebGpu = Boolean(await gpu?.requestAdapter().catch(() => null));
     const loaded = await pipeline("automatic-speech-recognition", "onnx-community/whisper-tiny", {
       device: hasWebGpu ? "webgpu" : "wasm",
       dtype: { encoder_model: "fp32", decoder_model_merged: "q4" },

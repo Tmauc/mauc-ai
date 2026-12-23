@@ -27,6 +27,17 @@ export default defineConfig({
     plugins: [tailwindcss()],
     worker: {
       format: "es",
+      plugins: () => [
+        {
+          // The voice worker loads this runtime from jsDelivr: the bundled copy is never requested, and at
+          // 26 MiB it is over the 25 MiB that Cloudflare accepts for one file.
+          name: "drop-unused-onnx-runtime",
+          generateBundle(_options, bundle) {
+            for (const file of Object.keys(bundle))
+              if (/ort-wasm[^/]*\.wasm$/.test(file)) delete bundle[file];
+          },
+        },
+      ],
     },
     optimizeDeps: {
       exclude: ["@huggingface/transformers"],
