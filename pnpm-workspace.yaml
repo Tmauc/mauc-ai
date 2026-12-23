@@ -16,3 +16,7 @@ allowBuilds:
   workerd: false # only replaces its JS launcher with the native binary
   onnxruntime-node: false # downloads GPU binaries; inference runs in the browser
   protobufjs: false # only prints a version range warning
+
+overrides:
+  "miniflare@4.20260114.0>ws": 8.23.0
+  "miniflare@4.20260114.0>undici": 7.30.1
