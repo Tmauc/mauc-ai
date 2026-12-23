@@ -8,5 +8,10 @@
   ],
   "project": ["src/**/*.{ts,tsx,astro}", "tests/**/*.{ts,tsx}"],
   "exclude": ["types"],
-  "ignoreDependencies": ["@fontsource-variable/inter", "@fontsource/ibm-plex-mono", "tailwindcss"]
+  "ignoreDependencies": [
+    "@fontsource-variable/inter",
+    "@fontsource/ibm-plex-mono",
+    "tailwindcss",
+    "cloudflare"
+  ]
 }
