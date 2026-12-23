@@ -1,3 +1,4 @@
+import { env as workerEnv } from "cloudflare:workers";
 import type { AdminAuthEnv } from "../auth/adminAuth";
 import type { D1DatabaseLike } from "../db/d1Driver";
 import type { GeminiConfig } from "../agent/gemini";
@@ -53,8 +54,8 @@ export function parseDailyCap(raw: string | undefined, fallback = 1000): number 
   return parsed;
 }
 
-export function readServerEnv(locals: App.Locals | undefined): AppServerEnv {
-  const runtimeEnv: Record<string, unknown> = locals?.runtime?.env ?? {};
+export function readServerEnv(_locals?: App.Locals): AppServerEnv {
+  const runtimeEnv: Record<string, unknown> = workerEnv;
   const isProd = import.meta.env.PROD;
   const nodeEnv =
     !isProd && typeof process !== "undefined" ? (process.env as Record<string, unknown>) : {};

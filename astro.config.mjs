@@ -7,10 +7,7 @@ export default defineConfig({
   site: "https://mauc.ai",
   output: "server",
   adapter: cloudflare({
-    platformProxy: {
-      enabled: true,
-      remoteBindings: false,
-    },
+    remoteBindings: false,
     imageService: "compile",
   }),
   integrations: [react()],
