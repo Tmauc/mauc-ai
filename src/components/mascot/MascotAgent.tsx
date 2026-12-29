@@ -32,9 +32,10 @@ interface MascotAgentProps {
 }
 
 export function MascotAgent({ locale, messages, projects }: MascotAgentProps) {
-  const chatOpen = useStore($mascotChatOpen);
-  const activeProjectId = useStore($activeProjectId);
-  const aboutOpen = useStore($aboutOpen);
+  // This island hydrates last: a direct project link has already moved the stores away from the served HTML.
+  const chatOpen = useStore($mascotChatOpen, { ssr: "initial" });
+  const activeProjectId = useStore($activeProjectId, { ssr: "initial" });
+  const aboutOpen = useStore($aboutOpen, { ssr: "initial" });
   const drawerOpen = activeProjectId !== null || aboutOpen;
   const voice = useSyncExternalStore(subscribeVoice, getVoiceSnapshot, getVoiceSnapshot);
 
