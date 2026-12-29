@@ -1,128 +1,72 @@
 import { useState } from "react";
 import { t } from "../../i18n/translator";
 import type { MessageDict } from "../../i18n/types";
-import { ALL_KATA_CODES, NIWA_KATAS } from "./niwaData";
-
-const INITIAL_BREACHED = new Set<string>(["K001", "K012"]);
-const FULL_BREACH = new Set<string>(["K001", "K003", "K009", "K012"]);
-
-function flipCode(prev: ReadonlySet<string>, code: string): ReadonlySet<string> {
-  const next = new Set(prev);
-  if (next.has(code)) next.delete(code);
-  else next.add(code);
-  return next;
-}
+import { NIWA_TOOLS } from "./niwaData";
 
 export function NiwaBench({ messages }: { readonly messages: MessageDict }) {
-  const [breached, setBreached] = useState<ReadonlySet<string>>(INITIAL_BREACHED);
-  const [selectedCode, setSelectedCode] = useState<string>("K001");
-
-  const activeKata = NIWA_KATAS.find((k) => k.code === selectedCode) ?? NIWA_KATAS[0];
-  const passedCount = ALL_KATA_CODES.length - breached.size;
-  const allClean = breached.size === 0;
-  const isFailed = activeKata ? breached.has(activeKata.code) : false;
+  const [tool, setTool] = useState(NIWA_TOOLS[0]);
+  const [sample, setSample] = useState(tool.samples[0]);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--lab-line-strong)] bg-[var(--lab-surface)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#00a95c] px-3.5 py-2 text-[#111110]">
-        <div className="flex items-center gap-2 font-mono text-[11px] font-bold">
-          <span>niwa check</span>
-          <span className="rounded bg-[#111110] px-1.5 py-0.5 text-[10px] text-white">
-            {passedCount}/12
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          {allClean ? (
-            <button
-              type="button"
-              onClick={() => {
-                setBreached(FULL_BREACH);
-              }}
-              className="cursor-pointer rounded-[4px] border border-[#111110]/30 bg-white/85 px-2 py-1 font-mono text-[10px] font-semibold text-[#111110] hover:bg-white"
-            >
-              Simulate breach
-            </button>
-          ) : null}
+    <div className="overflow-hidden rounded-xl bg-[#b7cdb9] text-[#16201c]">
+      <div role="group" aria-label={t(messages, "bench.niwa.tools")} className="grid grid-cols-4">
+        {NIWA_TOOLS.map((item) => (
           <button
+            key={item.id}
             type="button"
+            aria-pressed={item.id === tool.id}
             onClick={() => {
-              setBreached(new Set());
+              setTool(item);
+              setSample(item.samples[0]);
             }}
-            className="cursor-pointer rounded-[4px] bg-[#111110] px-2.5 py-1 font-mono text-[10px] font-semibold text-white hover:opacity-90"
+            className={`flex cursor-pointer flex-col items-center gap-2 px-1.5 pt-4 pb-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#16201c] ${
+              item.id === tool.id ? "bg-[#e2be6c]" : "hover:bg-[#cdd6cf]"
+            }`}
           >
-            {t(messages, "bench.niwa.run")}
+            <img
+              src={`/niwa/${item.id}.webp`}
+              alt=""
+              width={item.art.width}
+              height={item.art.height}
+              className="h-[68px] w-full object-contain sm:h-[80px]"
+            />
+            <span className="text-[15px] leading-none font-semibold">{item.id}</span>
+            <span lang="ja" className="font-[Yuji_Syuku,serif] text-[15px] leading-none">
+              {item.kanji}
+            </span>
           </button>
-        </div>
+        ))}
       </div>
 
-      <div className="space-y-3 p-3.5">
-        <div className="grid grid-cols-6 gap-1" role="group" aria-label="K001 to K012 matrix">
-          {ALL_KATA_CODES.map((code) => {
-            const inspectable = NIWA_KATAS.some((k) => k.code === code);
-            const failed = breached.has(code);
-            return (
-              <button
-                key={code}
-                type="button"
-                disabled={!inspectable}
-                onClick={() => {
-                  setSelectedCode(code);
-                }}
-                aria-pressed={code === selectedCode}
-                className={`rounded-[4px] border py-1 font-mono text-[10px] font-semibold transition-all ${
-                  inspectable ? "cursor-pointer" : "cursor-default opacity-65"
-                } ${
-                  failed
-                    ? "border-[#b91c1c] bg-[#fef2f2] text-[#991b1b]"
-                    : "border-[#046c42]/30 bg-[#ecfdf5] text-[#046c42]"
-                } ${code === selectedCode ? "ring-2 ring-[#111110]" : ""}`}
-              >
-                {code}
-              </button>
-            );
-          })}
+      <div className="bg-[#16201c] p-4 text-[#f2ecdd]">
+        <p className="text-[13px] leading-relaxed">{t(messages, `bench.niwa.${tool.id}`)}</p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {tool.samples.map((item) => (
+            <button
+              key={item.command}
+              type="button"
+              aria-pressed={item === sample}
+              onClick={() => {
+                setSample(item);
+              }}
+              className={`cursor-pointer rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
+                item === sample
+                  ? "bg-[#e2be6c] font-semibold text-[#16201c]"
+                  : "bg-[#2b3833] text-[#f2ecdd] hover:bg-[#3a4a43]"
+              }`}
+            >
+              {item.command}
+            </button>
+          ))}
         </div>
-
-        {activeKata ? (
-          <div className="overflow-hidden rounded-lg border border-[var(--lab-line)] bg-[#181a18] font-mono text-[11px] text-[#e6e6e0]">
-            <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5 text-[10px]">
-              <span className="truncate text-[#c8c8c0]">
-                {activeKata.code} · {activeKata.name} ({activeKata.file})
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setBreached((prev) => flipCode(prev, activeKata.code));
-                }}
-                className={`ml-2 shrink-0 cursor-pointer rounded px-2 py-0.5 font-semibold ${
-                  isFailed ? "bg-[#00a95c] text-[#111110]" : "bg-white/10 text-[#f5f4f0]"
-                }`}
-              >
-                {isFailed ? "Patch" : "Break"}
-              </button>
-            </div>
-            <div className="space-y-1.5 p-3">
-              <div
-                className={`overflow-x-auto rounded px-2 py-1.5 text-[10px] whitespace-nowrap ${
-                  isFailed ? "bg-[#7f1d1d]/45 text-[#fecaca]" : "bg-[#064e3b]/55 text-[#a7f3d0]"
-                }`}
-              >
-                {isFailed ? `- ${activeKata.vulnerable}` : `+ ${activeKata.patched}`}
-              </div>
-              <p className="text-[10px] text-[#c8c8c0]">
-                {isFailed
-                  ? `ALERT: ${activeKata.finding}`
-                  : `VERIFIED: ${activeKata.code} clean · zero-trust invariant holds`}
-              </p>
-            </div>
-          </div>
-        ) : null}
-
-        {allClean ? (
-          <p className="font-mono text-[11px] font-semibold text-[#046c42]">
-            ✓ {t(messages, "bench.niwa.passed")}
-          </p>
-        ) : null}
+        <pre
+          role="status"
+          className={`mt-3 min-h-[92px] font-mono text-[11.5px] leading-relaxed break-words whitespace-pre-wrap ${
+            sample.alert ? "text-[#f0cd86]" : "text-[#b7cdb9]"
+          }`}
+        >
+          {sample.output}
+        </pre>
       </div>
     </div>
   );
