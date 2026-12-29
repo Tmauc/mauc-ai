@@ -4,10 +4,9 @@ title = "mauc-ai gitleaks configuration"
 useDefault = true
 
 [allowlist]
-description = "Allow immutable mascot bundle hash filenames, Niwa demo fixtures, and example env files"
+description = "Allow immutable mascot bundle hash filenames and example env files"
 paths = [
   '''public/mascot/.*''',
-  '''src/components/benches/niwaData\.ts$''',
   '''\.env\.example$''',
   '''\.dev\.vars\.example$''',
 ]

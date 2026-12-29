@@ -171,7 +171,7 @@ describe("physics layout & auto-sleeping spring", () => {
     const plates = [
       ["#ff6b35", "prismo"],
       ["#1a1a18", "ccx"],
-      ["#00a95c", "niwa"],
+      ["#b7cdb9", "niwa"],
       ["#2e4fa8", "waypoint"],
       ["#6b2d3e", "weddi"],
       ["#6c3bff", "qui-dit-quoi"],

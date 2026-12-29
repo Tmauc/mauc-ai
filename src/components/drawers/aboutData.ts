@@ -83,7 +83,7 @@ export const CRAFT_DOMAINS: readonly CraftDomain[] = [
     label: "Quality & Sec",
     color: "#00a95c",
     ink: "#111110",
-    tools: ["Niwa K001-K012", "Playwright", "axe WCAG 2.2", "Zero-Mock Vitest", "ESLint 9", "D1"],
+    tools: ["niwa", "Playwright", "axe WCAG 2.2", "Zero-Mock Vitest", "ESLint 9", "D1"],
     note: "Real tests against SQLite and HTTP servers, strict supply-chain checks, cookieless analytics.",
   },
 ];

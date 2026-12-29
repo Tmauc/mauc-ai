@@ -39,6 +39,7 @@ const PAPER_INK_OVERRIDES: Readonly<Record<string, string>> = {
   "#ff6b35": "#b8401a",
   "#00a95c": "#0b7a4b",
   "#2e4fa8": "#2e4fa8",
+  "#b7cdb9": "#1f4c3f",
   "#6b2d3e": WEDDI_BURGUNDY,
   "#6c3bff": "#6c3bff",
   "#1a1a18": INK_DARK,
@@ -47,7 +48,7 @@ const PAPER_INK_OVERRIDES: Readonly<Record<string, string>> = {
 const BENCH_STATUS: Readonly<Record<BenchKind, string>> = {
   prismo: "npm",
   ccx: "CLI",
-  niwa: "audit",
+  niwa: "live",
   waypoint: "beta",
   weddi: "live",
   "qui-dit-quoi": "live",

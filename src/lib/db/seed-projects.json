@@ -115,51 +115,51 @@
     "domain": "security",
     "year": "2026",
     "benchKind": "niwa",
-    "accent": "#00a95c",
+    "accent": "#b7cdb9",
     "githubUrl": "https://github.com/Tmauc/niwa",
-    "liveUrl": null,
-    "stack": ["TypeScript", "Zero-Trust", "Supply-Chain Katas", "Orca Plugin"],
+    "liveUrl": "https://niwa.mauc.ai",
+    "stack": ["TypeScript", "Bun", "Claude Code", "Codex", "Antigravity"],
     "sortOrder": 3,
     "visible": true,
     "translations": {
       "en": {
-        "title": "Sonar & Niwa",
-        "tagline": "Offline repo security checks and agent monitoring",
-        "summary": "Niwa runs offline security checks (K001 to K012) for secrets and supply-chain risks. Sonar tracks active local AI agents in real time.",
+        "title": "niwa",
+        "tagline": "Four tools for the machine your coding agents work on",
+        "summary": "Four command-line tools for the machine where Claude Code, Codex or Antigravity work. Free, no account.",
         "highlights": [
-          "Checks pnpm cooldown and SHA-pinned CI workflows",
-          "Catches leaked secrets and hidden Unicode characters",
-          "Live dashboard for local coding agents"
+          "mon refuses npm, PyPI and crates.io versions less than 7 days old",
+          "niwa runs 17 checks, offline and read-only",
+          "teire proposes fixes as draft pull requests and never merges"
         ]
       },
       "fr": {
-        "title": "Sonar & Niwa",
-        "tagline": "Audit sécurité hors-ligne et suivi d'agents IA",
-        "summary": "Niwa vérifie vos dépôts hors-ligne (K001 à K012) pour bloquer les secrets et les failles supply-chain. Sonar suit vos agents IA locaux en direct.",
+        "title": "niwa",
+        "tagline": "Quatre outils pour la machine de vos agents de code",
+        "summary": "Quatre outils en ligne de commande pour la machine où travaillent Claude Code, Codex ou Antigravity. Libres, sans compte.",
         "highlights": [
-          "Contrôle du cooldown pnpm et des actions CI épinglées en SHA-40",
-          "Détection de secrets et de caractères Unicode cachés",
-          "Suivi en direct des agents locaux"
+          "mon refuse les versions npm, PyPI et crates.io de moins de 7 jours",
+          "niwa fait 17 contrôles, hors ligne et en lecture seule",
+          "teire propose les corrections en pull request brouillon et ne fusionne jamais"
         ]
       },
       "es": {
-        "title": "Sonar & Niwa",
-        "tagline": "Auditoría offline de repos y control de agentes IA",
-        "summary": "Niwa revisa tus repositorios sin conexión (K001 a K012) para detectar secretos y riesgos de supply-chain. Sonar monitoriza tus agentes locales en directo.",
+        "title": "niwa",
+        "tagline": "Cuatro herramientas para la máquina de tus agentes de código",
+        "summary": "Cuatro herramientas de línea de comandos para la máquina donde trabajan Claude Code, Codex o Antigravity. Libres, sin cuenta.",
         "highlights": [
-          "Revisión de cooldown en pnpm y CI fijada por SHA",
-          "Detección de secretos y caracteres Unicode ocultos",
-          "Panel en directo para agentes locales"
+          "mon rechaza las versiones de npm, PyPI y crates.io de menos de 7 días",
+          "niwa hace 17 controles, sin conexión y en solo lectura",
+          "teire propone correcciones como pull requests en borrador y nunca las fusiona"
         ]
       },
       "ja": {
-        "title": "Sonar & Niwa",
-        "tagline": "オフライン保安監査とローカルAI監視",
-        "summary": "Niwaはサプライチェーンと秘密情報のルール（K001〜K012）をオフライン検証し、SonarはローカルAIエージェントの稼働を監視します。",
+        "title": "niwa",
+        "tagline": "コーディングエージェントが働くマシンのための4つのツール",
+        "summary": "Claude Code、Codex、Antigravityが動くマシンのためのコマンドラインツール4つ。無料、アカウント不要。",
         "highlights": [
-          "pnpmクールダウンとCIのSHA固定を検証",
-          "秘密情報と不可視Unicode文字を検出",
-          "ローカルエージェントの稼働監視"
+          "monは公開から7日未満のnpm、PyPI、crates.ioのバージョンを拒否",
+          "niwaは17項目をオフライン、読み取り専用で点検",
+          "teireは修正をドラフトのプルリクエストで提案し、マージはしない"
         ]
       }
     }

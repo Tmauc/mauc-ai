@@ -111,8 +111,10 @@ describe("Zero-mock React 19 UI components & accessibility", () => {
 
     await user.click(screen.getByRole("button", { name: /Changer de langue/i }));
     expect(screen.getByRole("link", { name: /日本語/i }).getAttribute("href")).toBe("/ja/");
-    await user.click(screen.getByRole("button", { name: /Lancer l'audit K001/i }));
-    expect(screen.getByText(/Tous les katas validés/i)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "cat ~/.ssh/id_ed25519" }));
+    expect(screen.getByText(/mon:secrets/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /^teire/ }));
+    expect(screen.getByText(/2 new, 0 resolved/)).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: /Verified only: ON/i }));
     expect(screen.getByText(/Unverified Claim/i)).toBeTruthy();

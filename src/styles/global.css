@@ -198,17 +198,6 @@
   }
 }
 
-.lab-sonar-ping {
-  transform-origin: center;
-  transition:
-    transform 420ms var(--ease-expo),
-    opacity 420ms ease;
-}
-.group:hover .lab-sonar-ping {
-  transform: scale(1.16);
-  opacity: 0.72;
-}
-
 .lab-qdq-left,
 .lab-qdq-right {
   transition: transform 240ms var(--ease-spring);
@@ -287,4 +276,11 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The kanji of the four niwa tools only. Yuji Syuku, SIL Open Font License 1.1: /niwa/font-license.txt */
+@font-face {
+  font-family: "Yuji Syuku";
+  src: url("/niwa/kanji.woff2") format("woff2");
+  font-display: swap;
 }
