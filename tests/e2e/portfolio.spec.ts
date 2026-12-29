@@ -101,6 +101,17 @@ test.describe("mauc.ai live E2E, SEO, Security & WCAG 2.2 AA", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
+  test("opens a project from its direct link without a hydration error", async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+    await page.goto("/lab?project=prismo", { waitUntil: "networkidle" });
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
   test("multilingual pages, lab, legal pages, sitemap & security headers work", async ({
     page,
     request,
