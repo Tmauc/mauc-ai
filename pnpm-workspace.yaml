@@ -20,3 +20,6 @@ allowBuilds:
 overrides:
   "miniflare@4.20260114.0>ws": 8.23.0
   "miniflare@4.20260114.0>undici": 7.30.1
+  # domutils < 4.1.0 is vulnerable (GHSA-42h4-gpjh-8xhf and 5 others) with no 3.x fix.
+  # css-select 6 breaks on domutils 4, so svgo gets css-select 7. Drop once svgo requires it itself.
+  "svgo@4.1.0>css-select": ^7.0.0
